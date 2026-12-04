@@ -1,35 +1,11 @@
 {
-  "generated": "2026-12-03T13:10:59",
+  "generated": "2026-12-04T19:39:11",
   "window": {
-    "start": "2026-12-02",
-    "end": "2027-01-17"
+    "start": "2026-12-03",
+    "end": "2027-01-18"
   },
-  "count": 65,
+  "count": 67,
   "events": [
-    {
-      "date": "2026-12-02",
-      "venue": "The Pearl",
-      "area": "San Antonio – Pearl",
-      "category": "Festival/Market",
-      "act": "Holiday Night Market",
-      "time": "5pm",
-      "ticket": "https://events.atpearl.com/event/holiday-night-market-3/2026-12-02/",
-      "source": "https://events.atpearl.com/events/",
-      "price": "",
-      "group": "Hill Country / N. San Antonio"
-    },
-    {
-      "date": "2026-12-03",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "Read Southall: Acoustic Run",
-      "time": "8pm",
-      "ticket": "https://gruenehall.com/event/read-southall-acoustic-run/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Ticketed",
-      "group": "Gruene / New Braunfels"
-    },
     {
       "date": "2026-12-04",
       "venue": "Gruene Hall",
@@ -152,6 +128,18 @@
     },
     {
       "date": "2026-12-05",
+      "venue": "The Pearl",
+      "area": "San Antonio – Pearl",
+      "category": "Music",
+      "act": "Chief Adjuah at Stable Hall",
+      "time": "7pm",
+      "ticket": "https://events.atpearl.com/event/chief-adjuah-stable-hall-26/",
+      "source": "https://events.atpearl.com/events/",
+      "price": "",
+      "group": "Hill Country / N. San Antonio"
+    },
+    {
+      "date": "2026-12-05",
       "venue": "Gruene Hall",
       "area": "Gruene",
       "category": "Music",
@@ -161,6 +149,30 @@
       "source": "https://gruenehall.com/events/",
       "price": "Ticketed",
       "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2026-12-05",
+      "venue": "The Pearl",
+      "area": "San Antonio – Pearl",
+      "category": "Festival/Market",
+      "act": "Farmers Market",
+      "time": "9am",
+      "ticket": "https://events.atpearl.com/event/farmers-market-saturdays/2026-12-05/",
+      "source": "https://events.atpearl.com/events/",
+      "price": "",
+      "group": "Hill Country / N. San Antonio"
+    },
+    {
+      "date": "2026-12-06",
+      "venue": "The Pearl",
+      "area": "San Antonio – Pearl",
+      "category": "Festival/Market",
+      "act": "Farmers Market",
+      "time": "10am",
+      "ticket": "https://events.atpearl.com/event/farmers-market-sundays/2026-12-06/",
+      "source": "https://events.atpearl.com/events/",
+      "price": "",
+      "group": "Hill Country / N. San Antonio"
     },
     {
       "date": "2026-12-06",
@@ -662,6 +674,18 @@
       "act": "Lindsay Beaver",
       "time": "11am",
       "ticket": "https://gruenehall.com/event/lindsay-beaver-16/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2026-12-21",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Bradley Thomas Stivers",
+      "time": "2:30pm",
+      "ticket": "https://gruenehall.com/event/trevor-underwood-band-3/",
       "source": "https://gruenehall.com/events/",
       "price": "Free",
       "group": "Gruene / New Braunfels"
