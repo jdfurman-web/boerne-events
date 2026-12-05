@@ -1,35 +1,11 @@
 {
-  "generated": "2026-12-04T19:39:11",
+  "generated": "2026-12-05T19:09:03",
   "window": {
-    "start": "2026-12-03",
-    "end": "2027-01-18"
+    "start": "2026-12-04",
+    "end": "2027-01-19"
   },
-  "count": 67,
+  "count": 65,
   "events": [
-    {
-      "date": "2026-12-04",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "Friday Afternoon Club",
-      "time": "4pm",
-      "ticket": "https://gruenehall.com/event/friday-afternoon-club-16/2026-12-04/",
-      "source": "https://gruenehall.com/events/",
-      "price": "",
-      "group": "Gruene / New Braunfels"
-    },
-    {
-      "date": "2026-12-04",
-      "venue": "Brauntex Theatre",
-      "area": "New Braunfels",
-      "category": "Theater/Arts",
-      "act": "The Grand Ol’ Christmas Show",
-      "time": "7:30pm",
-      "ticket": "https://brauntex.org/event/the-grand-ol-christmas-show-3/",
-      "source": "https://brauntex.org/events/",
-      "price": "",
-      "group": "Gruene / New Braunfels"
-    },
     {
       "date": "2026-12-04",
       "venue": "The Bevy Hotel",
@@ -41,18 +17,6 @@
       "source": "https://theboernelife.com/venue/the-bevy-hotel-boerne/",
       "price": "",
       "group": "Boerne"
-    },
-    {
-      "date": "2026-12-04",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "Bottomland",
-      "time": "8pm",
-      "ticket": "https://gruenehall.com/event/bottomland/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Ticketed",
-      "group": "Gruene / New Braunfels"
     },
     {
       "date": "2026-12-05",
@@ -151,18 +115,6 @@
       "group": "Gruene / New Braunfels"
     },
     {
-      "date": "2026-12-05",
-      "venue": "The Pearl",
-      "area": "San Antonio – Pearl",
-      "category": "Festival/Market",
-      "act": "Farmers Market",
-      "time": "9am",
-      "ticket": "https://events.atpearl.com/event/farmers-market-saturdays/2026-12-05/",
-      "source": "https://events.atpearl.com/events/",
-      "price": "",
-      "group": "Hill Country / N. San Antonio"
-    },
-    {
       "date": "2026-12-06",
       "venue": "The Pearl",
       "area": "San Antonio – Pearl",
@@ -197,6 +149,18 @@
       "source": "https://theboernelife.com/venue/singing-water-vineyards/",
       "price": "",
       "group": "Comfort"
+    },
+    {
+      "date": "2026-12-06",
+      "venue": "The Pearl",
+      "area": "San Antonio – Pearl",
+      "category": "Music",
+      "act": "Futurebirds - Far Out Country Tour at Stable Hall",
+      "time": "7pm",
+      "ticket": "https://events.atpearl.com/event/futurebirds-stable-hall-26/",
+      "source": "https://events.atpearl.com/events/",
+      "price": "",
+      "group": "Hill Country / N. San Antonio"
     },
     {
       "date": "2026-12-06",
@@ -686,6 +650,18 @@
       "act": "Bradley Thomas Stivers",
       "time": "2:30pm",
       "ticket": "https://gruenehall.com/event/trevor-underwood-band-3/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2026-12-21",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Ryan Ross Band",
+      "time": "6pm",
+      "ticket": "https://gruenehall.com/event/ryan-ross-band-5/",
       "source": "https://gruenehall.com/events/",
       "price": "Free",
       "group": "Gruene / New Braunfels"
