@@ -1,119 +1,11 @@
 {
-  "generated": "2026-12-05T19:09:03",
+  "generated": "2026-12-06T19:07:06",
   "window": {
-    "start": "2026-12-04",
-    "end": "2027-01-19"
+    "start": "2026-12-05",
+    "end": "2027-01-20"
   },
-  "count": 65,
+  "count": 60,
   "events": [
-    {
-      "date": "2026-12-04",
-      "venue": "The Bevy Hotel",
-      "area": "Boerne",
-      "category": "Music",
-      "act": "Live Music at The Bevy Hotel",
-      "time": "7pm",
-      "ticket": "https://theboernelife.com/events/live-music-at-the-bevy-hotel/2026-12-04/",
-      "source": "https://theboernelife.com/venue/the-bevy-hotel-boerne/",
-      "price": "",
-      "group": "Boerne"
-    },
-    {
-      "date": "2026-12-05",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "Allan Hendrickson",
-      "time": "11am",
-      "ticket": "https://gruenehall.com/event/allan-hendrickson-15/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Free",
-      "group": "Gruene / New Braunfels"
-    },
-    {
-      "date": "2026-12-05",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "Red Iron Push",
-      "time": "1pm",
-      "ticket": "https://gruenehall.com/event/red-iron-push-24/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Free",
-      "group": "Gruene / New Braunfels"
-    },
-    {
-      "date": "2026-12-05",
-      "venue": "Singing Water Vineyards",
-      "area": "Comfort",
-      "category": "Music",
-      "act": "Live Music with Meagan Tubb at Singing Water Vineyards",
-      "time": "1pm",
-      "ticket": "https://theboernelife.com/events/live-music-with-meagan-tubb-at-singing-water-vineyards/",
-      "source": "https://theboernelife.com/venue/singing-water-vineyards/",
-      "price": "",
-      "group": "Comfort"
-    },
-    {
-      "date": "2026-12-05",
-      "venue": "Singing Water Vineyards",
-      "area": "Comfort",
-      "category": "Music",
-      "act": "Live Music with Dave Kemp at Singing Water Vineyards",
-      "time": "5pm",
-      "ticket": "https://theboernelife.com/events/live-music-with-dave-kemp-at-singing-water-vineyards/",
-      "source": "https://theboernelife.com/venue/singing-water-vineyards/",
-      "price": "",
-      "group": "Comfort"
-    },
-    {
-      "date": "2026-12-05",
-      "venue": "Brauntex Theatre",
-      "area": "New Braunfels",
-      "category": "Theater/Arts",
-      "act": "The Grand Ol’ Christmas Show",
-      "time": "7:30pm",
-      "ticket": "https://brauntex.org/event/the-grand-ol-christmas-show-4/",
-      "source": "https://brauntex.org/events/",
-      "price": "",
-      "group": "Gruene / New Braunfels"
-    },
-    {
-      "date": "2026-12-05",
-      "venue": "The Bevy Hotel",
-      "area": "Boerne",
-      "category": "Music",
-      "act": "Live Music at The Bevy Hotel",
-      "time": "7pm",
-      "ticket": "https://theboernelife.com/events/live-music-at-the-bevy-hotel/2026-12-05/",
-      "source": "https://theboernelife.com/venue/the-bevy-hotel-boerne/",
-      "price": "",
-      "group": "Boerne"
-    },
-    {
-      "date": "2026-12-05",
-      "venue": "The Pearl",
-      "area": "San Antonio – Pearl",
-      "category": "Music",
-      "act": "Chief Adjuah at Stable Hall",
-      "time": "7pm",
-      "ticket": "https://events.atpearl.com/event/chief-adjuah-stable-hall-26/",
-      "source": "https://events.atpearl.com/events/",
-      "price": "",
-      "group": "Hill Country / N. San Antonio"
-    },
-    {
-      "date": "2026-12-05",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "An Evening of Jerry Jeff Walker music: featuring Django Walker & The Jerry Jeff Walker Band",
-      "time": "8pm",
-      "ticket": "https://gruenehall.com/event/an-evening-of-jerry-jeff-walker-music-featuring-django-walker-the-jerry-jeff-walker-band-4/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Ticketed",
-      "group": "Gruene / New Braunfels"
-    },
     {
       "date": "2026-12-06",
       "venue": "The Pearl",
@@ -452,6 +344,18 @@
     },
     {
       "date": "2026-12-18",
+      "venue": "Singing Water Vineyards",
+      "area": "Comfort",
+      "category": "Music",
+      "act": "The Eades Family Christmas Concert at Singing Water Vineyards",
+      "time": "6pm",
+      "ticket": "https://theboernelife.com/events/the-eades-family-christmas-concert-at-singing-water-vineyards/",
+      "source": "https://theboernelife.com/venue/singing-water-vineyards/",
+      "price": "",
+      "group": "Comfort"
+    },
+    {
+      "date": "2026-12-18",
       "venue": "Brauntex Theatre",
       "area": "New Braunfels",
       "category": "Theater/Arts",
@@ -662,6 +566,42 @@
       "act": "Ryan Ross Band",
       "time": "6pm",
       "ticket": "https://gruenehall.com/event/ryan-ross-band-5/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2026-12-22",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Two Ton Tuesday Holiday Show",
+      "time": "8pm",
+      "ticket": "https://gruenehall.com/event/two-ton-tuesday-holiday-show-6/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2026-12-23",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Randall Armstrong Band",
+      "time": "12pm",
+      "ticket": "https://gruenehall.com/event/randall-armstrong-band-4/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2026-12-23",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Ron Barrett",
+      "time": "7pm",
+      "ticket": "https://gruenehall.com/event/ron-barrett-2/",
       "source": "https://gruenehall.com/events/",
       "price": "Free",
       "group": "Gruene / New Braunfels"
