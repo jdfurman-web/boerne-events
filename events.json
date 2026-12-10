@@ -1,35 +1,11 @@
 {
-  "generated": "2026-12-08T22:15:50",
+  "generated": "2026-12-10T01:21:40",
   "window": {
-    "start": "2026-12-07",
-    "end": "2027-01-22"
+    "start": "2026-12-09",
+    "end": "2027-01-24"
   },
   "count": 61,
   "events": [
-    {
-      "date": "2026-12-08",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "Andi Holleman & Friends Song Swap",
-      "time": "6pm",
-      "ticket": "https://gruenehall.com/event/andi-holleman-friends-song-swap/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Free",
-      "group": "Gruene / New Braunfels"
-    },
-    {
-      "date": "2026-12-08",
-      "venue": "The Pearl",
-      "area": "San Antonio – Pearl",
-      "category": "Music",
-      "act": "Tasman Sharp's Family Christmas Show at Stable Hall",
-      "time": "7pm",
-      "ticket": "https://events.atpearl.com/event/tasman-sharps-family-christmas-show-stable-hall-26/",
-      "source": "https://events.atpearl.com/events/",
-      "price": "",
-      "group": "Hill Country / N. San Antonio"
-    },
     {
       "date": "2026-12-09",
       "venue": "The Pearl",
@@ -620,6 +596,18 @@
     },
     {
       "date": "2026-12-26",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Flat Top Jones",
+      "time": "1pm",
+      "ticket": "https://gruenehall.com/event/flat-top-jones-52/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2026-12-26",
       "venue": "Singing Water Vineyards",
       "area": "Comfort",
       "category": "Music",
@@ -734,6 +722,18 @@
       "act": "The Everly Brothers Experience Featuring the Zmed Brothers",
       "time": "7:30pm",
       "ticket": "https://brauntex.org/event/the-everly-brothers-experience-featuring-the-zmed-brothers/",
+      "source": "https://brauntex.org/events/",
+      "price": "",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-23",
+      "venue": "Brauntex Theatre",
+      "area": "New Braunfels",
+      "category": "Theater/Arts",
+      "act": "BUCKETS N BOARDS: COMEDY PERCUSSION SHOW",
+      "time": "3pm",
+      "ticket": "https://brauntex.org/event/buckets-n-boards-comedy-percussion-show/",
       "source": "https://brauntex.org/events/",
       "price": "",
       "group": "Gruene / New Braunfels"
