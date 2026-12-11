@@ -1,47 +1,11 @@
 {
-  "generated": "2026-12-10T01:21:40",
+  "generated": "2026-12-11T04:15:25",
   "window": {
-    "start": "2026-12-09",
-    "end": "2027-01-24"
+    "start": "2026-12-10",
+    "end": "2027-01-25"
   },
-  "count": 61,
+  "count": 68,
   "events": [
-    {
-      "date": "2026-12-09",
-      "venue": "The Pearl",
-      "area": "San Antonio – Pearl",
-      "category": "Festival/Market",
-      "act": "Author Visit at Pearl Night Market: Carmen Gray",
-      "time": "5pm",
-      "ticket": "https://events.atpearl.com/event/author-visit-at-pearl-night-market-carmen-gray/",
-      "source": "https://events.atpearl.com/events/",
-      "price": "",
-      "group": "Hill Country / N. San Antonio"
-    },
-    {
-      "date": "2026-12-09",
-      "venue": "The Pearl",
-      "area": "San Antonio – Pearl",
-      "category": "Festival/Market",
-      "act": "Holiday Night Market",
-      "time": "5pm",
-      "ticket": "https://events.atpearl.com/event/holiday-night-market-3/2026-12-09/",
-      "source": "https://events.atpearl.com/events/",
-      "price": "",
-      "group": "Hill Country / N. San Antonio"
-    },
-    {
-      "date": "2026-12-09",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "Neal Stranahan",
-      "time": "6pm",
-      "ticket": "https://gruenehall.com/event/neal-stranahan-6/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Free",
-      "group": "Gruene / New Braunfels"
-    },
     {
       "date": "2026-12-10",
       "venue": "Gruene Hall",
@@ -52,18 +16,6 @@
       "ticket": "https://gruenehall.com/event/seth-van-dover/",
       "source": "https://gruenehall.com/events/",
       "price": "Free",
-      "group": "Gruene / New Braunfels"
-    },
-    {
-      "date": "2026-12-10",
-      "venue": "Brauntex Theatre",
-      "area": "New Braunfels",
-      "category": "Theater/Arts",
-      "act": "UNDER THE STREETLAMP - HIP TO THE HOLIDAYS",
-      "time": "7:30pm",
-      "ticket": "https://brauntex.org/event/under-the-streetlamp-hip-to-the-holidays/",
-      "source": "https://brauntex.org/events/",
-      "price": "",
       "group": "Gruene / New Braunfels"
     },
     {
@@ -131,9 +83,9 @@
       "venue": "Singing Water Vineyards",
       "area": "Comfort",
       "category": "Music",
-      "act": "Live Music with Lucas Taylor at Singing Water Vineyards",
+      "act": "Matt Kersh Live at Singing Water Vineyards",
       "time": "1pm",
-      "ticket": "https://theboernelife.com/events/live-music-with-lucas-taylor-at-singing-water-vineyards/",
+      "ticket": "https://theboernelife.com/events/matt-kersh-live-at-singing-water-vineyards-3/",
       "source": "https://theboernelife.com/venue/singing-water-vineyards/",
       "price": "",
       "group": "Comfort"
@@ -176,6 +128,18 @@
     },
     {
       "date": "2026-12-12",
+      "venue": "The Pearl",
+      "area": "San Antonio – Pearl",
+      "category": "Music",
+      "act": "Hayes Carll: Grateful for Christmas Tour at Stable Hall",
+      "time": "7pm",
+      "ticket": "https://events.atpearl.com/event/hayes-carll-grateful-for-christmas-tour-stable-hall-26/",
+      "source": "https://events.atpearl.com/events/",
+      "price": "",
+      "group": "Hill Country / N. San Antonio"
+    },
+    {
+      "date": "2026-12-12",
       "venue": "Gruene Hall",
       "area": "Gruene",
       "category": "Music",
@@ -185,6 +149,18 @@
       "source": "https://gruenehall.com/events/",
       "price": "Ticketed",
       "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2026-12-12",
+      "venue": "The Pearl",
+      "area": "San Antonio – Pearl",
+      "category": "Festival/Market",
+      "act": "Farmers Market",
+      "time": "9am",
+      "ticket": "https://events.atpearl.com/event/farmers-market-saturdays/2026-12-12/",
+      "source": "https://events.atpearl.com/events/",
+      "price": "",
+      "group": "Hill Country / N. San Antonio"
     },
     {
       "date": "2026-12-13",
@@ -643,6 +619,18 @@
       "group": "Boerne"
     },
     {
+      "date": "2026-12-26",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Logan Ryan Band",
+      "time": "9pm",
+      "ticket": "https://gruenehall.com/event/logan-ryan-band-2/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Ticketed",
+      "group": "Gruene / New Braunfels"
+    },
+    {
       "date": "2026-12-27",
       "venue": "Singing Water Vineyards",
       "area": "Comfort",
@@ -691,6 +679,66 @@
       "group": "Comfort"
     },
     {
+      "date": "2026-12-31",
+      "venue": "Singing Water Vineyards",
+      "area": "Comfort",
+      "category": "Music",
+      "act": "Midnight in Paris: Early New Year’s Eve at Singing Water Vineyards",
+      "time": "2pm",
+      "ticket": "https://theboernelife.com/events/midnight-in-paris-early-new-years-eve-at-singing-water-vineyards/",
+      "source": "https://theboernelife.com/venue/singing-water-vineyards/",
+      "price": "",
+      "group": "Comfort"
+    },
+    {
+      "date": "2027-01-02",
+      "venue": "Singing Water Vineyards",
+      "area": "Comfort",
+      "category": "Music",
+      "act": "Jeremy Parsons Live at Singing Water Vineyards",
+      "time": "1pm",
+      "ticket": "https://theboernelife.com/events/jeremy-parsons-live-at-singing-water-vineyards/",
+      "source": "https://theboernelife.com/venue/singing-water-vineyards/",
+      "price": "",
+      "group": "Comfort"
+    },
+    {
+      "date": "2027-01-03",
+      "venue": "Singing Water Vineyards",
+      "area": "Comfort",
+      "category": "Music",
+      "act": "Noah Kurtis Live at Singing Water Vineyards",
+      "time": "1pm",
+      "ticket": "https://theboernelife.com/events/noah-kurtis-live-at-singing-water-vineyards/",
+      "source": "https://theboernelife.com/venue/singing-water-vineyards/",
+      "price": "",
+      "group": "Comfort"
+    },
+    {
+      "date": "2027-01-09",
+      "venue": "Singing Water Vineyards",
+      "area": "Comfort",
+      "category": "Music",
+      "act": "Sean Slater Live at Singing Water Vineyards",
+      "time": "1pm",
+      "ticket": "https://theboernelife.com/events/sean-slater-live-at-singing-water-vineyards/",
+      "source": "https://theboernelife.com/venue/singing-water-vineyards/",
+      "price": "",
+      "group": "Comfort"
+    },
+    {
+      "date": "2027-01-10",
+      "venue": "Singing Water Vineyards",
+      "area": "Comfort",
+      "category": "Music",
+      "act": "Henry Lee Live at Singing Water Vineyards",
+      "time": "1pm",
+      "ticket": "https://theboernelife.com/events/henry-lee-live-at-singing-water-vineyards/",
+      "source": "https://theboernelife.com/venue/singing-water-vineyards/",
+      "price": "",
+      "group": "Comfort"
+    },
+    {
       "date": "2027-01-15",
       "venue": "Brauntex Theatre",
       "area": "New Braunfels",
@@ -701,6 +749,18 @@
       "source": "https://brauntex.org/events/",
       "price": "",
       "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-16",
+      "venue": "Singing Water Vineyards",
+      "area": "Comfort",
+      "category": "Music",
+      "act": "Josh Flores Live at Singing Water Vineyards",
+      "time": "1pm",
+      "ticket": "https://theboernelife.com/events/josh-flores-live-at-singing-water-vineyards/",
+      "source": "https://theboernelife.com/venue/singing-water-vineyards/",
+      "price": "",
+      "group": "Comfort"
     },
     {
       "date": "2027-01-16",
@@ -715,6 +775,18 @@
       "group": "Gruene / New Braunfels"
     },
     {
+      "date": "2027-01-17",
+      "venue": "Singing Water Vineyards",
+      "area": "Comfort",
+      "category": "Music",
+      "act": "Tim Russo Live at Singing Water Vineyards",
+      "time": "1pm",
+      "ticket": "https://theboernelife.com/events/tim-russo-live-at-singing-water-vineyards/",
+      "source": "https://theboernelife.com/venue/singing-water-vineyards/",
+      "price": "",
+      "group": "Comfort"
+    },
+    {
       "date": "2027-01-21",
       "venue": "Brauntex Theatre",
       "area": "New Braunfels",
@@ -725,6 +797,18 @@
       "source": "https://brauntex.org/events/",
       "price": "",
       "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-23",
+      "venue": "Singing Water Vineyards",
+      "area": "Comfort",
+      "category": "Music",
+      "act": "Matt Kersh Live at Singing Water Vineyards",
+      "time": "1pm",
+      "ticket": "https://theboernelife.com/events/matt-kersh-live-at-singing-water-vineyards-4/",
+      "source": "https://theboernelife.com/venue/singing-water-vineyards/",
+      "price": "",
+      "group": "Comfort"
     },
     {
       "date": "2027-01-23",
