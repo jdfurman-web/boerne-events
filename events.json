@@ -1,35 +1,11 @@
 {
-  "generated": "2026-12-11T04:15:25",
+  "generated": "2026-12-12T04:00:17",
   "window": {
-    "start": "2026-12-10",
-    "end": "2027-01-25"
+    "start": "2026-12-11",
+    "end": "2027-01-26"
   },
   "count": 68,
   "events": [
-    {
-      "date": "2026-12-10",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "Seth Van Dover",
-      "time": "6pm",
-      "ticket": "https://gruenehall.com/event/seth-van-dover/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Free",
-      "group": "Gruene / New Braunfels"
-    },
-    {
-      "date": "2026-12-11",
-      "venue": "Brauntex Theatre",
-      "area": "New Braunfels",
-      "category": "Theater/Arts",
-      "act": "TEXAS CELLOS",
-      "time": "7:30pm",
-      "ticket": "https://brauntex.org/event/texas-cellos/",
-      "source": "https://brauntex.org/events/",
-      "price": "",
-      "group": "Gruene / New Braunfels"
-    },
     {
       "date": "2026-12-11",
       "venue": "The Bevy Hotel",
@@ -158,6 +134,18 @@
       "act": "Farmers Market",
       "time": "9am",
       "ticket": "https://events.atpearl.com/event/farmers-market-saturdays/2026-12-12/",
+      "source": "https://events.atpearl.com/events/",
+      "price": "",
+      "group": "Hill Country / N. San Antonio"
+    },
+    {
+      "date": "2026-12-13",
+      "venue": "The Pearl",
+      "area": "San Antonio – Pearl",
+      "category": "Festival/Market",
+      "act": "Farmers Market",
+      "time": "10am",
+      "ticket": "https://events.atpearl.com/event/farmers-market-sundays/2026-12-13/",
       "source": "https://events.atpearl.com/events/",
       "price": "",
       "group": "Hill Country / N. San Antonio"
@@ -628,6 +616,18 @@
       "ticket": "https://gruenehall.com/event/logan-ryan-band-2/",
       "source": "https://gruenehall.com/events/",
       "price": "Ticketed",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2026-12-27",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Mel Garsek",
+      "time": "11:30am",
+      "ticket": "https://gruenehall.com/event/mel-garsek-3/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
       "group": "Gruene / New Braunfels"
     },
     {
