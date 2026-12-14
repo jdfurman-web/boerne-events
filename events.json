@@ -1,95 +1,11 @@
 {
-  "generated": "2026-12-13T02:37:57",
+  "generated": "2026-12-14T02:22:47",
   "window": {
-    "start": "2026-12-12",
-    "end": "2027-01-27"
+    "start": "2026-12-13",
+    "end": "2027-01-28"
   },
-  "count": 65,
+  "count": 61,
   "events": [
-    {
-      "date": "2026-12-12",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "Rowdy Brooks",
-      "time": "11am",
-      "ticket": "https://gruenehall.com/event/rowdy-brooks-2/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Free",
-      "group": "Gruene / New Braunfels"
-    },
-    {
-      "date": "2026-12-12",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "The Georges",
-      "time": "1pm",
-      "ticket": "https://gruenehall.com/event/the-georges-112/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Free",
-      "group": "Gruene / New Braunfels"
-    },
-    {
-      "date": "2026-12-12",
-      "venue": "Brauntex Theatre",
-      "area": "New Braunfels",
-      "category": "Theater/Arts",
-      "act": "An Evening with Peter Billingsley and A Christmas Story",
-      "time": "7:30pm",
-      "ticket": "https://brauntex.org/event/an-evening-with-peter-billingsley-and-a-christmas-story/",
-      "source": "https://brauntex.org/events/",
-      "price": "",
-      "group": "Gruene / New Braunfels"
-    },
-    {
-      "date": "2026-12-12",
-      "venue": "The Bevy Hotel",
-      "area": "Boerne",
-      "category": "Music",
-      "act": "Live Music at The Bevy Hotel",
-      "time": "7pm",
-      "ticket": "https://theboernelife.com/events/live-music-at-the-bevy-hotel/2026-12-12/",
-      "source": "https://theboernelife.com/venue/the-bevy-hotel-boerne/",
-      "price": "",
-      "group": "Boerne"
-    },
-    {
-      "date": "2026-12-12",
-      "venue": "The Pearl",
-      "area": "San Antonio – Pearl",
-      "category": "Music",
-      "act": "Hayes Carll: Grateful for Christmas Tour at Stable Hall",
-      "time": "7pm",
-      "ticket": "https://events.atpearl.com/event/hayes-carll-grateful-for-christmas-tour-stable-hall-26/",
-      "source": "https://events.atpearl.com/events/",
-      "price": "",
-      "group": "Hill Country / N. San Antonio"
-    },
-    {
-      "date": "2026-12-12",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "The Mavericks & Friends",
-      "time": "8pm",
-      "ticket": "https://gruenehall.com/event/the-mavericks-friends/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Ticketed",
-      "group": "Gruene / New Braunfels"
-    },
-    {
-      "date": "2026-12-13",
-      "venue": "The Pearl",
-      "area": "San Antonio – Pearl",
-      "category": "Festival/Market",
-      "act": "Farmers Market",
-      "time": "10am",
-      "ticket": "https://events.atpearl.com/event/farmers-market-sundays/2026-12-13/",
-      "source": "https://events.atpearl.com/events/",
-      "price": "",
-      "group": "Hill Country / N. San Antonio"
-    },
     {
       "date": "2026-12-13",
       "venue": "Gruene Hall",
@@ -101,18 +17,6 @@
       "source": "https://gruenehall.com/events/",
       "price": "Free",
       "group": "Gruene / New Braunfels"
-    },
-    {
-      "date": "2026-12-13",
-      "venue": "Singing Water Vineyards",
-      "area": "Comfort",
-      "category": "Music",
-      "act": "Live Music with James Hearne at Singing Water Vineyards",
-      "time": "1pm",
-      "ticket": "https://theboernelife.com/events/live-music-with-james-hearne-at-singing-water-vineyards/",
-      "source": "https://theboernelife.com/venue/singing-water-vineyards/",
-      "price": "",
-      "group": "Comfort"
     },
     {
       "date": "2026-12-13",
@@ -158,6 +62,18 @@
       "act": "Rick Cavender's Glow of Christmas Cheer at Stable Hall",
       "time": "7pm",
       "ticket": "https://events.atpearl.com/event/rick-cavenders-glow-of-christmas-cheer-stable-hall-26/",
+      "source": "https://events.atpearl.com/events/",
+      "price": "",
+      "group": "Hill Country / N. San Antonio"
+    },
+    {
+      "date": "2026-12-16",
+      "venue": "The Pearl",
+      "area": "San Antonio – Pearl",
+      "category": "Festival/Market",
+      "act": "Holiday Night Market",
+      "time": "5pm",
+      "ticket": "https://events.atpearl.com/event/holiday-night-market-3/2026-12-16/",
       "source": "https://events.atpearl.com/events/",
       "price": "",
       "group": "Hill Country / N. San Antonio"
@@ -619,6 +535,30 @@
       "group": "Comfort"
     },
     {
+      "date": "2026-12-28",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Bret Graham",
+      "time": "6pm",
+      "ticket": "https://gruenehall.com/event/bret-graham-156/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2026-12-29",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Tasman Sharp & The Ripsnorters",
+      "time": "12pm",
+      "ticket": "https://gruenehall.com/event/tasman-sharp-the-ripsnorters-6/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
       "date": "2026-12-29",
       "venue": "Singing Water Vineyards",
       "area": "Comfort",
@@ -782,6 +722,18 @@
       "act": "BUCKETS N BOARDS: COMEDY PERCUSSION SHOW",
       "time": "3pm",
       "ticket": "https://brauntex.org/event/buckets-n-boards-comedy-percussion-show/",
+      "source": "https://brauntex.org/events/",
+      "price": "",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-28",
+      "venue": "Brauntex Theatre",
+      "area": "New Braunfels",
+      "category": "Theater/Arts",
+      "act": "LIVERPOOL LEGENDS: THE COMPLETE BEATLES EXPERIENCE!",
+      "time": "7:30pm",
+      "ticket": "https://brauntex.org/event/liverpool-legends-the-complete-beatles-experience/",
       "source": "https://brauntex.org/events/",
       "price": "",
       "group": "Gruene / New Braunfels"
