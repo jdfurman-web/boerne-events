@@ -1,47 +1,11 @@
 {
-  "generated": "2026-12-14T02:22:47",
+  "generated": "2026-12-15T08:24:16",
   "window": {
-    "start": "2026-12-13",
-    "end": "2027-01-28"
+    "start": "2026-12-14",
+    "end": "2027-01-29"
   },
-  "count": 61,
+  "count": 62,
   "events": [
-    {
-      "date": "2026-12-13",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "Lee Mathis & The Brutally Handsome Band",
-      "time": "11:30am",
-      "ticket": "https://gruenehall.com/event/lee-mathis-the-brutally-handsome-band-5/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Free",
-      "group": "Gruene / New Braunfels"
-    },
-    {
-      "date": "2026-12-13",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "The Mavericks & Friends",
-      "time": "8pm",
-      "ticket": "https://gruenehall.com/event/the-mavericks-friends-2/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Ticketed",
-      "group": "Gruene / New Braunfels"
-    },
-    {
-      "date": "2026-12-14",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "Chris Ruest",
-      "time": "6pm",
-      "ticket": "https://gruenehall.com/event/chris-ruest-15/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Free",
-      "group": "Gruene / New Braunfels"
-    },
     {
       "date": "2026-12-15",
       "venue": "Gruene Hall",
@@ -383,7 +347,7 @@
       "venue": "Gruene Hall",
       "area": "Gruene",
       "category": "Music",
-      "act": "Zach Walther",
+      "act": "Zack Walther",
       "time": "8:30pm",
       "ticket": "https://gruenehall.com/event/zach-walther/",
       "source": "https://gruenehall.com/events/",
@@ -571,6 +535,18 @@
       "group": "Comfort"
     },
     {
+      "date": "2026-12-29",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Two Ton Tuesday Holiday Show",
+      "time": "8pm",
+      "ticket": "https://gruenehall.com/event/two-ton-tuesday-holiday-show-7/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
       "date": "2026-12-30",
       "venue": "Singing Water Vineyards",
       "area": "Comfort",
@@ -581,6 +557,30 @@
       "source": "https://theboernelife.com/venue/singing-water-vineyards/",
       "price": "",
       "group": "Comfort"
+    },
+    {
+      "date": "2026-12-30",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Cody Canada & The Departed",
+      "time": "8pm",
+      "ticket": "https://gruenehall.com/event/cody-canada-the-departed-6/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Ticketed",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2026-12-31",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Heath Walker",
+      "time": "11am",
+      "ticket": "https://gruenehall.com/event/heath-walker-7/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
     },
     {
       "date": "2026-12-31",
@@ -734,6 +734,18 @@
       "act": "LIVERPOOL LEGENDS: THE COMPLETE BEATLES EXPERIENCE!",
       "time": "7:30pm",
       "ticket": "https://brauntex.org/event/liverpool-legends-the-complete-beatles-experience/",
+      "source": "https://brauntex.org/events/",
+      "price": "",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-29",
+      "venue": "Brauntex Theatre",
+      "area": "New Braunfels",
+      "category": "Theater/Arts",
+      "act": "BELLAMY BROTHERS",
+      "time": "7:30pm",
+      "ticket": "https://brauntex.org/event/bellamy-brothers/",
       "source": "https://brauntex.org/events/",
       "price": "",
       "group": "Gruene / New Braunfels"
