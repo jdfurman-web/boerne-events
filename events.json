@@ -1,8 +1,8 @@
 {
-  "generated": "2026-12-15T08:24:16",
+  "generated": "2026-12-16T04:58:14",
   "window": {
-    "start": "2026-12-14",
-    "end": "2027-01-29"
+    "start": "2026-12-15",
+    "end": "2027-01-30"
   },
   "count": 62,
   "events": [
@@ -347,9 +347,21 @@
       "venue": "Gruene Hall",
       "area": "Gruene",
       "category": "Music",
-      "act": "Zack Walther",
+      "act": "Zack Walther Band",
       "time": "8:30pm",
       "ticket": "https://gruenehall.com/event/zach-walther/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2026-12-24",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Closed at 3pm",
+      "time": "3pm",
+      "ticket": "https://gruenehall.com/event/closed-at-3pm/",
       "source": "https://gruenehall.com/events/",
       "price": "Free",
       "group": "Gruene / New Braunfels"
@@ -479,7 +491,7 @@
       "venue": "Gruene Hall",
       "area": "Gruene",
       "category": "Music",
-      "act": "Lance Roark",
+      "act": "Lance Roark with special guest Ellis Bullard",
       "time": "8pm",
       "ticket": "https://gruenehall.com/event/lance-roark/",
       "source": "https://gruenehall.com/events/",
@@ -557,30 +569,6 @@
       "source": "https://theboernelife.com/venue/singing-water-vineyards/",
       "price": "",
       "group": "Comfort"
-    },
-    {
-      "date": "2026-12-30",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "Cody Canada & The Departed",
-      "time": "8pm",
-      "ticket": "https://gruenehall.com/event/cody-canada-the-departed-6/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Ticketed",
-      "group": "Gruene / New Braunfels"
-    },
-    {
-      "date": "2026-12-31",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "Heath Walker",
-      "time": "11am",
-      "ticket": "https://gruenehall.com/event/heath-walker-7/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Free",
-      "group": "Gruene / New Braunfels"
     },
     {
       "date": "2026-12-31",
@@ -746,6 +734,18 @@
       "act": "BELLAMY BROTHERS",
       "time": "7:30pm",
       "ticket": "https://brauntex.org/event/bellamy-brothers/",
+      "source": "https://brauntex.org/events/",
+      "price": "",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-30",
+      "venue": "Brauntex Theatre",
+      "area": "New Braunfels",
+      "category": "Music",
+      "act": "A Tribute to the Piano-Men: Jerry Lee, Elton, Joel and More!",
+      "time": "7:30pm",
+      "ticket": "https://brauntex.org/event/a-tribute-to-the-piano-men-jerry-lee-elton-joel-and-more/",
       "source": "https://brauntex.org/events/",
       "price": "",
       "group": "Gruene / New Braunfels"
