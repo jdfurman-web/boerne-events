@@ -1,35 +1,11 @@
 {
-  "generated": "2026-12-17T17:08:25",
+  "generated": "2026-12-18T16:39:35",
   "window": {
-    "start": "2026-12-16",
-    "end": "2027-01-31"
+    "start": "2026-12-17",
+    "end": "2027-02-01"
   },
-  "count": 62,
+  "count": 63,
   "events": [
-    {
-      "date": "2026-12-17",
-      "venue": "Brauntex Theatre",
-      "area": "New Braunfels",
-      "category": "Theater/Arts",
-      "act": "BALLET TEXAS PRESENTS THE NUTCRACKER",
-      "time": "7pm",
-      "ticket": "https://brauntex.org/event/ballet-texas-presents-the-nutcracker-11/",
-      "source": "https://brauntex.org/events/",
-      "price": "",
-      "group": "Gruene / New Braunfels"
-    },
-    {
-      "date": "2026-12-17",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "William Clark Green: The Good Time Tour (Acoustic)",
-      "time": "8pm",
-      "ticket": "https://gruenehall.com/event/william-clark-green-the-good-time-tour-acoustic/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Ticketed",
-      "group": "Gruene / New Braunfels"
-    },
     {
       "date": "2026-12-18",
       "venue": "Singing Water Vineyards",
@@ -188,6 +164,18 @@
     },
     {
       "date": "2026-12-20",
+      "venue": "The Pearl",
+      "area": "San Antonio – Pearl",
+      "category": "Festival/Market",
+      "act": "Farmers Market",
+      "time": "10am",
+      "ticket": "https://events.atpearl.com/event/farmers-market-sundays/2026-12-20/",
+      "source": "https://events.atpearl.com/events/",
+      "price": "",
+      "group": "Hill Country / N. San Antonio"
+    },
+    {
+      "date": "2026-12-20",
       "venue": "Gruene Hall",
       "area": "Gruene",
       "category": "Music",
@@ -245,6 +233,18 @@
       "source": "https://gruenehall.com/events/",
       "price": "Free",
       "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2026-12-20",
+      "venue": "The Pearl",
+      "area": "San Antonio – Pearl",
+      "category": "Music",
+      "act": "MARLOWE & MEADE'S Christmas Vacation at Stable Hall",
+      "time": "6:30pm",
+      "ticket": "https://events.atpearl.com/event/marlowe-meades-christmas-vacation-stable-hall-26/",
+      "source": "https://events.atpearl.com/events/",
+      "price": "",
+      "group": "Hill Country / N. San Antonio"
     },
     {
       "date": "2026-12-21",
@@ -569,6 +569,18 @@
       "source": "https://theboernelife.com/venue/singing-water-vineyards/",
       "price": "",
       "group": "Comfort"
+    },
+    {
+      "date": "2026-12-30",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Cody Canada & The Departed",
+      "time": "8pm",
+      "ticket": "https://gruenehall.com/event/cody-canada-the-departed-6/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Ticketed",
+      "group": "Gruene / New Braunfels"
     },
     {
       "date": "2026-12-31",
