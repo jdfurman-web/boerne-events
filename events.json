@@ -1,10 +1,10 @@
 {
-  "generated": "2026-12-18T16:39:35",
+  "generated": "2026-12-19T15:44:20",
   "window": {
-    "start": "2026-12-17",
-    "end": "2027-02-01"
+    "start": "2026-12-18",
+    "end": "2027-02-02"
   },
-  "count": 63,
+  "count": 61,
   "events": [
     {
       "date": "2026-12-18",
@@ -20,18 +20,6 @@
     },
     {
       "date": "2026-12-18",
-      "venue": "Brauntex Theatre",
-      "area": "New Braunfels",
-      "category": "Theater/Arts",
-      "act": "BALLET TEXAS PRESENTS THE NUTCRACKER",
-      "time": "7pm",
-      "ticket": "https://brauntex.org/event/ballet-texas-presents-the-nutcracker-10/",
-      "source": "https://brauntex.org/events/",
-      "price": "",
-      "group": "Gruene / New Braunfels"
-    },
-    {
-      "date": "2026-12-18",
       "venue": "The Bevy Hotel",
       "area": "Boerne",
       "category": "Music",
@@ -41,30 +29,6 @@
       "source": "https://theboernelife.com/venue/the-bevy-hotel-boerne/",
       "price": "",
       "group": "Boerne"
-    },
-    {
-      "date": "2026-12-18",
-      "venue": "The Pearl",
-      "area": "San Antonio – Pearl",
-      "category": "Music",
-      "act": "Silverada at Stable Hall",
-      "time": "7pm",
-      "ticket": "https://events.atpearl.com/event/silverada-stable-hall-26/",
-      "source": "https://events.atpearl.com/events/",
-      "price": "",
-      "group": "Hill Country / N. San Antonio"
-    },
-    {
-      "date": "2026-12-18",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "William Clark Green: The Good Time Tour (Full Band)",
-      "time": "8pm",
-      "ticket": "https://gruenehall.com/event/william-clark-green-the-good-time-tour-full-band/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Ticketed",
-      "group": "Gruene / New Braunfels"
     },
     {
       "date": "2026-12-19",
@@ -580,6 +544,18 @@
       "ticket": "https://gruenehall.com/event/cody-canada-the-departed-6/",
       "source": "https://gruenehall.com/events/",
       "price": "Ticketed",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2026-12-31",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Heath Walker",
+      "time": "11am",
+      "ticket": "https://gruenehall.com/event/heath-walker-7/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
       "group": "Gruene / New Braunfels"
     },
     {
