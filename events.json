@@ -1,107 +1,11 @@
 {
-  "generated": "2026-12-20T16:00:12",
+  "generated": "2026-12-21T20:07:18",
   "window": {
-    "start": "2026-12-19",
-    "end": "2027-02-03"
+    "start": "2026-12-20",
+    "end": "2027-02-04"
   },
-  "count": 58,
+  "count": 50,
   "events": [
-    {
-      "date": "2026-12-19",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "Allan Hendrickson",
-      "time": "11am",
-      "ticket": "https://gruenehall.com/event/allan-hendrickson-16/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Free",
-      "group": "Gruene / New Braunfels"
-    },
-    {
-      "date": "2026-12-19",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "Bo Phillips",
-      "time": "1pm",
-      "ticket": "https://gruenehall.com/event/bo-phillips-21/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Free",
-      "group": "Gruene / New Braunfels"
-    },
-    {
-      "date": "2026-12-19",
-      "venue": "Singing Water Vineyards",
-      "area": "Comfort",
-      "category": "Music",
-      "act": "Live Music with Chuck Wimer at Singing Water Vineyards",
-      "time": "1pm",
-      "ticket": "https://theboernelife.com/events/live-music-with-chuck-wimer-at-singing-water-vineyards/",
-      "source": "https://theboernelife.com/venue/singing-water-vineyards/",
-      "price": "",
-      "group": "Comfort"
-    },
-    {
-      "date": "2026-12-19",
-      "venue": "Singing Water Vineyards",
-      "area": "Comfort",
-      "category": "Music",
-      "act": "Live Music with Susan Herndon at Singing Water Vineyards",
-      "time": "5pm",
-      "ticket": "https://theboernelife.com/events/live-music-with-susan-herndon-at-singing-water-vineyards/",
-      "source": "https://theboernelife.com/venue/singing-water-vineyards/",
-      "price": "",
-      "group": "Comfort"
-    },
-    {
-      "date": "2026-12-19",
-      "venue": "The Bevy Hotel",
-      "area": "Boerne",
-      "category": "Music",
-      "act": "Live Music at The Bevy Hotel",
-      "time": "7pm",
-      "ticket": "https://theboernelife.com/events/live-music-at-the-bevy-hotel/2026-12-19/",
-      "source": "https://theboernelife.com/venue/the-bevy-hotel-boerne/",
-      "price": "",
-      "group": "Boerne"
-    },
-    {
-      "date": "2026-12-19",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "Jon Wolfe: Honky Tonk Holiday Show",
-      "time": "9pm",
-      "ticket": "https://gruenehall.com/event/jon-wolfe-honky-tonk-holiday-show/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Ticketed",
-      "group": "Gruene / New Braunfels"
-    },
-    {
-      "date": "2026-12-20",
-      "venue": "The Pearl",
-      "area": "San Antonio – Pearl",
-      "category": "Festival/Market",
-      "act": "Farmers Market",
-      "time": "10am",
-      "ticket": "https://events.atpearl.com/event/farmers-market-sundays/2026-12-20/",
-      "source": "https://events.atpearl.com/events/",
-      "price": "",
-      "group": "Hill Country / N. San Antonio"
-    },
-    {
-      "date": "2026-12-20",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "Dawn & Hawkes",
-      "time": "11:30am",
-      "ticket": "https://gruenehall.com/event/dawn-hawkes-5/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Free",
-      "group": "Gruene / New Braunfels"
-    },
     {
       "date": "2026-12-20",
       "venue": "Singing Water Vineyards",
@@ -113,54 +17,6 @@
       "source": "https://theboernelife.com/venue/singing-water-vineyards/",
       "price": "",
       "group": "Comfort"
-    },
-    {
-      "date": "2026-12-20",
-      "venue": "Brauntex Theatre",
-      "area": "New Braunfels",
-      "category": "Theater/Arts",
-      "act": "BALLET TEXAS PRESENTS THE NUTCRACKER",
-      "time": "2pm",
-      "ticket": "https://brauntex.org/event/ballet-texas-presents-the-nutcracker-7/",
-      "source": "https://brauntex.org/events/",
-      "price": "",
-      "group": "Gruene / New Braunfels"
-    },
-    {
-      "date": "2026-12-20",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "Bret Graham",
-      "time": "3pm",
-      "ticket": "https://gruenehall.com/event/bret-graham-155/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Free",
-      "group": "Gruene / New Braunfels"
-    },
-    {
-      "date": "2026-12-20",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "Kirk Family Christmas",
-      "time": "6:30pm",
-      "ticket": "https://gruenehall.com/event/kirk-family-christmas-4/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Free",
-      "group": "Gruene / New Braunfels"
-    },
-    {
-      "date": "2026-12-20",
-      "venue": "The Pearl",
-      "area": "San Antonio – Pearl",
-      "category": "Music",
-      "act": "MARLOWE & MEADE'S Christmas Vacation at Stable Hall",
-      "time": "6:30pm",
-      "ticket": "https://events.atpearl.com/event/marlowe-meades-christmas-vacation-stable-hall-26/",
-      "source": "https://events.atpearl.com/events/",
-      "price": "",
-      "group": "Hill Country / N. San Antonio"
     },
     {
       "date": "2026-12-21",
@@ -245,6 +101,18 @@
       "source": "https://gruenehall.com/events/",
       "price": "Free",
       "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2026-12-23",
+      "venue": "The Pearl",
+      "area": "San Antonio – Pearl",
+      "category": "Festival/Market",
+      "act": "Holiday Night Market",
+      "time": "5pm",
+      "ticket": "https://events.atpearl.com/event/holiday-night-market-3/2026-12-23/",
+      "source": "https://events.atpearl.com/events/",
+      "price": "",
+      "group": "Hill Country / N. San Antonio"
     },
     {
       "date": "2026-12-23",
@@ -515,6 +383,18 @@
       "venue": "Gruene Hall",
       "area": "Gruene",
       "category": "Music",
+      "act": "New Year's Eve Countdown with Pat Green",
+      "time": "10pm",
+      "ticket": "https://gruenehall.com/event/new-years-eve-countdown-with-pat-green/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Ticketed",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2026-12-31",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
       "act": "Heath Walker",
       "time": "11am",
       "ticket": "https://gruenehall.com/event/heath-walker-7/",
@@ -533,6 +413,18 @@
       "source": "https://theboernelife.com/venue/singing-water-vineyards/",
       "price": "",
       "group": "Comfort"
+    },
+    {
+      "date": "2026-12-31",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "New Year's Eve with Pat Green (Early Show)",
+      "time": "6pm",
+      "ticket": "https://gruenehall.com/event/new-years-eve-with-pat-green-early-show-3/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Ticketed",
+      "group": "Gruene / New Braunfels"
     },
     {
       "date": "2027-01-02",
@@ -698,6 +590,18 @@
       "act": "A Tribute to the Piano-Men: Jerry Lee, Elton, Joel and More!",
       "time": "7:30pm",
       "ticket": "https://brauntex.org/event/a-tribute-to-the-piano-men-jerry-lee-elton-joel-and-more/",
+      "source": "https://brauntex.org/events/",
+      "price": "",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-02-04",
+      "venue": "Brauntex Theatre",
+      "area": "New Braunfels",
+      "category": "Music",
+      "act": "A Tribute to the Music & Memories of Tony Bennett starring Steve Leeds",
+      "time": "7:30pm",
+      "ticket": "https://brauntex.org/event/a-tribute-to-the-music-memories-of-tony-bennett-starring-steve-leeds/",
       "source": "https://brauntex.org/events/",
       "price": "",
       "group": "Gruene / New Braunfels"
