@@ -1,59 +1,11 @@
 {
-  "generated": "2026-12-21T20:07:18",
+  "generated": "2026-12-22T17:53:31",
   "window": {
-    "start": "2026-12-20",
-    "end": "2027-02-04"
+    "start": "2026-12-21",
+    "end": "2027-02-05"
   },
-  "count": 50,
+  "count": 48,
   "events": [
-    {
-      "date": "2026-12-20",
-      "venue": "Singing Water Vineyards",
-      "area": "Comfort",
-      "category": "Music",
-      "act": "Live Music with Lee Beauchamp at Singing Water Vineyards",
-      "time": "1pm",
-      "ticket": "https://theboernelife.com/events/live-music-with-lee-beauchamp-at-singing-water-vineyards/",
-      "source": "https://theboernelife.com/venue/singing-water-vineyards/",
-      "price": "",
-      "group": "Comfort"
-    },
-    {
-      "date": "2026-12-21",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "Lindsay Beaver",
-      "time": "11am",
-      "ticket": "https://gruenehall.com/event/lindsay-beaver-16/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Free",
-      "group": "Gruene / New Braunfels"
-    },
-    {
-      "date": "2026-12-21",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "Bradley Thomas Stivers",
-      "time": "2:30pm",
-      "ticket": "https://gruenehall.com/event/trevor-underwood-band-3/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Free",
-      "group": "Gruene / New Braunfels"
-    },
-    {
-      "date": "2026-12-21",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "Ryan Ross Band",
-      "time": "6pm",
-      "ticket": "https://gruenehall.com/event/ryan-ross-band-5/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Free",
-      "group": "Gruene / New Braunfels"
-    },
     {
       "date": "2026-12-22",
       "venue": "Gruene Hall",
@@ -233,6 +185,18 @@
       "source": "https://theboernelife.com/venue/the-bevy-hotel-boerne/",
       "price": "",
       "group": "Boerne"
+    },
+    {
+      "date": "2026-12-26",
+      "venue": "The Pearl",
+      "area": "San Antonio – Pearl",
+      "category": "Festival/Market",
+      "act": "Farmers Market",
+      "time": "9am",
+      "ticket": "https://events.atpearl.com/event/farmers-market-saturdays/2026-12-26/",
+      "source": "https://events.atpearl.com/events/",
+      "price": "",
+      "group": "Hill Country / N. San Antonio"
     },
     {
       "date": "2026-12-26",
@@ -602,6 +566,18 @@
       "act": "A Tribute to the Music & Memories of Tony Bennett starring Steve Leeds",
       "time": "7:30pm",
       "ticket": "https://brauntex.org/event/a-tribute-to-the-music-memories-of-tony-bennett-starring-steve-leeds/",
+      "source": "https://brauntex.org/events/",
+      "price": "",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-02-05",
+      "venue": "Brauntex Theatre",
+      "area": "New Braunfels",
+      "category": "Theater/Arts",
+      "act": "Sons of the Pioneers",
+      "time": "7:30pm",
+      "ticket": "https://brauntex.org/event/sons-of-the-pioneers/",
       "source": "https://brauntex.org/events/",
       "price": "",
       "group": "Gruene / New Braunfels"
