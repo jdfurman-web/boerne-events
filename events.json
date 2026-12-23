@@ -1,47 +1,11 @@
 {
-  "generated": "2026-12-22T17:53:31",
+  "generated": "2026-12-23T17:46:51",
   "window": {
-    "start": "2026-12-21",
-    "end": "2027-02-05"
+    "start": "2026-12-22",
+    "end": "2027-02-06"
   },
-  "count": 48,
+  "count": 47,
   "events": [
-    {
-      "date": "2026-12-22",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "Zach Blue",
-      "time": "1pm",
-      "ticket": "https://gruenehall.com/event/zach-blue/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Free",
-      "group": "Gruene / New Braunfels"
-    },
-    {
-      "date": "2026-12-22",
-      "venue": "The Pearl",
-      "area": "San Antonio – Pearl",
-      "category": "Music",
-      "act": "A Very Swingin' Christmas at Stable Hall",
-      "time": "6pm",
-      "ticket": "https://events.atpearl.com/event/a-very-swingin-christmas-26/",
-      "source": "https://events.atpearl.com/events/",
-      "price": "",
-      "group": "Hill Country / N. San Antonio"
-    },
-    {
-      "date": "2026-12-22",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "Two Ton Tuesday Holiday Show",
-      "time": "8pm",
-      "ticket": "https://gruenehall.com/event/two-ton-tuesday-holiday-show-6/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Free",
-      "group": "Gruene / New Braunfels"
-    },
     {
       "date": "2026-12-23",
       "venue": "Gruene Hall",
@@ -209,6 +173,18 @@
       "source": "https://gruenehall.com/events/",
       "price": "Ticketed",
       "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2026-12-27",
+      "venue": "The Pearl",
+      "area": "San Antonio – Pearl",
+      "category": "Festival/Market",
+      "act": "Farmers Market",
+      "time": "10am",
+      "ticket": "https://events.atpearl.com/event/farmers-market-sundays/2026-12-27/",
+      "source": "https://events.atpearl.com/events/",
+      "price": "",
+      "group": "Hill Country / N. San Antonio"
     },
     {
       "date": "2026-12-27",
@@ -578,6 +554,18 @@
       "act": "Sons of the Pioneers",
       "time": "7:30pm",
       "ticket": "https://brauntex.org/event/sons-of-the-pioneers/",
+      "source": "https://brauntex.org/events/",
+      "price": "",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-02-06",
+      "venue": "Brauntex Theatre",
+      "area": "New Braunfels",
+      "category": "Theater/Arts",
+      "act": "Uptown: A Celebration of Motown & Soul",
+      "time": "7:30pm",
+      "ticket": "https://brauntex.org/event/uptown-a-celebration-of-motown-soul/",
       "source": "https://brauntex.org/events/",
       "price": "",
       "group": "Gruene / New Braunfels"
