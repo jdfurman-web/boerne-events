@@ -1,59 +1,11 @@
 {
-  "generated": "2026-12-23T17:46:51",
+  "generated": "2026-12-24T17:35:45",
   "window": {
-    "start": "2026-12-22",
-    "end": "2027-02-06"
+    "start": "2026-12-23",
+    "end": "2027-02-07"
   },
-  "count": 47,
+  "count": 43,
   "events": [
-    {
-      "date": "2026-12-23",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "Randall Armstrong Band",
-      "time": "12pm",
-      "ticket": "https://gruenehall.com/event/randall-armstrong-band-4/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Free",
-      "group": "Gruene / New Braunfels"
-    },
-    {
-      "date": "2026-12-23",
-      "venue": "The Pearl",
-      "area": "San Antonio – Pearl",
-      "category": "Festival/Market",
-      "act": "Holiday Night Market",
-      "time": "5pm",
-      "ticket": "https://events.atpearl.com/event/holiday-night-market-3/2026-12-23/",
-      "source": "https://events.atpearl.com/events/",
-      "price": "",
-      "group": "Hill Country / N. San Antonio"
-    },
-    {
-      "date": "2026-12-23",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "Ron Barrett",
-      "time": "7pm",
-      "ticket": "https://gruenehall.com/event/ron-barrett-2/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Free",
-      "group": "Gruene / New Braunfels"
-    },
-    {
-      "date": "2026-12-23",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "Zack Walther Band",
-      "time": "8:30pm",
-      "ticket": "https://gruenehall.com/event/zach-walther/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Free",
-      "group": "Gruene / New Braunfels"
-    },
     {
       "date": "2026-12-24",
       "venue": "Gruene Hall",
