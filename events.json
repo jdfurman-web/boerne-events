@@ -1,35 +1,11 @@
 {
-  "generated": "2026-12-25T17:32:30",
+  "generated": "2026-12-26T16:47:47",
   "window": {
-    "start": "2026-12-24",
-    "end": "2027-02-08"
+    "start": "2026-12-25",
+    "end": "2027-02-09"
   },
-  "count": 44,
+  "count": 43,
   "events": [
-    {
-      "date": "2026-12-24",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "Closed at 3pm",
-      "time": "3pm",
-      "ticket": "https://gruenehall.com/event/closed-at-3pm/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Free",
-      "group": "Gruene / New Braunfels"
-    },
-    {
-      "date": "2026-12-25",
-      "venue": "Gruene Hall",
-      "area": "Gruene",
-      "category": "Music",
-      "act": "Closed for Christmas",
-      "time": "11am",
-      "ticket": "https://gruenehall.com/event/closed-for-christmas-2/",
-      "source": "https://gruenehall.com/events/",
-      "price": "Free",
-      "group": "Gruene / New Braunfels"
-    },
     {
       "date": "2026-12-25",
       "venue": "The Bevy Hotel",
@@ -530,6 +506,18 @@
       "act": "Uptown: A Celebration of Motown & Soul",
       "time": "7:30pm",
       "ticket": "https://brauntex.org/event/uptown-a-celebration-of-motown-soul/",
+      "source": "https://brauntex.org/events/",
+      "price": "",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-02-09",
+      "venue": "Brauntex Theatre",
+      "area": "New Braunfels",
+      "category": "Music",
+      "act": "ALEX MEIXNER'S JAZZ BAND",
+      "time": "7:30pm",
+      "ticket": "https://brauntex.org/event/alex-meixners-jazz-band/",
       "source": "https://brauntex.org/events/",
       "price": "",
       "group": "Gruene / New Braunfels"
