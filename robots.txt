@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jdfurman-web.github.io/boerne-events/sitemap.xml

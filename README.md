@@ -2,30 +2,31 @@
 
 A daily-updated, shareable web calendar of live music, festivals & markets, and theater across **Boerne, Gruene/New Braunfels, Comfort, and the northern San Antonio Hill Country**.
 
+**Live site:** https://jdfurman-web.github.io/boerne-events/
+
 **To publish it, see [SETUP.md](SETUP.md).**
 
 ## How it works
 | File | Role |
 |------|------|
-| `index.html` | The public page (self-contained: search + area/type/date filters, mobile-friendly). |
-| `events.json` | The current event data the page reads. Rebuilt daily. |
-| `curated.json` | Hand-verified venues that lack a machine feed; merged in each run. |
-| `scraper.py` | Pulls live iCal feeds (Gruene Hall, Brauntex, The Pearl), filters noise, merges curated, writes `events.json`. Resilient: if a feed is down it keeps the last good data. |
-| `build_site.py` | Renders `events.json` → `index.html`. |
-| `.github/workflows/daily.yml` | Runs the two scripts every morning (6 AM CT) and publishes. |
+| `index.html` | The public page (search, filters, share links, add-to-calendar). |
+| `events.json` | Current event data plus `venue_health` metadata. Rebuilt daily. |
+| `scraper.py` | Pure-Python scraper for every tracked venue. If one source fails, unexpired rows from the previous `events.json` are kept. |
+| `build_site.py` | Renders `events.json` → `index.html`, plus `robots.txt`, `sitemap.xml`, favicon, and `og.png`. |
+| `.github/workflows/daily.yml` | Runs tests, the scraper, and the site build every morning (6 AM CT). |
 
 ## Run it locally
 ```bash
 pip install -r requirements.txt
+pytest -q
 python scraper.py && python build_site.py
 open index.html
 ```
 
 ## Adding a venue
-- **Has a "The Events Calendar" site (`?ical=1` works)?** Add a config block to `ICAL_VENUES` in `scraper.py`.
-- **No feed?** Add rows to `curated.json`.
+Add a deterministic iCal, JSON, or HTML parser in `scraper.py`. Skip sources that need a browser, sit behind a bot wall, or mix in civic/library filler.
 
 ## Notes
-- Window: rolling, today through ~45 days out.
+- Window: today through +50 days, America/Chicago.
 - Always verify date/time/tickets on the venue's own page before going out — lineups change.
 - Not affiliated with any venue. Community resource.

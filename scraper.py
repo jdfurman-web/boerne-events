@@ -1,22 +1,38 @@
 #!/usr/bin/env python3
-"""Boerne-area events scraper.
+"""Boerne-area events scraper (pure Python, daily).
 
-AUTO venues expose iCalendar feeds (WordPress "The Events Calendar", ?ical=1):
-  Gruene Hall, Brauntex Theatre, The Pearl, The Bevy Hotel, Singing Water Vineyards.
-CURATED venues (no feed) live in curated.json and are merged verbatim:
-  Floore's, Sam's, Whitewater, Tapatio, Comfort, Cibolo, Free Roam Brewing, etc.
-Resilience: each feed is wrapped in try/except; on failure we keep the last-good
-events for that venue (from existing events.json) so an outage never blanks the page.
-Window: rolling [today-1 .. today+HORIZON]. Output: events.json (build_site.py renders).
+Pulls deterministic iCal / JSON / HTML sources for every tracked venue, writes
+events.json with per-venue health metadata, and never blanks the page when a
+single source fails: unexpired rows from the previous events.json are kept.
 """
-import json, sys, datetime, pathlib, traceback
+from __future__ import annotations
+
+import datetime as dt
+import html as htmlmod
+import json
+import pathlib
+import re
+import sys
+import traceback
+from urllib.parse import urljoin
+from zoneinfo import ZoneInfo
 
 BASE = pathlib.Path(__file__).parent
-HORIZON_DAYS = 45
+HORIZON_DAYS = 50
+CT = ZoneInfo("America/Chicago")
+SITE_SOURCE_NOTE = "official venue calendar"
+
+UA_CHROME = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+)
+UA_BOT = "Mozilla/5.0 (BoerneEventsBot; +https://jdfurman-web.github.io/boerne-events/)"
 
 AREA_GROUP = {
-    "Boerne": "Boerne", "Comfort": "Comfort",
-    "Gruene": "Gruene / New Braunfels", "New Braunfels": "Gruene / New Braunfels",
+    "Boerne": "Boerne",
+    "Comfort": "Comfort",
+    "Gruene": "Gruene / New Braunfels",
+    "New Braunfels": "Gruene / New Braunfels",
     "Helotes": "Hill Country / N. San Antonio",
     "San Antonio - Pearl": "Hill Country / N. San Antonio",
     "San Antonio – Pearl": "Hill Country / N. San Antonio",
@@ -24,10 +40,16 @@ AREA_GROUP = {
     "San Antonio – San Pedro": "Hill Country / N. San Antonio",
 }
 
+MUSIC_HINTS = [
+    "tribute", "band", "concert", "live music", "country club",
+    "jazz", "buffett", "mccoy", "americana", "acoustic",
+]
+
 ICAL_VENUES = [
     {
         "venue": "Gruene Hall", "area": "Gruene", "category": "Music",
         "url": "https://gruenehall.com/events/?ical=1",
+        "html_fallback": "https://gruenehall.com/events/",
         "exclude": ["dance lesson", "two step lesson", "two-step lesson",
                     "line dance", "swing dance", "yoga", "schlather day",
                     "trivia", "bingo", "market"],
@@ -51,44 +73,132 @@ ICAL_VENUES = [
     {
         "venue": "The Bevy Hotel", "area": "Boerne", "category": "Music",
         "url": "https://theboernelife.com/venue/the-bevy-hotel-boerne/?ical=1",
+        "html_fallback": "https://theboernelife.com/venue/the-bevy-hotel-boerne/",
         "exclude": ["first look", "luncheon", "preview", "the vistas", "trivia",
                     "job fair", "career", "chamber"],
         "retag_market": ["market", "festival", "celebration", "tasting", "brunch"],
+        "ua": UA_BOT,
     },
     {
         "venue": "Singing Water Vineyards", "area": "Comfort", "category": "Music",
         "url": "https://theboernelife.com/venue/singing-water-vineyards/?ical=1",
+        "html_fallback": "https://theboernelife.com/venue/singing-water-vineyards/",
         "exclude": ["trivia", "private"],
         "retag_market": ["market", "festival", "celebration", "burger", "tasting", "brunch"],
+        "ua": UA_BOT,
+    },
+    {
+        "venue": "Krause's Cafe", "area": "New Braunfels", "category": "Music",
+        "url": "https://krausescafe.com/events/?ical=1",
+        "exclude": [],
+        "retag_market": ["karaoke"],
+        "ua": UA_BOT,
     },
 ]
 
-MUSIC_HINTS = ["tribute", "band", "concert", "live music", "country club",
-               "jazz", "buffett", "mccoy", "americana", "acoustic"]
+COMFORT_ICS = "https://www.comfortchamber.com/events/calendar"
+COMFORT_KEEP = {
+    "cocky rooster": ("Cocky Rooster Bar", "Comfort", "Music"),
+    "8th street": ("8th Street Market", "Comfort", "Festival/Market"),
+    "bending branch": ("Bending Branch Winery", "Comfort", "Festival/Market"),
+}
+COMFORT_SKIP_LOC = [
+    "singing water", "siobhain", "library", "isd", "comfort public",
+    "historic district", "historic downtown", "cemetery", "chamber",
+]
+COMFORT_SKIP_TITLE = [
+    "isd board", "story time", "storytime", "chamber mixer", "chamber office",
+    "wreaths across", "library", "closed for", "office closed",
+]
+
+FLOORES_URL = "https://www.prekindle.com/events/john-t-floores-country-store"
+SAMS_URL = "https://samsburgerjoint.com/wp-json/wp/v2/pages?slug=calendar"
+FREEROAM_URL = "https://www.freeroambrewing.com/events"
+SIOBHAIN_URL = "https://shoppingwithsiobhain.com/events"
+WHITEWATER_URL = "https://www.whitewaterrocks.com/upcoming-shows"
+TAPATIO_URL = "https://www.tapatioclub.com/Signature_Events/Live_Music_Series_(1)"
+CAVE_URL = "https://www.cavewithoutaname.com/event-calendar"
+MARKET_DAYS_URL = "https://boernemarketdays.com/"
+
+TRACKED_VENUES = [
+    "Gruene Hall", "Brauntex Theatre", "The Pearl", "The Bevy Hotel",
+    "Singing Water Vineyards", "Cocky Rooster Bar", "8th Street Market",
+    "Bending Branch Winery", "John T. Floore's Country Store",
+    "Sam's Burger Joint", "Free Roam Brewing Company", "Shopping with Siobhain",
+    "Whitewater Amphitheater", "Tapatio Springs Resort", "Krause's Cafe",
+    "Cave Without a Name", "Boerne Market Days",
+]
 
 
 def log(*a):
     print("[scraper]", *a, file=sys.stderr)
 
 
-def fetch(url):
+def now_ct():
+    return dt.datetime.now(CT)
+
+
+def today_ct():
+    return now_ct().date()
+
+
+def unescape(s):
+    return htmlmod.unescape(re.sub(r"\s+", " ", str(s or "")).strip())
+
+
+def fetch(url, ua=None, accept=None, timeout=30):
     import requests
-    r = requests.get(url, timeout=30, headers={
-        "User-Agent": "Mozilla/5.0 (BoerneEventsBot; +https://example.org)"})
-    r.raise_for_status()
-    return r.text
+    headers = {
+        "User-Agent": ua or UA_CHROME,
+        "Accept": accept or "text/html,application/xhtml+xml,application/xml;q=0.9,application/json,text/calendar,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+        "Connection": "close",
+    }
+    last_error = None
+    for attempt in range(3):
+        try:
+            r = requests.get(url, timeout=timeout, headers=headers)
+            if r.status_code == 403 and headers["User-Agent"] != UA_BOT:
+                headers["User-Agent"] = UA_BOT
+                r = requests.get(url, timeout=timeout, headers=headers)
+            r.raise_for_status()
+            return r
+        except Exception as e:
+            last_error = e
+            headers["User-Agent"] = UA_BOT
+            if attempt == 2:
+                break
+    raise last_error
+
+
+def fetch_text(url, **kw):
+    return fetch(url, **kw).text
+
+
+def to_ct(value):
+    if value is None:
+        return None
+    if isinstance(value, dt.datetime):
+        if value.tzinfo is None:
+            return value.replace(tzinfo=CT)
+        return value.astimezone(CT)
+    if isinstance(value, dt.date):
+        return dt.datetime(value.year, value.month, value.day, tzinfo=CT)
+    return None
 
 
 def parse_ical(text):
     from icalendar import Calendar
+    if "BEGIN:VCALENDAR" not in text:
+        raise RuntimeError("response is not an iCalendar feed")
     cal = Calendar.from_ical(text)
     out = []
     for comp in cal.walk("VEVENT"):
-        dt = comp.get("DTSTART")
-        if dt is None:
+        raw = comp.get("DTSTART")
+        if raw is None:
             continue
-        d = dt.dt
-        start = d if isinstance(d, datetime.datetime) else datetime.datetime(d.year, d.month, d.day)
+        d = raw.dt
+        start = to_ct(d if isinstance(d, dt.datetime) else dt.datetime(d.year, d.month, d.day))
         cats = comp.get("CATEGORIES")
         catlist = []
         if cats is not None:
@@ -96,25 +206,27 @@ def parse_ical(text):
                 catlist = [str(c) for c in cats.cats]
             except Exception:
                 catlist = [str(cats)]
+        url = comp.get("URL")
         out.append({
-            "summary": str(comp.get("SUMMARY", "")).strip(),
+            "summary": unescape(comp.get("SUMMARY", "")),
             "start": start,
-            "all_day": not isinstance(d, datetime.datetime),
+            "all_day": not isinstance(d, dt.datetime),
             "categories": catlist,
-            "location": str(comp.get("LOCATION", "")),
-            "url": str(comp.get("URL", "")),
+            "location": unescape(comp.get("LOCATION", "")),
+            "url": str(url) if url else "",
         })
     return out
 
 
 def fmt_time(ev):
-    if ev["all_day"]:
+    if ev.get("all_day"):
         return "All day"
-    return ev["start"].strftime("%-I:%M%p").lower().replace(":00", "")
+    start = ev["start"]
+    return start.strftime("%-I:%M%p").lower().replace(":00", "")
 
 
 def price_from(ev):
-    cats = " ".join(ev["categories"]).lower()
+    cats = " ".join(ev.get("categories") or []).lower()
     if "free" in cats:
         return "Free"
     if "ticketed" in cats:
@@ -124,7 +236,7 @@ def price_from(ev):
 
 def keep(ev, cfg):
     s = ev["summary"].lower()
-    loc = ev["location"].lower()
+    loc = ev.get("location", "").lower()
     for x in cfg.get("exclude", []):
         if x in s:
             return False
@@ -141,9 +253,54 @@ def keep(ev, cfg):
     return True
 
 
-def scrape_ical_venue(cfg):
-    raw = parse_ical(fetch(cfg["url"]))
+def event_row(date, venue, area, category, act, time, ticket, source, price=""):
+    return {
+        "date": date,
+        "venue": venue,
+        "area": area,
+        "category": category,
+        "act": unescape(act),
+        "time": time or "",
+        "ticket": ticket or source,
+        "source": source,
+        "price": price or "",
+    }
+
+
+def _html_fallback_rows(cfg):
+    html_url = cfg.get("html_fallback")
+    if not html_url:
+        return None
+    html = fetch_text(html_url, ua=cfg.get("ua"))
+    rows = parse_boernelife_jsonld(html, cfg)
+    if rows or "0 events found" in html.lower() or "no results found" in html.lower():
+        return rows
+    # Gruene Hall and similar archive pages: accept JSON-LD events when present.
+    if rows:
+        return rows
+    return None
+
+
+def scrape_ical_venue(cfg, text=None):
+    raw_text = None
+    fetch_error = None
+    if text is not None:
+        raw_text = text
+    else:
+        try:
+            raw_text = fetch_text(cfg["url"], ua=cfg.get("ua"), accept="text/calendar,text/html,*/*")
+        except Exception as e:
+            fetch_error = e
+    if raw_text is None or "BEGIN:VCALENDAR" not in raw_text:
+        rows = _html_fallback_rows(cfg)
+        if rows is not None:
+            return rows
+        if fetch_error:
+            raise fetch_error
+        raise RuntimeError("iCal endpoint returned HTML")
+    raw = parse_ical(raw_text)
     rows = []
+    source = cfg["url"].split("?")[0]
     for ev in raw:
         if not ev["summary"] or not keep(ev, cfg):
             continue
@@ -155,63 +312,563 @@ def scrape_ical_venue(cfg):
             cat = "Music" if "stable hall" in ev["location"].lower() else "Festival/Market"
         if cfg.get("retag_market") and any(h in ev["summary"].lower() for h in cfg["retag_market"]):
             cat = "Festival/Market"
-        rows.append({
-            "date": ev["start"].strftime("%Y-%m-%d"),
-            "venue": cfg["venue"], "area": cfg["area"], "category": cat,
-            "act": ev["summary"], "time": fmt_time(ev),
-            "ticket": ev["url"] or cfg["url"].split("?")[0],
-            "source": cfg["url"].split("?")[0], "price": price_from(ev),
-        })
+        price = price_from(ev)
+        if cfg["venue"] == "Krause's Cafe" and not price:
+            price = "Free"
+        rows.append(event_row(
+            ev["start"].strftime("%Y-%m-%d"), cfg["venue"], cfg["area"], cat,
+            ev["summary"], fmt_time(ev), ev["url"] or source, source, price,
+        ))
     return rows
 
 
-def main():
-    today = datetime.date.today()
-    lo = (today - datetime.timedelta(days=1)).isoformat()
-    hi = (today + datetime.timedelta(days=HORIZON_DAYS)).isoformat()
-
-    prev = {}
-    pf = BASE / "events.json"
-    if pf.exists():
-        for e in json.load(open(pf)).get("events", []):
-            prev.setdefault(e["venue"], []).append(e)
-
-    events = []
-    cur = json.load(open(BASE / "curated.json"))["events"]
-    events += cur
-    log("curated: %d events" % len(cur))
-
-    for cfg in ICAL_VENUES:
+def parse_boernelife_jsonld(html, cfg):
+    rows = []
+    source = cfg.get("html_fallback") or cfg["url"].split("?")[0]
+    for block in re.findall(r'<script[^>]*type=["\']application/ld\+json["\'][^>]*>([\s\S]*?)</script>', html, re.I):
         try:
-            rows = scrape_ical_venue(cfg)
-            if not rows:
-                raise RuntimeError("0 rows after filter")
-            log("%s: %d events (live)" % (cfg["venue"], len(rows)))
-            events += rows
-        except Exception as e:
-            fb = prev.get(cfg["venue"], [])
-            log("!! %s failed (%s); keeping %d cached" % (cfg["venue"], e, len(fb)))
-            traceback.print_exc()
-            events += fb
+            data = json.loads(block)
+        except Exception:
+            continue
+        items = data if isinstance(data, list) else [data]
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            types = item.get("@type")
+            type_l = " ".join(types) if isinstance(types, list) else str(types or "")
+            if "Event" not in type_l:
+                continue
+            name = unescape(item.get("name", ""))
+            if not name:
+                continue
+            fake = {"summary": name, "location": "", "categories": []}
+            if not keep(fake, cfg):
+                continue
+            start_s = item.get("startDate") or ""
+            try:
+                start = to_ct(dt.datetime.fromisoformat(start_s.replace("Z", "+00:00")))
+            except Exception:
+                continue
+            cat = cfg["category"]
+            if cfg.get("retag_market") and any(h in name.lower() for h in cfg["retag_market"]):
+                cat = "Festival/Market"
+            time = "All day" if "T" not in start_s else start.strftime("%-I:%M%p").lower().replace(":00", "")
+            price = "Free" if "free" in unescape(item.get("description", "")).lower() else ""
+            rows.append(event_row(
+                start.strftime("%Y-%m-%d"), cfg["venue"], cfg["area"], cat,
+                name, time, item.get("url") or source, source, price,
+            ))
+    return rows
 
-    for e in events:
-        e["group"] = AREA_GROUP.get(e["area"], e["area"])
-    events = [e for e in events if lo <= e["date"] <= hi]
-    seen, dedup = set(), []
+
+def comfort_venue_for(location, summary):
+    blob = f"{location} {summary}".lower()
+    if any(x in blob for x in COMFORT_SKIP_LOC) or any(x in summary.lower() for x in COMFORT_SKIP_TITLE):
+        return None
+    if "singing water" in blob:
+        return None
+    for key, meta in COMFORT_KEEP.items():
+        if key in blob:
+            return meta
+    return None
+
+
+def parse_comfort_ics(text):
+    rows = []
+    for ev in parse_ical(text):
+        meta = comfort_venue_for(ev["location"], ev["summary"])
+        if not meta:
+            continue
+        venue, area, category = meta
+        title = ev["summary"]
+        low = title.lower()
+        if venue == "Cocky Rooster Bar":
+            musicish = any(x in low for x in ["live music", "band", "concert", "nye", "new year", "bash"])
+            category = "Music" if musicish else "Festival/Market"
+        if venue == "8th Street Market":
+            category = "Festival/Market"
+        if venue == "Bending Branch Winery" and any(h in title.lower() for h in ["music", "concert", "band"]):
+            category = "Music"
+        price = "Free" if "free" in title.lower() else ""
+        rows.append(event_row(
+            ev["start"].strftime("%Y-%m-%d"), venue, area, category,
+            title, fmt_time(ev), ev["url"] or COMFORT_ICS, "https://www.comfortchamber.com/events", price,
+        ))
+    return rows
+
+
+def scrape_comfort():
+    return parse_comfort_ics(fetch_text(COMFORT_ICS, accept="text/calendar,text/html,*/*"))
+
+
+def parse_floores(html):
+    blocks = re.findall(r'<script[^>]*type=["\']application/ld\+json["\'][^>]*>([\s\S]*?)</script>', html, re.I)
+    if not blocks:
+        raise RuntimeError("Floore's page missing JSON-LD")
+    data = json.loads(blocks[0])
+    if isinstance(data, dict):
+        data = [data]
+    times = re.findall(r'allUpcomingEventsList_\d+_times">([^<]+)', html)
+    rows = []
+    for i, item in enumerate(data):
+        name = unescape(item.get("name", ""))
+        if not name:
+            continue
+        low = name.lower()
+        if "reese bros" in low and "bbq" in low:
+            continue
+        date = (item.get("startDate") or "")[:10]
+        if not date:
+            continue
+        time = unescape(times[i]) if i < len(times) else ""
+        price = ""
+        offers = item.get("offers") or {}
+        try:
+            p = float(offers.get("price") or offers.get("lowPrice") or 0)
+        except Exception:
+            p = 0
+        if "dine and dance" in low or p == 0:
+            price = "Free"
+        elif p:
+            price = "Ticketed"
+        url = item.get("url") or FLOORES_URL
+        if url.startswith("http://"):
+            url = "https://" + url[len("http://"):]
+        rows.append(event_row(
+            date, "John T. Floore's Country Store", "Helotes", "Music",
+            name, time, url, FLOORES_URL, price,
+        ))
+    return rows
+
+
+def scrape_floores():
+    return parse_floores(fetch_text(FLOORES_URL))
+
+
+def _month_day_to_date(label, today):
+    # "Sun Dec 27" or "Sun Dec 27, 2026"
+    m = re.search(r"(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{1,2})(?:,\s*(\d{4}))?", label, re.I)
+    if not m:
+        return None
+    months = {n: i for i, n in enumerate(["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"], 1)}
+    month = months[m.group(1)[:3].lower()]
+    day = int(m.group(2))
+    year = int(m.group(3)) if m.group(3) else today.year
+    try:
+        d = dt.date(year, month, day)
+    except ValueError:
+        return None
+    if not m.group(3) and d < today - dt.timedelta(days=14):
+        d = dt.date(year + 1, month, day)
+    return d
+
+
+def parse_sams(payload, today=None):
+    today = today or today_ct()
+    if isinstance(payload, str):
+        payload = json.loads(payload)
+    if not payload:
+        raise RuntimeError("Sam's WP REST returned no calendar page")
+    html = payload[0]["content"]["rendered"]
+    cards = re.split(r'seetickets-list-event-container', html)[1:]
+    rows = []
+    seen = set()
+    for card in cards:
+        title_m = re.search(r'class="fs-18 bold mb-12 title"><a href="([^"]+)"[^>]*>([^<]+)</a>', card)
+        date_m = re.search(r'class="fs-18 bold mt-1r date">([^<]+)', card)
+        if not title_m or not date_m:
+            continue
+        url, title = title_m.group(1), unescape(title_m.group(2))
+        day = _month_day_to_date(unescape(date_m.group(1)), today)
+        if not day:
+            continue
+        door = re.search(r'class="see-doortime[^"]*">([^<]+)', card)
+        show = re.search(r'class="see-showtime[^"]*">([^<]+)', card)
+        bits = []
+        if door:
+            bits.append("Doors " + unescape(door.group(1)).lower().replace(" ", ""))
+        if show:
+            bits.append(unescape(show.group(1)).lower().replace(" ", ""))
+        time = " / ".join(bits)
+        price_m = re.search(r'class="price">([^<]+)', card)
+        price = unescape(price_m.group(1)) if price_m else "Ticketed"
+        if price.startswith("$0"):
+            price = "Free"
+        key = (day.isoformat(), title.lower(), url)
+        if key in seen:
+            continue
+        seen.add(key)
+        rows.append(event_row(
+            day.isoformat(), "Sam's Burger Joint", "San Antonio – near Pearl", "Music",
+            title, time, url, "https://samsburgerjoint.com/calendar/", price,
+        ))
+    if not rows:
+        raise RuntimeError("Sam's calendar HTML parsed 0 events")
+    return rows
+
+
+def scrape_sams():
+    r = fetch(SAMS_URL, accept="application/json,*/*")
+    return parse_sams(r.json())
+
+
+def parse_freeroam(html):
+    rows = []
+    seen = set()
+    cards = re.findall(
+        r'class="card-date">([^<]+)</div>.*?class="card-time">([^<]+)</div>.*?class="text-block-4">([^<]+)</div>.*?href="(/events/[^"]+)"',
+        html, re.S,
+    )
+    for date_s, time_s, title, href in cards:
+        link = urljoin(FREEROAM_URL, href)
+        if link in seen:
+            continue
+        seen.add(link)
+        try:
+            day = dt.datetime.strptime(unescape(date_s), "%B %d, %Y").date()
+        except ValueError:
+            continue
+        rows.append(event_row(
+            day.isoformat(), "Free Roam Brewing Company", "Boerne", "Music",
+            unescape(title), unescape(time_s).lower().replace(" ", ""),
+            link, FREEROAM_URL, "Free",
+        ))
+    return rows
+
+
+def scrape_freeroam():
+    rows = parse_freeroam(fetch_text(FREEROAM_URL))
+    if not rows:
+        raise RuntimeError("Free Roam events page parsed 0 events")
+    return rows
+
+
+def parse_siobhain(html):
+    # Prefer the structured date field; description text can carry a stale date.
+    parts = re.split(r'data-aid="CALENDAR_EVENT_DATE"', html)[1:]
+    rows = []
+    seen = set()
+    for part in parts:
+        date_m = re.search(r">(\d{1,2}/\d{1,2}/\d{4})<", part)
+        title_m = re.search(r'data-aid="CALENDAR_EVENT_TITLE"[^>]*>([^<]+)<', part)
+        if not date_m or not title_m:
+            continue
+        month, day, year = [int(x) for x in date_m.group(1).split("/")]
+        date = dt.date(year, month, day).isoformat()
+        title = unescape(title_m.group(1))
+        time = ""
+        tm = re.search(r'data-aid="CALENDAR_EVENT_TIME"[^>]*>([\s\S]*?)</div>\s*</div>', part)
+        if tm:
+            time = unescape(re.sub(r"<[^>]+>", " ", tm.group(1))).replace(" - ", "–")
+        key = (date, title.lower())
+        if key in seen:
+            continue
+        seen.add(key)
+        cat = "Festival/Market" if any(x in title.lower() for x in ["social", "loteria", "lunch", "market"]) else "Music"
+        rows.append(event_row(
+            date, "Shopping with Siobhain", "Comfort", cat,
+            title, time, SIOBHAIN_URL, SIOBHAIN_URL, "",
+        ))
+    return rows
+
+
+def scrape_siobhain():
+    rows = parse_siobhain(fetch_text(SIOBHAIN_URL))
+    if not rows:
+        raise RuntimeError("Siobhain events page parsed 0 events")
+    return rows
+
+
+def parse_whitewater(html):
+    if re.search(r"there are no upcoming events", html, re.I):
+        return []
+    rows = []
+    seen = set()
+    items = re.split(r'class="[^"]*w-dyn-item"', html)[1:]
+    for item in items:
+        href_m = re.search(r'href="(/event/[^"]+)"', item)
+        title_m = re.search(r'class="heading-2">([^<]+)', item)
+        date_m = re.search(r'class="text-size-large">([^<]+)', item)
+        if not href_m or not title_m or not date_m:
+            continue
+        link = urljoin(WHITEWATER_URL, href_m.group(1))
+        if link in seen:
+            continue
+        seen.add(link)
+        try:
+            day = dt.datetime.strptime(unescape(date_m.group(1)), "%B %d, %Y").date()
+        except ValueError:
+            continue
+        sold = re.search(r'alt="Sold Out Show"[^>]*class="([^"]*)"', item)
+        price = "Sold out" if sold and "w-condition-invisible" not in sold.group(1) else "Ticketed"
+        rows.append(event_row(
+            day.isoformat(), "Whitewater Amphitheater", "New Braunfels", "Music",
+            unescape(title_m.group(1)), "", link, WHITEWATER_URL, price,
+        ))
+    return rows
+
+
+def scrape_whitewater():
+    return parse_whitewater(fetch_text(WHITEWATER_URL))
+
+
+class _TapatioLooksDown(RuntimeError):
+    pass
+
+
+def parse_tapatio(html, status_code=200):
+    low = html.lower()
+    if status_code >= 400 or "temporarily unavailable" in low or "we'll be right back" in low or "just a moment" in low:
+        raise _TapatioLooksDown("Tapatio Springs site unavailable (%s)" % status_code)
+    rows = []
+    # Best-effort parse if the club site returns a real listing later.
+    for m in re.finditer(
+        r'(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s+(\d{4}).{0,80}?([A-Z][^<]{3,80})',
+        html,
+    ):
+        try:
+            day = dt.datetime.strptime("%s %s, %s" % (m.group(1), m.group(2), m.group(3)), "%B %d, %Y").date()
+        except ValueError:
+            continue
+        rows.append(event_row(
+            day.isoformat(), "Tapatio Springs Resort", "Boerne", "Music",
+            unescape(m.group(4)), "", TAPATIO_URL, TAPATIO_URL, "",
+        ))
+    return rows
+
+
+def scrape_tapatio():
+    import requests
+    headers = {"User-Agent": UA_CHROME, "Accept": "text/html,*/*"}
+    r = requests.get(TAPATIO_URL, timeout=30, headers=headers)
+    return parse_tapatio(r.text, r.status_code)
+
+
+def parse_cave_month(html):
+    """Parse Cave Without a Name listings.
+
+    The upcoming-events sidebar carries ISO dates and is more reliable than the
+    month grid, which repeats neighboring-month teasers.
+    """
+    rows = []
+    seen = set()
+    for ev in re.finditer(
+        r'views-row[\s\S]*?<a href="(/content/[^"]+)">([^<]+)</a>[\s\S]*?content="(\d{4}-\d{2}-\d{2})[^"]*"[\s\S]*?field-event-time[\s\S]*?field-content">([^<]+)',
+        html,
+    ):
+        href, title, date, time = ev.group(1), unescape(ev.group(2)), ev.group(3), unescape(ev.group(4))
+        key = (date, title.lower())
+        if key in seen:
+            continue
+        seen.add(key)
+        url = urljoin("https://www.cavewithoutaname.com/", href)
+        rows.append(event_row(
+            date, "Cave Without a Name", "Boerne", "Music",
+            title, time.lower().replace(" ", ""), url, CAVE_URL, "Ticketed",
+        ))
+    if rows:
+        return rows
+    # Fallback: month-grid cells, one day at a time.
+    for cell in re.finditer(r'<td[^>]*data-date="(\d{4}-\d{2}-\d{2})"[^>]*>([\s\S]*?)</td>', html):
+        date, body = cell.group(1), cell.group(2)
+        for ev in re.finditer(
+            r'views-field-title[\s\S]*?<a href="([^"]+)">([^<]+)</a>[\s\S]*?field-content">([^<]+)',
+            body,
+        ):
+            href, title, time = ev.group(1), unescape(ev.group(2)), unescape(ev.group(3))
+            key = (date, title.lower())
+            if key in seen:
+                continue
+            seen.add(key)
+            url = urljoin("https://www.cavewithoutaname.com/", href)
+            rows.append(event_row(
+                date, "Cave Without a Name", "Boerne", "Music",
+                title, time.lower().replace(" ", ""), url, CAVE_URL, "Ticketed",
+            ))
+    return rows
+
+
+def scrape_cave():
+    html = fetch_text(CAVE_URL, ua=UA_BOT)
+    rows = parse_cave_month(html)
+    # Also pull the next month grid in case the sidebar is truncated.
+    today = today_ct()
+    nxt = dt.date(today.year + (1 if today.month == 12 else 0), 1 if today.month == 12 else today.month + 1, 1)
+    try:
+        extra = parse_cave_month(fetch_text("%s/%04d-%02d" % (CAVE_URL, nxt.year, nxt.month), ua=UA_BOT))
+    except Exception:
+        extra = []
+    seen = {(r["date"], r["act"].lower()) for r in rows}
+    for row in extra:
+        key = (row["date"], row["act"].lower())
+        if key not in seen:
+            rows.append(row)
+            seen.add(key)
+    return rows
+
+
+def second_saturday(year, month):
+    d = dt.date(year, month, 1)
+    # weekday(): Mon=0 ... Sat=5
+    first_sat = d + dt.timedelta(days=(5 - d.weekday()) % 7)
+    return first_sat + dt.timedelta(days=7)
+
+
+def parse_market_days(today=None):
+    """Official schedule: second weekend of the month, February–December."""
+    today = today or today_ct()
+    end = today + dt.timedelta(days=HORIZON_DAYS)
+    rows = []
+    year = today.year
+    for y in (year, year + 1):
+        for month in range(2, 13):
+            sat = second_saturday(y, month)
+            sun = sat + dt.timedelta(days=1)
+            for day, label, time in (
+                (sat, "Boerne Market Days (Saturday)", "10am–5pm"),
+                (sun, "Boerne Market Days (Sunday)", "10am–4pm"),
+            ):
+                if today <= day <= end:
+                    rows.append(event_row(
+                        day.isoformat(), "Boerne Market Days", "Boerne", "Festival/Market",
+                        label, time, MARKET_DAYS_URL, MARKET_DAYS_URL, "Free",
+                    ))
+    return rows
+
+
+def scrape_market_days():
+    # Confirm the official page is reachable; dates come from the published schedule.
+    html = fetch_text(MARKET_DAYS_URL)
+    if "market days" not in html.lower() and "second weekend" not in html.lower():
+        raise RuntimeError("Boerne Market Days page did not look like the official schedule")
+    return parse_market_days()
+
+
+def in_window(row, lo, hi):
+    return lo <= row.get("date", "") <= hi
+
+
+def dedupe(events):
+    seen, out = set(), []
     for e in sorted(events, key=lambda e: (e["date"], e.get("time", ""), e["venue"], e["act"])):
         k = (e["date"], e["venue"], e["act"].lower())
         if k in seen:
             continue
         seen.add(k)
-        dedup.append(e)
+        out.append(e)
+    return out
+
+
+def load_previous():
+    pf = BASE / "events.json"
+    prev_events, prev_health = {}, {}
+    if not pf.exists():
+        return prev_events, prev_health
+    try:
+        data = json.loads(pf.read_text(encoding="utf-8"))
+    except Exception:
+        return prev_events, prev_health
+    for e in data.get("events", []):
+        prev_events.setdefault(e.get("venue", ""), []).append(e)
+    prev_health = data.get("venue_health") or {}
+    return prev_events, prev_health
+
+
+def apply_groups(events):
+    for e in events:
+        e["group"] = AREA_GROUP.get(e.get("area", ""), e.get("area", ""))
+    return events
+
+
+def health_entry(status, count, last_ok, error=None):
+    return {"status": status, "count": count, "last_ok": last_ok, "error": error}
+
+
+def run_job(name_or_names, fn, prev_events, prev_health, lo, hi, now_iso):
+    venues = name_or_names if isinstance(name_or_names, (list, tuple)) else [name_or_names]
+    health = {}
+    collected = []
+    try:
+        rows = fn() or []
+        rows = [r for r in rows if in_window(r, lo, hi)]
+        by_venue = {v: [] for v in venues}
+        for r in rows:
+            by_venue.setdefault(r["venue"], []).append(r)
+        for v in venues:
+            vrows = by_venue.get(v, [])
+            collected.extend(vrows)
+            health[v] = health_entry("ok", len(vrows), now_iso, None)
+            log("%s: %d events (live)" % (v, len(vrows)))
+        # Comfort parser may emit only kept venues; still mark requested ones.
+        return collected, health
+    except Exception as e:
+        log("!! %s failed (%s)" % (", ".join(venues), e))
+        traceback.print_exc()
+        for v in venues:
+            fb = [r for r in prev_events.get(v, []) if in_window(r, lo, hi)]
+            last_ok = (prev_health.get(v) or {}).get("last_ok")
+            status = "fallback" if fb else "error"
+            health[v] = health_entry(status, len(fb), last_ok, str(e)[:300])
+            collected.extend(fb)
+            log("   keeping %d cached rows for %s" % (len(fb), v))
+        return collected, health
+
+
+def main():
+    today = today_ct()
+    lo = today.isoformat()
+    hi = (today + dt.timedelta(days=HORIZON_DAYS)).isoformat()
+    now_iso = now_ct().isoformat(timespec="seconds")
+    prev_events, prev_health = load_previous()
+
+    events = []
+    venue_health = {}
+
+    jobs = []
+    for cfg in ICAL_VENUES:
+        jobs.append(([cfg["venue"]], lambda c=cfg: scrape_ical_venue(c)))
+    jobs.extend([
+        (["Cocky Rooster Bar", "8th Street Market", "Bending Branch Winery"], scrape_comfort),
+        (["John T. Floore's Country Store"], scrape_floores),
+        (["Sam's Burger Joint"], scrape_sams),
+        (["Free Roam Brewing Company"], scrape_freeroam),
+        (["Shopping with Siobhain"], scrape_siobhain),
+        (["Whitewater Amphitheater"], scrape_whitewater),
+        (["Tapatio Springs Resort"], scrape_tapatio),
+        (["Cave Without a Name"], scrape_cave),
+        (["Boerne Market Days"], scrape_market_days),
+    ])
+
+    for venues, fn in jobs:
+        rows, health = run_job(venues, fn, prev_events, prev_health, lo, hi, now_iso)
+        events.extend(rows)
+        venue_health.update(health)
+
+    events = apply_groups(events)
+    events = [e for e in events if in_window(e, lo, hi)]
+    events = dedupe(events)
+
+    # Recount after window/dedupe so health counts match published rows.
+    counts = {}
+    for e in events:
+        counts[e["venue"]] = counts.get(e["venue"], 0) + 1
+    for v, h in venue_health.items():
+        if h["status"] in ("ok", "fallback"):
+            h["count"] = counts.get(v, 0)
 
     out = {
-        "generated": datetime.datetime.now().isoformat(timespec="seconds"),
-        "window": {"start": lo, "end": hi},
-        "count": len(dedup), "events": dedup,
+        "generated": now_iso,
+        "timezone": "America/Chicago",
+        "window": {"start": lo, "end": hi, "days": HORIZON_DAYS},
+        "count": len(events),
+        "venue_health": venue_health,
+        "events": events,
     }
-    json.dump(out, open(pf, "w"), indent=2, ensure_ascii=False)
-    log("WROTE events.json: %d events (%s .. %s)" % (len(dedup), lo, hi))
+    (BASE / "events.json").write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    log("WROTE events.json: %d events (%s .. %s)" % (len(events), lo, hi))
+    failed = [v for v, h in venue_health.items() if h["status"] != "ok"]
+    if failed:
+        log("venues not live-ok: %s" % ", ".join(failed))
 
 
 if __name__ == "__main__":
