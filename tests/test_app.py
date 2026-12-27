@@ -210,6 +210,45 @@ def test_events_json_upcoming_feed(client):
     assert "HILL COUNTRY BEAT" in home.text or "Hill Country Beat" in home.text
 
 
+def _jsonld_blocks(html):
+    blocks = []
+    marker = 'application/ld+json">'
+    rest = html
+    while marker in rest:
+        rest = rest.split(marker, 1)[1]
+        raw, rest = rest.split("</script>", 1)
+        blocks.append(json.loads(raw))
+    return blocks
+
+
+def test_social_handles_footer_and_org_jsonld(client):
+    x_url = "https://x.com/HillCountryBeat"
+    facebook_url = "https://www.facebook.com/HillCountryBeat"
+    instagram_url = "https://www.instagram.com/hillcountrybeat"
+    for path in ("/", "/venues", "/submit", "/sponsor"):
+        response = client.get(path)
+        assert response.status_code == 200
+        html = response.text
+        footer = html.split("<footer", 1)[1].split("</footer>", 1)[0]
+        assert f'href="{x_url}"' in footer
+        assert f'href="{facebook_url}"' in footer
+        assert f'href="{instagram_url}"' in footer
+        assert footer.count('target="_blank"') >= 3
+        assert footer.count('rel="noopener"') >= 3
+        assert 'name="twitter:site" content="@HillCountryBeat"' in html
+        org = next(block for block in _jsonld_blocks(html) if block.get("@type") == "Organization")
+        assert org["name"] == "Hill Country Beat"
+        assert org["url"] == "https://hillcountrybeat.com"
+        assert org["logo"] == "https://hillcountrybeat.com/static/icon-512.png"
+        assert org["email"] == "info@hillcountrybeat.com"
+        assert x_url in org["sameAs"]
+        assert facebook_url in org["sameAs"]
+        assert instagram_url in org["sameAs"]
+        assert "https://x.com/hillcountrybeat" not in html
+        assert "https://instagram.com/hillcountrybeat" not in html
+        assert "https://facebook.com/hillcountrybeat" not in html
+
+
 def test_public_contact_email(client):
     old_email = "hello@" + "hillcountrybeat.com"
     new_email = "info@hillcountrybeat.com"

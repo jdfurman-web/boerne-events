@@ -28,9 +28,22 @@ SITE_NAME = "Hill Country Beat"
 SITE_DOMAIN = "hillcountrybeat.com"
 CONTACT_EMAIL = "info@hillcountrybeat.com"
 SOCIAL = {
-    "x": "https://x.com/hillcountrybeat",
-    "instagram": "https://instagram.com/hillcountrybeat",
-    "facebook": "https://facebook.com/hillcountrybeat",
+    "x": "https://x.com/HillCountryBeat",
+    "instagram": "https://www.instagram.com/hillcountrybeat",
+    "facebook": "https://www.facebook.com/HillCountryBeat",
+}
+ORG_JSONLD = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Hill Country Beat",
+    "url": "https://hillcountrybeat.com",
+    "logo": "https://hillcountrybeat.com/static/icon-512.png",
+    "email": "info@hillcountrybeat.com",
+    "sameAs": [
+        SOCIAL["x"],
+        SOCIAL["facebook"],
+        SOCIAL["instagram"],
+    ],
 }
 
 templates = Jinja2Templates(directory=str(BASE / "templates"))
@@ -94,6 +107,7 @@ def ctx(request: Request, **extra):
         "site_domain": SITE_DOMAIN,
         "contact_email": CONTACT_EMAIL,
         "social": SOCIAL,
+        "org_jsonld": json_for_script(ORG_JSONLD),
         "today": today.isoformat(),
         "issue_date": catalog.format_issue_date(today),
         "upcoming_count": len(upcoming),
