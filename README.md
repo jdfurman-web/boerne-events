@@ -1,32 +1,62 @@
-# Boerne Area Live Music & Events
+# Hill Country Beat
 
-A daily-updated, shareable web calendar of live music, festivals & markets, and theater across **Boerne, Gruene/New Braunfels, Comfort, and the northern San Antonio Hill Country**.
+Public local events calendar for the Texas Hill Country: Boerne, Comfort, Gruene / New Braunfels, Helotes, and North San Antonio.
 
-**Live site:** https://jdfurman-web.github.io/boerne-events/
+Site: [hillcountrybeat.com](https://hillcountrybeat.com) · `@hillcountrybeat` on X, Instagram, and Facebook.
 
-**To publish it, see [SETUP.md](SETUP.md).**
+This repository is the canonical Hill Country Beat v2 app: FastAPI + Jinja2, SQLite locally, and Postgres on Render.
 
-## How it works
-| File | Role |
-|------|------|
-| `index.html` | The public page (search, filters, share links, add-to-calendar). |
-| `events.json` | Current event data plus `venue_health` metadata. Rebuilt daily. |
-| `scraper.py` | Pure-Python scraper for every tracked venue. If one source fails, unexpired rows from the previous `events.json` are kept. |
-| `build_site.py` | Renders `events.json` → `index.html`, plus `robots.txt`, `sitemap.xml`, favicon, and `og.png`. |
-| `.github/workflows/daily.yml` | Runs tests, the scraper, and the site build every morning (6 AM CT). |
+## Deploy on Render
 
-## Run it locally
+Use the Blueprint in [`render.yaml`](render.yaml):
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/jdfurman-web/boerne-events)
+
+The Blueprint provisions:
+
+- Web service `hillcountrybeat` (Python, starter plan, auto-deploy from `main`)
+- Managed Postgres `hillcountrybeat-db`
+- Health checks at `/health`
+- `DATABASE_URL`, generated `ADMIN_TOKEN`, `SITE_URL`, `PYTHON_VERSION=3.12.8`, and `TZ=America/Chicago`
+
+On first boot the app creates tables and seeds events from `events.json` when the events table is empty. No manual migrate or seed command is required.
+
+## Stack
+
+- FastAPI + Jinja2 server-rendered HTML
+- SQLite locally (`data/hillcountrybeat.db`)
+- Postgres when `DATABASE_URL` is set (`postgres://` and `postgresql://` are both accepted)
+- Pure-Python scraper for the tracked Hill Country venues
+
+## Run locally
+
 ```bash
-pip install -r requirements.txt
-pytest -q
-python scraper.py && python build_site.py
-open index.html
+python3 -m pip install -r requirements.txt
+export ADMIN_TOKEN="$(python3 -c 'import secrets; print(secrets.token_urlsafe(24))')"
+export DISABLE_SCHEDULER=1
+python3 -m uvicorn app:app --host 127.0.0.1 --port 8765
 ```
 
-## Adding a venue
-Add a deterministic iCal, JSON, or HTML parser in `scraper.py`. Skip sources that need a browser, sit behind a bot wall, or mix in civic/library filler.
+Open http://127.0.0.1:8765. `/admin` stays locked (HTTP 503) until `ADMIN_TOKEN` is set.
 
-## Notes
-- Window: today through +50 days, America/Chicago.
-- Always verify date/time/tickets on the venue's own page before going out — lineups change.
-- Not affiliated with any venue. Community resource.
+## Refresh
+
+A background job inside the web service runs the scraper once a day at 6:00 AM America/Chicago. It is skipped during `pytest` and when `DISABLE_SCHEDULER=1`. A scrape error is logged and does not stop the site; if a venue feed fails, unexpired rows from the last good scrape are kept.
+
+Manual refresh:
+
+```bash
+python3 scraper.py
+```
+
+Or use **Refresh Scrapers** in `/admin`, or `POST /internal/refresh` with `X-Admin-Token`.
+
+## Tests
+
+```bash
+python3 -m pytest -q
+```
+
+## Domain
+
+Point `hillcountrybeat.com` at the Render service. Add 301 redirects from `boernebeat.com` and `goboerne.com` to `https://hillcountrybeat.com`.

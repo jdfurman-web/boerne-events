@@ -1,0 +1,602 @@
+"""Hill Country Beat v2 — FastAPI app."""
+from __future__ import annotations
+
+import datetime as dt
+import hmac
+import json
+import logging
+import os
+import pathlib
+import sys
+import threading
+from contextlib import asynccontextmanager
+from urllib.parse import quote, urlencode
+
+from fastapi import FastAPI, Form, Request
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+
+import assets
+import catalog
+import db
+import scraper
+import store
+
+BASE = pathlib.Path(__file__).parent
+SITE_NAME = "Hill Country Beat"
+SITE_DOMAIN = "hillcountrybeat.com"
+SOCIAL = {
+    "x": "https://x.com/hillcountrybeat",
+    "instagram": "https://instagram.com/hillcountrybeat",
+    "facebook": "https://facebook.com/hillcountrybeat",
+}
+
+templates = Jinja2Templates(directory=str(BASE / "templates"))
+templates.env.filters["urlencode"] = lambda value: quote(str(value or ""), safe="")
+_refresh_lock = threading.Lock()
+_scheduler = None
+log = logging.getLogger("hillcountrybeat")
+SCHEDULER_TZ = "America/Chicago"
+SCHEDULER_HOUR = 6
+SCHEDULER_MINUTE = 0
+
+
+def admin_token() -> str:
+    return (os.environ.get("ADMIN_TOKEN") or "").strip()
+
+
+def public_base(request: Request) -> str:
+    configured = (os.environ.get("SITE_URL") or "").strip().rstrip("/")
+    if configured:
+        return configured
+    return str(request.base_url).rstrip("/")
+
+
+def json_for_script(data) -> str:
+    """Serialize JSON for an HTML script tag without allowing a breakout."""
+    return (
+        json.dumps(data, ensure_ascii=False)
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+
+
+def admin_ok(request: Request, token: str = "") -> bool:
+    expected = admin_token()
+    if not expected:
+        return False
+    candidates = [
+        token,
+        request.query_params.get("token") or "",
+        request.headers.get("x-admin-token") or "",
+        request.cookies.get("hcb_admin") or "",
+    ]
+    return any(c and hmac.compare_digest(c, expected) for c in candidates)
+
+
+def ctx(request: Request, **extra):
+    today = catalog.today_ct()
+    upcoming = store.upcoming_events(today)
+    data = {
+        "request": request,
+        "site_name": SITE_NAME,
+        "site_domain": SITE_DOMAIN,
+        "social": SOCIAL,
+        "today": today.isoformat(),
+        "upcoming_count": len(upcoming),
+        "towns": catalog.TOWNS,
+        "chips": catalog.WHEN_CHIPS,
+        "base_url": public_base(request),
+        "year": today.year,
+        "flash": request.query_params.get("flash") or extra.pop("flash", ""),
+        "flash_kind": "err" if (request.query_params.get("kind") or extra.pop("flash_kind", "ok")) == "err" else "ok",
+    }
+    data.update(extra)
+    return data
+
+
+def render(request: Request, name: str, status_code=200, **extra):
+    return templates.TemplateResponse(request, name, ctx(request, **extra), status_code=status_code)
+
+
+def query_without(request: Request, *drop):
+    params = [(k, v) for k, v in request.query_params.multi_items() if k not in drop and v]
+    return urlencode(params)
+
+
+def _truthy_env(name: str) -> bool:
+    return (os.environ.get(name) or "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def scheduler_enabled() -> bool:
+    """Daily scrape loop stays off in pytest and when DISABLE_SCHEDULER=1."""
+    if _truthy_env("DISABLE_SCHEDULER") or _truthy_env("HCB_DISABLE_SCHEDULER"):
+        return False
+    if os.environ.get("PYTEST_CURRENT_TEST"):
+        return False
+    if "pytest" in sys.modules:
+        return False
+    return True
+
+
+def start_scheduler():
+    global _scheduler
+    if not scheduler_enabled():
+        return None
+    try:
+        from apscheduler.schedulers.background import BackgroundScheduler
+        from apscheduler.triggers.cron import CronTrigger
+    except Exception:
+        log.exception("APScheduler is unavailable; daily refresh is disabled")
+        return None
+    _scheduler = BackgroundScheduler(timezone=SCHEDULER_TZ)
+    _scheduler.add_job(
+        run_refresh,
+        CronTrigger(hour=SCHEDULER_HOUR, minute=SCHEDULER_MINUTE, timezone=SCHEDULER_TZ),
+        id="daily-scrape",
+        replace_existing=True,
+        max_instances=1,
+        coalesce=True,
+    )
+    _scheduler.start()
+    return _scheduler
+
+
+def run_refresh():
+    if not _refresh_lock.acquire(blocking=False):
+        return {"ok": False, "error": "refresh already running"}
+    try:
+        payload = store.refresh_scrapers()
+        return {"ok": True, "count": payload.get("count"), "generated": payload.get("generated")}
+    except Exception as exc:
+        log.exception("venue scraper refresh failed")
+        return {"ok": False, "error": str(exc)[:300]}
+    finally:
+        _refresh_lock.release()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    assets.ensure_assets()
+    db.init_db()
+    store.seed_if_empty()
+    start_scheduler()
+    yield
+    if _scheduler:
+        _scheduler.shutdown(wait=False)
+
+
+app = FastAPI(title=SITE_NAME, lifespan=lifespan)
+app.mount("/static", StaticFiles(directory=str(BASE / "static")), name="static")
+
+
+@app.get("/", response_class=HTMLResponse)
+def home(request: Request, when: str = "", town: str = "", q: str = ""):
+    today = catalog.today_ct()
+    upcoming = store.upcoming_events(today)
+    filtered = catalog.filter_events(upcoming, when=when, town=town, q=q, today=today)
+    featured = store.featured_events(today)
+    grouped = []
+    current = None
+    bucket = []
+    for event in filtered:
+        if event["date"] != current:
+            if bucket:
+                grouped.append((current, bucket))
+            current = event["date"]
+            bucket = [event]
+        else:
+            bucket.append(event)
+    if bucket:
+        grouped.append((current, bucket))
+    pretty_dates = {d: catalog.format_pretty_date(d) for d, _ in grouped}
+    return render(
+        request, "home.html",
+        events=filtered,
+        grouped=grouped,
+        pretty_dates=pretty_dates,
+        featured=featured,
+        when=when,
+        town=town,
+        q=q,
+        filtered_count=len(filtered),
+        og_title=SITE_NAME,
+        og_description="Upcoming live music, markets, and weekends across the Texas Hill Country.",
+        og_url=public_base(request) + "/",
+        canonical=public_base(request) + "/",
+    )
+
+
+@app.get("/event/{slug}.ics")
+def event_ics(request: Request, slug: str):
+    event = store.event_by_slug(slug)
+    if not event:
+        return PlainTextResponse("Event not found", status_code=404)
+    page = f"{public_base(request)}/event/{slug}"
+    body = catalog.event_ics(event, page)
+    return Response(
+        body,
+        media_type="text/calendar; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{catalog.slugify(slug)}.ics"'},
+    )
+
+
+@app.get("/event/{slug}", response_class=HTMLResponse)
+def event_page(request: Request, slug: str):
+    event = store.event_by_slug(slug)
+    if not event:
+        return render(request, "not_found.html", status_code=404, og_title="Event not found")
+    page = f"{public_base(request)}/event/{slug}"
+    description = event.get("description") or (
+        f"{event['act']} at {event['venue']} on {catalog.format_pretty_date(event['date'])}"
+        + (f" · {event['time']}" if event.get("time") else "")
+        + f" · {catalog.town_for(event)}"
+    )
+    jsonld = {
+        "@context": "https://schema.org",
+        "@type": "Event",
+        "name": event["act"],
+        "startDate": event["date"] + (("T" + _iso_time(event.get("time"))) if _iso_time(event.get("time")) else ""),
+        "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+        "eventStatus": "https://schema.org/EventScheduled",
+        "location": {
+            "@type": "Place",
+            "name": event["venue"],
+            "address": catalog.town_for(event) + ", Texas",
+        },
+        "image": [public_base(request) + "/static/og.png"],
+        "description": description,
+        "url": page,
+        "organizer": {"@type": "Organization", "name": event["venue"], "url": page},
+    }
+    ticket_url = catalog.safe_http_url(event.get("ticket") or "") or page
+    source_url = catalog.safe_http_url(event.get("source") or "") or page
+    jsonld["organizer"]["url"] = source_url
+    if catalog.is_free(event):
+        jsonld["offers"] = {"@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": ticket_url}
+    elif ticket_url:
+        jsonld["offers"] = {"@type": "Offer", "url": ticket_url, "availability": "https://schema.org/InStock"}
+    return render(
+        request, "event.html",
+        event=event,
+        pretty_date=catalog.format_pretty_date(event["date"]),
+        town=catalog.town_for(event),
+        ticket=catalog.safe_http_url(event.get("ticket") or ""),
+        source=catalog.safe_http_url(event.get("source") or ""),
+        jsonld=json_for_script(jsonld),
+        og_title=f"{event['act']} · {event['venue']}",
+        og_description=description,
+        og_url=page,
+        canonical=page,
+        share_text=f"{event['act']} at {event['venue']} — Hill Country Beat",
+    )
+
+
+def _iso_time(time_s):
+    parsed = catalog.parse_event_time(time_s or "")
+    if not parsed:
+        return ""
+    return f"{parsed[0]:02d}:{parsed[1]:02d}:00"
+
+
+@app.get("/venues", response_class=HTMLResponse)
+def venues(request: Request):
+    return render(
+        request, "venues.html",
+        venues=store.venue_health_rows(),
+        og_title="Venues · Hill Country Beat",
+        og_description="Covered Hill Country venues and live scraper health.",
+        og_url=public_base(request) + "/venues",
+        canonical=public_base(request) + "/venues",
+    )
+
+
+@app.get("/submit", response_class=HTMLResponse)
+def submit_form(request: Request):
+    return render(
+        request, "submit.html",
+        towns=[t[0] for t in catalog.TOWNS],
+        og_title="Submit an Event · Hill Country Beat",
+        og_description="Send a Hill Country event for editorial review.",
+        og_url=public_base(request) + "/submit",
+        canonical=public_base(request) + "/submit",
+    )
+
+
+@app.post("/submit")
+def submit_event(
+    request: Request,
+    title: str = Form(""),
+    date: str = Form(""),
+    start_time: str = Form(""),
+    venue: str = Form(""),
+    town: str = Form(""),
+    category: str = Form(""),
+    price: str = Form(""),
+    ticket_url: str = Form(""),
+    description: str = Form(""),
+    submitter_email: str = Form(""),
+    company_website: str = Form(""),
+):
+    if company_website.strip():
+        return RedirectResponse("/submit?flash=Thanks,+we+received+your+event.&kind=ok", status_code=303)
+    errors = []
+    title, venue, town = title.strip(), venue.strip(), town.strip()
+    submitter_email = submitter_email.strip()
+    if len(title) < 3:
+        errors.append("Add an event title.")
+    try:
+        dt.date.fromisoformat(date)
+    except ValueError:
+        errors.append("Use a valid date.")
+    if len(venue) < 2:
+        errors.append("Add a venue.")
+    if town not in {t[0] for t in catalog.TOWNS}:
+        errors.append("Choose a town.")
+    if not store.valid_email(submitter_email):
+        errors.append("Add a valid email.")
+    ticket_url = ticket_url.strip()
+    if ticket_url and not catalog.safe_http_url(ticket_url):
+        errors.append("Ticket links must start with http:// or https://.")
+    if errors:
+        return render(
+            request, "submit.html", status_code=400,
+            towns=[t[0] for t in catalog.TOWNS],
+            errors=errors,
+            form={
+                "title": title, "date": date, "start_time": start_time, "venue": venue,
+                "town": town, "category": category, "price": price, "ticket_url": ticket_url,
+                "description": description, "submitter_email": submitter_email,
+            },
+            og_title="Submit an Event · Hill Country Beat",
+        )
+    store.add_submission({
+        "title": title, "date": date, "start_time": start_time.strip(), "venue": venue,
+        "town": town, "category": category.strip() or "Music", "price": price.strip(),
+        "ticket_url": ticket_url, "description": description.strip(),
+        "submitter_email": submitter_email.lower(),
+    })
+    return RedirectResponse("/submit?flash=Thanks.+Your+event+is+in+review.&kind=ok", status_code=303)
+
+
+@app.post("/subscribe")
+def subscribe(request: Request, email: str = Form(""), website: str = Form("")):
+    next_url = request.headers.get("referer") or "/"
+    if website.strip():
+        return RedirectResponse("/?flash=Thanks.+Watch+for+Thursday+picks.&kind=ok", status_code=303)
+    ok, message = store.add_subscriber(email)
+    kind = "ok" if ok else "err"
+    dest = "/?flash=" + message.replace(" ", "+") + "&kind=" + kind
+    if "submit" in next_url:
+        dest = "/submit?flash=" + message.replace(" ", "+") + "&kind=" + kind
+    return RedirectResponse(dest, status_code=303)
+
+
+@app.get("/sponsor", response_class=HTMLResponse)
+def sponsor_form(request: Request):
+    return render(
+        request, "sponsor.html",
+        og_title="Feature an Event · Hill Country Beat",
+        og_description="Ask about featuring a Hill Country show or venue.",
+        og_url=public_base(request) + "/sponsor",
+        canonical=public_base(request) + "/sponsor",
+    )
+
+
+@app.post("/sponsor")
+def sponsor_inquiry(
+    request: Request,
+    name: str = Form(""),
+    email: str = Form(""),
+    business: str = Form(""),
+    message: str = Form(""),
+    company_website: str = Form(""),
+):
+    if company_website.strip():
+        return RedirectResponse("/sponsor?flash=Thanks,+we+will+be+in+touch.&kind=ok", status_code=303)
+    name, email, business, message = name.strip(), email.strip(), business.strip(), message.strip()
+    errors = []
+    if len(name) < 2:
+        errors.append("Add your name.")
+    if not store.valid_email(email):
+        errors.append("Add a valid email.")
+    if len(message) < 8:
+        errors.append("Tell us a little about the event or venue.")
+    if errors:
+        return render(request, "sponsor.html", status_code=400, errors=errors, og_title="Feature an Event · Hill Country Beat")
+    store.add_inquiry(name, email.lower(), business, message)
+    return RedirectResponse("/sponsor?flash=Thanks.+We+will+follow+up+shortly.&kind=ok", status_code=303)
+
+
+def _admin_locked():
+    return HTMLResponse(
+        "<!doctype html><title>Admin locked</title><p>Admin is locked until ADMIN_TOKEN is set.</p>",
+        status_code=503,
+    )
+
+
+def _admin_denied():
+    return HTMLResponse(
+        "<!doctype html><title>Admin</title><form method='post' action='/admin/login'>"
+        "<p>Enter the admin token.</p><input type='password' name='token'>"
+        "<button type='submit'>Unlock</button></form>",
+        status_code=401,
+    )
+
+
+@app.get("/admin", response_class=HTMLResponse)
+def admin(request: Request):
+    if not admin_token():
+        return _admin_locked()
+    if not admin_ok(request):
+        return _admin_denied()
+    today = catalog.today_ct()
+    events = store.upcoming_events(today)
+    return render(
+        request, "admin.html",
+        pending=store.pending_submissions(),
+        events=events,
+        featured=store.featured_events(today),
+        subscribers=store.subscribers(),
+        inquiries=store.inquiries(),
+        venues=store.venue_health_rows(),
+        last_refresh=db.get_meta("last_refresh"),
+        og_title="Admin · Hill Country Beat",
+        robots="noindex,nofollow",
+    )
+
+
+@app.post("/admin/login")
+def admin_login(request: Request, token: str = Form("")):
+    if not admin_token():
+        return _admin_locked()
+    if not token or not hmac.compare_digest(token, admin_token()):
+        return _admin_denied()
+    resp = RedirectResponse("/admin", status_code=303)
+    resp.set_cookie(
+        "hcb_admin",
+        token,
+        httponly=True,
+        samesite="lax",
+        secure=request.url.scheme == "https",
+        max_age=60 * 60 * 12,
+    )
+    return resp
+
+
+@app.post("/admin/submissions/{sub_id}/approve")
+def admin_approve(request: Request, sub_id: int, token: str = Form("")):
+    if not admin_token():
+        return _admin_locked()
+    if not admin_ok(request, token):
+        return _admin_denied()
+    store.approve_submission(sub_id)
+    return RedirectResponse("/admin?flash=Submission+approved.&kind=ok", status_code=303)
+
+
+@app.post("/admin/submissions/{sub_id}/reject")
+def admin_reject(request: Request, sub_id: int, token: str = Form("")):
+    if not admin_token():
+        return _admin_locked()
+    if not admin_ok(request, token):
+        return _admin_denied()
+    store.reject_submission(sub_id)
+    return RedirectResponse("/admin?flash=Submission+rejected.&kind=ok", status_code=303)
+
+
+@app.post("/admin/events/{event_id}/feature")
+def admin_feature(request: Request, event_id: int, featured: str = Form("1"), token: str = Form("")):
+    if not admin_token():
+        return _admin_locked()
+    if not admin_ok(request, token):
+        return _admin_denied()
+    ok, message = store.set_featured(event_id, featured == "1")
+    kind = "ok" if ok else "err"
+    return RedirectResponse("/admin?flash=" + message.replace(" ", "+") + "&kind=" + kind, status_code=303)
+
+
+@app.get("/admin/subscribers.csv")
+def admin_csv(request: Request):
+    if not admin_token():
+        return _admin_locked()
+    if not admin_ok(request):
+        return _admin_denied()
+    return Response(
+        store.subscribers_csv(),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="hillcountrybeat-subscribers.csv"'},
+    )
+
+
+@app.post("/admin/refresh")
+def admin_refresh(request: Request, token: str = Form("")):
+    if not admin_token():
+        return _admin_locked()
+    if not admin_ok(request, token):
+        return _admin_denied()
+    result = run_refresh()
+    if not result.get("ok"):
+        return RedirectResponse("/admin?flash=Refresh+already+running.&kind=err", status_code=303)
+    return RedirectResponse("/admin?flash=Scrapers+refreshed.&kind=ok", status_code=303)
+
+
+@app.post("/internal/refresh")
+def internal_refresh(request: Request):
+    if not admin_token():
+        return JSONResponse({"error": "ADMIN_TOKEN unset"}, status_code=503)
+    if not admin_ok(request):
+        return JSONResponse({"error": "unauthorized"}, status_code=401)
+    return JSONResponse(run_refresh())
+
+
+@app.get("/robots.txt")
+def robots(request: Request):
+    base = public_base(request)
+    body = f"User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: {base}/sitemap.xml\n"
+    return PlainTextResponse(body)
+
+
+@app.get("/sitemap.xml")
+def sitemap(request: Request):
+    base = public_base(request)
+    urls = ["/", "/venues", "/submit", "/sponsor"]
+    for event in store.upcoming_events():
+        urls.append("/event/" + event["slug"])
+    parts = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for path in urls:
+        parts.append(f"<url><loc>{base}{path}</loc></url>")
+    parts.append("</urlset>")
+    return Response("\n".join(parts), media_type="application/xml")
+
+
+@app.get("/og.png")
+def og_png():
+    assets.ensure_assets()
+    return Response((BASE / "static" / "og.png").read_bytes(), media_type="image/png")
+
+
+@app.get("/og.jpg")
+def og_jpg():
+    path = BASE / "static" / "og.jpg"
+    if not path.exists():
+        assets.ensure_assets()
+    return Response(path.read_bytes(), media_type="image/jpeg")
+
+
+@app.get("/favicon.ico")
+def favicon():
+    assets.ensure_assets()
+    return Response((BASE / "static" / "favicon.ico").read_bytes(), media_type="image/x-icon")
+
+
+@app.get("/apple-touch-icon.png")
+def apple_icon():
+    assets.ensure_assets()
+    return Response((BASE / "static" / "apple-touch-icon.png").read_bytes(), media_type="image/png")
+
+
+def _health_payload():
+    db.ping()
+    return {
+        "status": "ok",
+        "database": "ok",
+        "upcoming": len(store.upcoming_events()),
+    }
+
+
+@app.get("/health")
+def health():
+    try:
+        return _health_payload()
+    except Exception:
+        log.exception("health check failed")
+        return JSONResponse({"status": "error", "database": "unreachable"}, status_code=503)
+
+
+@app.get("/healthz")
+def healthz():
+    return health()

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="wrap hero compact">
+  <p class="eyebrow">Coverage</p>
+  <h1>Venues we watch</h1>
+  <p class="lede">Seventeen Hill Country rooms, markets, and stages. Health shows whether the latest scrape was live, using cache, or blocked.</p>
+</section>
+<section class="wrap">
+  <div class="venue-table">
+    {% for v in venues %}
+      <article class="venue-row">
+        <div>
+          <h2>{{ v.venue }}</h2>
+          <p>{{ v.town }} · {{ v.count }} upcoming</p>
+        </div>
+        <div class="venue-meta">
+          <span class="status {{ v.status }}">{{ v.status }}</span>
+          {% if v.source_url %}<a href="{{ v.source_url }}" rel="noopener noreferrer">Source</a>{% endif %}
+        </div>
+        {% if v.error %}<p class="health-error">{{ v.error }}</p>{% endif %}
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

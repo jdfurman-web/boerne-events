@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero wrap">
+  <p class="eyebrow">Boerne · Comfort · Gruene · Helotes · North SA</p>
+  <h1>What’s on in the hills.</h1>
+  <p class="lede">{{ upcoming_count }} upcoming {{ 'event' if upcoming_count == 1 else 'events' }} from official venue calendars, kept current for today and the weeks ahead.</p>
+</section>
+
+{% if featured %}
+<section class="wrap featured-block">
+  <p class="eyebrow">Featured picks</p>
+  <div class="featured-grid">
+    {% for event in featured %}
+      <article class="featured-card">
+        <p class="chip-mini">Featured Pick</p>
+        <h2><a href="/event/{{ event.slug }}">{{ event.act }}</a></h2>
+        <p>{{ event.venue }} · {{ event.date }}{% if event.time %} · {{ event.time }}{% endif %}</p>
+        <div class="card-actions">
+          <a class="btn" href="/event/{{ event.slug }}">Details</a>
+          <a class="btn ghost" href="/event/{{ event.slug }}.ics">Add to calendar</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="wrap filters" id="filters">
+  <form class="search" method="get" action="/" id="filter-form">
+    {% if when %}<input type="hidden" name="when" value="{{ when }}">{% endif %}
+    {% if town %}<input type="hidden" name="town" value="{{ town }}">{% endif %}
+    <label class="sr" for="q">Search events</label>
+    <input id="q" type="search" name="q" value="{{ q }}" placeholder="Search artists, venues, towns…" autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
+  <div class="chip-row" role="list">
+    {% for key, label in chips %}
+      {% set active = when == key %}
+      {% set params = [] %}
+      {% if not active %}{% set _ = params.append('when=' ~ key) %}{% endif %}
+      {% if town %}{% set _ = params.append('town=' ~ town) %}{% endif %}
+      {% if q %}{% set _ = params.append('q=' ~ q) %}{% endif %}
+      <a class="chip {% if active %}on{% endif %}" href="/{% if params %}?{{ params|join('&') }}{% endif %}">{{ label }}</a>
+    {% endfor %}
+  </div>
+  <div class="chip-row towns" role="list">
+    <a class="chip {% if not town %}on{% endif %}" href="/{% if when or q %}?{% if when %}when={{ when }}{% endif %}{% if when and q %}&{% endif %}{% if q %}q={{ q }}{% endif %}{% endif %}">All towns</a>
+    {% for label, value in towns %}
+      {% set slug = label|lower|replace(' / ', '-')|replace(' ', '-') %}
+      {% set active = town == slug or town == label %}
+      <a class="chip {% if active %}on{% endif %}" href="/?town={{ slug }}{% if when %}&when={{ when }}{% endif %}{% if q %}&q={{ q }}{% endif %}">{{ label }}</a>
+    {% endfor %}
+  </div>
+  <p class="result-count">{{ filtered_count }} {{ 'event' if filtered_count == 1 else 'events' }} in this view</p>
+</section>
+
+<section class="wrap feed">
+  {% if not grouped %}
+    <p class="empty">No upcoming events match those filters. Try another town or a wider date.</p>
+  {% endif %}
+  {% for date, items in grouped %}
+    <div class="day">
+      <h2 class="day-label">{{ pretty_dates.get(date, date) }}</h2>
+      {% for event in items %}
+        <article class="card" data-search="{{ (event.act ~ ' ' ~ event.venue ~ ' ' ~ event.area ~ ' ' ~ event.category)|lower }}">
+          <div class="card-main">
+            <p class="meta">{{ event.time or 'Time TBA' }} · {{ event.venue }} · {{ event.group or event.area }}</p>
+            <h3><a href="/event/{{ event.slug }}">{{ event.act }}</a></h3>
+            <p class="tags">
+              <span>{{ event.category }}</span>
+              {% if event.price %}<span>{{ event.price }}</span>{% endif %}
+              {% if event.featured %}<span class="feat">Featured Pick</span>{% endif %}
+            </p>
+          </div>
+          <div class="card-actions">
+            <a class="btn" href="/event/{{ event.slug }}">Details</a>
+            <a class="btn ghost" href="/event/{{ event.slug }}.ics">.ics</a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% endfor %}
+</section>
+
+<section class="wrap promo">
+  <div>
+    <p class="eyebrow">For venues</p>
+    <h2>Feature an event</h2>
+    <p>Local rooms and festivals can request a Featured Pick. Two slots, editorial, no banner ads.</p>
+  </div>
+  <a class="btn" href="/sponsor">Sponsor inquiry</a>
+</section>
+{% endblock %}
