@@ -119,6 +119,8 @@ COMFORT_SKIP_TITLE = [
 ]
 
 FLOORES_URL = "https://www.prekindle.com/events/john-t-floores-country-store"
+GRUENE_PREKINDLE_URL = "https://www.prekindle.com/events/gruene-hall-presents"
+GRUENE_IMPERSONATE = ("chrome", "safari", "firefox")
 SAMS_URL = "https://samsburgerjoint.com/wp-json/wp/v2/pages?slug=calendar"
 FREEROAM_URL = "https://www.freeroambrewing.com/events"
 SIOBHAIN_URL = "https://shoppingwithsiobhain.com/events"
@@ -211,6 +213,43 @@ def fetch(url, ua=None, accept=None, timeout=30):
 
 def fetch_text(url, **kw):
     return fetch(url, **kw).text
+
+
+def fetch_impersonated(url, accept=None, timeout=30):
+    """Fetch Cloudflare-protected pages with a browser TLS fingerprint.
+
+    Plain requests from cloud/Render IPs get a 403 challenge on gruenehall.com.
+    curl_cffi impersonation is enough; no headless browser is required.
+    """
+    try:
+        from curl_cffi import requests as crequests
+    except ImportError as e:
+        raise RuntimeError("curl_cffi is required to fetch Cloudflare-protected calendars") from e
+    headers = {
+        "Accept": accept or "text/html,application/xhtml+xml,application/xml;q=0.9,application/json,text/calendar,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+    }
+    last_error = None
+    last_response = None
+    for impersonate in GRUENE_IMPERSONATE:
+        try:
+            r = crequests.get(url, impersonate=impersonate, timeout=timeout, headers=headers)
+            last_response = r
+            if looks_like_challenge(r.status_code, r.text):
+                continue
+            if r.status_code >= 400:
+                continue
+            return r
+        except Exception as e:
+            last_error = e
+    if last_response is not None:
+        if looks_like_challenge(last_response.status_code, last_response.text):
+            raise RuntimeError(
+                "blocked by bot challenge (%s) for %s" % (last_response.status_code, url)
+            )
+        last_response.raise_for_status()
+        return last_response
+    raise last_error
 
 
 def to_ct(value):
@@ -405,17 +444,18 @@ def parse_tribe_rest(payload, cfg, today=None):
     return rows
 
 
-def scrape_tribe_rest(cfg):
+def scrape_tribe_rest(cfg, getter=None, today=None):
     rest = cfg.get("rest_url")
     if not rest:
         raise RuntimeError("no Tribe REST endpoint configured")
-    today = today_ct()
+    today = today or today_ct()
     end = today + dt.timedelta(days=HORIZON_DAYS)
     url = "%s?per_page=50&start_date=%s&end_date=%s" % (rest, today.isoformat(), end.isoformat())
+    getter = getter or (lambda u, **kw: fetch(u, ua=cfg.get("ua") or UA_HCB, **kw))
     rows = []
     pages = 0
     while url and pages < 8:
-        r = fetch(url, ua=cfg.get("ua") or UA_HCB, accept="application/json,*/*")
+        r = getter(url, accept="application/json,*/*")
         payload = r.json()
         rows.extend(parse_tribe_rest(payload, cfg, today=today))
         url = payload.get("next_rest_url") if isinstance(payload, dict) else None
@@ -578,6 +618,118 @@ def parse_floores(html):
 
 def scrape_floores():
     return parse_floores(fetch_text(FLOORES_URL))
+
+
+def parse_gruene_prekindle(html):
+    """Parse Gruene Hall's official Prekindle ticket calendar."""
+    blocks = re.findall(r'<script[^>]*type=["\']application/ld\+json["\'][^>]*>([\s\S]*?)</script>', html, re.I)
+    if not blocks:
+        raise RuntimeError("Gruene Hall Prekindle page missing JSON-LD")
+    data = json.loads(blocks[0])
+    if isinstance(data, dict):
+        data = [data]
+    times = re.findall(r'allUpcomingEventsList_\d+_times">([^<]+)', html)
+    cfg = next(c for c in ICAL_VENUES if c["venue"] == "Gruene Hall")
+    rows = []
+    for i, item in enumerate(data):
+        name = unescape(item.get("name", ""))
+        if not name:
+            continue
+        fake = {"summary": name, "location": "Gruene Hall", "categories": []}
+        if not keep(fake, cfg):
+            continue
+        date = (item.get("startDate") or "")[:10]
+        if not date:
+            continue
+        time = unescape(times[i]) if i < len(times) else ""
+        price = "Ticketed"
+        offers = item.get("offers") or {}
+        try:
+            p = float(offers.get("price") or offers.get("lowPrice") or 0)
+        except Exception:
+            p = 0
+        if p:
+            price = "$%g" % p if p != int(p) else "$%d" % int(p)
+        url = item.get("url") or GRUENE_PREKINDLE_URL
+        if url.startswith("http://"):
+            url = "https://" + url[len("http://"):]
+        rows.append(event_row(
+            date, "Gruene Hall", "Gruene", "Music",
+            name, time, url, GRUENE_PREKINDLE_URL, price,
+        ))
+    return rows
+
+
+def _gruene_cfg():
+    return next(c for c in ICAL_VENUES if c["venue"] == "Gruene Hall")
+
+
+def scrape_gruene_tribe(today=None):
+    cfg = _gruene_cfg()
+    rows = scrape_tribe_rest(
+        cfg,
+        getter=lambda url, **kw: fetch_impersonated(url, accept=kw.get("accept")),
+        today=today,
+    )
+    if not rows:
+        raise RuntimeError("Gruene Hall Tribe REST parsed 0 events")
+    return rows
+
+
+def scrape_gruene_ical():
+    cfg = _gruene_cfg()
+    r = fetch_impersonated(cfg["url"], accept="text/calendar,text/html,*/*")
+    if "BEGIN:VCALENDAR" not in (r.text or ""):
+        raise RuntimeError("Gruene Hall iCal endpoint returned HTML")
+    rows = rows_from_ical_events(cfg, parse_ical(r.text))
+    if not rows:
+        raise RuntimeError("Gruene Hall iCal parsed 0 events")
+    return rows
+
+
+def scrape_gruene_html():
+    cfg = _gruene_cfg()
+    html = fetch_impersonated(cfg["html_fallback"]).text
+    rows = parse_boernelife_jsonld(html, cfg)
+    today = today_ct().isoformat()
+    rows = [r for r in rows if r.get("date", "") >= today]
+    if not rows:
+        raise RuntimeError("Gruene Hall HTML calendar parsed 0 upcoming events")
+    return rows
+
+
+def scrape_gruene_prekindle():
+    rows = parse_gruene_prekindle(fetch_text(GRUENE_PREKINDLE_URL))
+    if not rows:
+        raise RuntimeError("Gruene Hall Prekindle calendar parsed 0 events")
+    return rows
+
+
+def scrape_gruene_hall():
+    """Live Gruene Hall scrape: official Tribe/iCal/HTML, then Prekindle tickets."""
+    errors = []
+    sources = (
+        ("tribe-rest", scrape_gruene_tribe),
+        ("ical", scrape_gruene_ical),
+        ("html", scrape_gruene_html),
+        ("prekindle", scrape_gruene_prekindle),
+    )
+    for label, fn in sources:
+        try:
+            rows = fn() or []
+            if rows:
+                log("Gruene Hall live source %s: %d events" % (label, len(rows)))
+                scrape_gruene_hall.last_source = label
+                return rows
+            errors.append("%s returned 0 events" % label)
+        except Exception as e:
+            errors.append("%s: %s" % (label, e))
+            log("Gruene Hall %s failed (%s)" % (label, e))
+    scrape_gruene_hall.last_source = None
+    raise RuntimeError("Gruene Hall live sources failed: %s" % "; ".join(errors)[:280])
+
+
+scrape_gruene_hall.last_source = None
 
 
 def _month_day_to_date(label, today):
@@ -967,8 +1119,10 @@ def collect(prev_events=None, prev_health=None):
     events = []
     venue_health = {}
 
-    jobs = []
+    jobs = [(["Gruene Hall"], scrape_gruene_hall)]
     for cfg in ICAL_VENUES:
+        if cfg["venue"] == "Gruene Hall":
+            continue
         jobs.append(([cfg["venue"]], lambda c=cfg: scrape_ical_venue(c)))
     jobs.extend([
         (["Cocky Rooster Bar", "8th Street Market", "Bending Branch Winery"], scrape_comfort),
