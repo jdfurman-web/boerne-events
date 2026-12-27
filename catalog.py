@@ -5,6 +5,7 @@ import datetime as dt
 import hashlib
 import re
 import unicodedata
+from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
 CT = ZoneInfo("America/Chicago")
@@ -406,3 +407,18 @@ def safe_http_url(value: str) -> str:
     if url.startswith("https://") or url.startswith("http://"):
         return url
     return ""
+
+
+def google_maps_url(venue: str, address: str) -> str:
+    query = quote(f"{venue}, {address}", safe="")
+    return f"https://www.google.com/maps/search/?api=1&query={query}"
+
+
+def apple_maps_url(venue: str, address: str) -> str:
+    query = quote(f"{venue}, {address}", safe="")
+    return f"https://maps.apple.com/?q={query}"
+
+
+def waze_url(address: str) -> str:
+    query = quote(address, safe="")
+    return f"https://waze.com/ul?q={query}&navigate=yes"

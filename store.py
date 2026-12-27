@@ -17,25 +17,135 @@ SEED_PATHS = [BASE / "data" / "events.json", BASE / "events.json"]
 EMAIL_RE = re.compile(r"^[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}$", re.I)
 MAX_FEATURED = 2
 
+# source_url stays aligned with scraper feed pages. Public pages use website + address.
 VENUE_META = {
-    "Gruene Hall": ("Gruene / New Braunfels", "https://gruenehall.com/events/"),
-    "Brauntex Theatre": ("Gruene / New Braunfels", "https://brauntex.org/events/"),
-    "The Pearl": ("North SA", "https://events.atpearl.com/events/"),
-    "The Bevy Hotel": ("Boerne", "https://theboernelife.com/venue/the-bevy-hotel-boerne/"),
-    "Singing Water Vineyards": ("Comfort", "https://theboernelife.com/venue/singing-water-vineyards/"),
-    "Cocky Rooster Bar": ("Comfort", "https://www.comfortchamber.com/events"),
-    "8th Street Market": ("Comfort", "https://www.comfortchamber.com/events"),
-    "Bending Branch Winery": ("Comfort", "https://www.comfortchamber.com/events"),
-    "John T. Floore's Country Store": ("Helotes", "https://www.prekindle.com/events/john-t-floores-country-store"),
-    "Sam's Burger Joint": ("North SA", "https://samsburgerjoint.com/calendar/"),
-    "Free Roam Brewing Company": ("Boerne", "https://www.freeroambrewing.com/events"),
-    "Shopping with Siobhain": ("Comfort", "https://shoppingwithsiobhain.com/events"),
-    "Whitewater Amphitheater": ("Gruene / New Braunfels", "https://www.whitewaterrocks.com/upcoming-shows"),
-    "Tapatio Springs Resort": ("Boerne", "https://www.tapatioclub.com/Signature_Events/Live_Music_Series_(1)"),
-    "Krause's Cafe": ("Gruene / New Braunfels", "https://krausescafe.com/events/"),
-    "Cave Without a Name": ("Boerne", "https://www.cavewithoutaname.com/event-calendar"),
-    "Boerne Market Days": ("Boerne", "https://boernemarketdays.com/"),
+    "Gruene Hall": {
+        "town": "Gruene / New Braunfels",
+        "source_url": "https://gruenehall.com/events/",
+        "website": "https://gruenehall.com/",
+        "address": "1281 Gruene Rd, New Braunfels, TX 78130",
+    },
+    "Brauntex Theatre": {
+        "town": "Gruene / New Braunfels",
+        "source_url": "https://brauntex.org/events/",
+        "website": "https://brauntex.org/",
+        "address": "290 W San Antonio St, New Braunfels, TX 78130",
+    },
+    "The Pearl": {
+        "town": "North SA",
+        "source_url": "https://events.atpearl.com/events/",
+        "website": "https://atpearl.com/",
+        "address": "303 Pearl Pkwy, San Antonio, TX 78215",
+    },
+    "The Bevy Hotel": {
+        "town": "Boerne",
+        "source_url": "https://theboernelife.com/venue/the-bevy-hotel-boerne/",
+        "website": "https://www.thebevyhotel.com/",
+        "address": "101 Herff Rd, Boerne, TX 78006",
+    },
+    "Singing Water Vineyards": {
+        "town": "Comfort",
+        "source_url": "https://theboernelife.com/venue/singing-water-vineyards/",
+        "website": "https://singingwater.com/",
+        "address": "316 Mill Dam Rd, Comfort, TX 78013",
+    },
+    "Cocky Rooster Bar": {
+        "town": "Comfort",
+        "source_url": "https://www.comfortchamber.com/events",
+        "website": "https://www.facebook.com/p/The-Cocky-Rooster-Bar-100057410113150/",
+        "address": "1014 Front St, Comfort, TX 78013",
+    },
+    "8th Street Market": {
+        "town": "Comfort",
+        "source_url": "https://www.comfortchamber.com/events",
+        "website": "https://the8thstreetmarket.com/",
+        "address": "523 8th St, Comfort, TX 78013",
+    },
+    "Bending Branch Winery": {
+        "town": "Comfort",
+        "source_url": "https://www.comfortchamber.com/events",
+        "website": "https://www.bendingbranch.com/",
+        "address": "142 Lindner Branch Trail, Comfort, TX 78013",
+    },
+    "John T. Floore's Country Store": {
+        "town": "Helotes",
+        "source_url": "https://www.prekindle.com/events/john-t-floores-country-store",
+        "website": "https://liveatfloores.com/",
+        "address": "14492 Old Bandera Rd, Helotes, TX 78023",
+    },
+    "Sam's Burger Joint": {
+        "town": "North SA",
+        "source_url": "https://samsburgerjoint.com/calendar/",
+        "website": "https://samsburgerjoint.com/",
+        "address": "330 E Grayson St, San Antonio, TX 78215",
+    },
+    "Free Roam Brewing Company": {
+        "town": "Boerne",
+        "source_url": "https://www.freeroambrewing.com/events",
+        "website": "https://www.freeroambrewing.com/",
+        "address": "325 S Main St, Boerne, TX 78006",
+    },
+    "Shopping with Siobhain": {
+        "town": "Comfort",
+        "source_url": "https://shoppingwithsiobhain.com/events",
+        "website": "https://shoppingwithsiobhain.com/",
+        "address": "205 TX-27, Comfort, TX 78013",
+    },
+    "Whitewater Amphitheater": {
+        "town": "Gruene / New Braunfels",
+        "source_url": "https://www.whitewaterrocks.com/upcoming-shows",
+        "website": "https://www.whitewaterrocks.com/",
+        "address": "11860 FM 306, New Braunfels, TX 78132",
+    },
+    "Tapatio Springs Resort": {
+        "town": "Boerne",
+        "source_url": "https://www.tapatioclub.com/Signature_Events/Live_Music_Series_(1)",
+        "website": "https://www.tapatiosprings.com/",
+        "address": "1 Resort Way, Boerne, TX 78006",
+    },
+    "Krause's Cafe": {
+        "town": "Gruene / New Braunfels",
+        "source_url": "https://krausescafe.com/events/",
+        "website": "https://krausescafe.com/",
+        "address": "148 S Castell Ave, New Braunfels, TX 78130",
+    },
+    "Cave Without a Name": {
+        "town": "Boerne",
+        "source_url": "https://www.cavewithoutaname.com/event-calendar",
+        "website": "https://www.cavewithoutaname.com/",
+        "address": "325 Kreutzberg Rd, Boerne, TX 78006",
+    },
+    "Boerne Market Days": {
+        "town": "Boerne",
+        "source_url": "https://boernemarketdays.com/",
+        "website": "https://boernemarketdays.com/",
+        "address": "100 N Main St, Boerne, TX 78006",
+    },
 }
+
+
+def venue_record(venue: str) -> dict:
+    """Lookup verified public venue details. Works on existing DBs with no wipe."""
+    meta = VENUE_META.get(venue) or {}
+    town = meta.get("town") or ""
+    source_url = meta.get("source_url") or ""
+    website = catalog.safe_http_url(meta.get("website") or "")
+    address = (meta.get("address") or "").strip()
+    place = {
+        "venue": venue,
+        "town": town,
+        "source_url": source_url,
+        "website": website,
+        "address": address,
+        "google_maps": "",
+        "apple_maps": "",
+        "waze": "",
+    }
+    if address:
+        place["google_maps"] = catalog.google_maps_url(venue, address)
+        place["apple_maps"] = catalog.apple_maps_url(venue, address)
+        place["waze"] = catalog.waze_url(address)
+    return place
 
 
 def now_iso():
@@ -94,16 +204,34 @@ def venue_health_rows():
         counts[e["venue"]] = counts.get(e["venue"], 0) + 1
     rows = []
     for venue in scraper.TRACKED_VENUES:
-        town, source = VENUE_META.get(venue, ("", ""))
+        place = venue_record(venue)
         h = health.get(venue) or {}
         rows.append({
             "venue": venue,
-            "town": h.get("town") or town,
-            "source_url": h.get("source_url") or source,
+            "town": h.get("town") or place["town"],
+            "source_url": h.get("source_url") or place["source_url"],
             "status": h.get("status") or "unknown",
             "count": counts.get(venue, 0),
             "last_ok": h.get("last_ok"),
             "error": h.get("error"),
+        })
+    return rows
+
+
+def public_venue_rows():
+    """Reader-facing venue directory fields only — no scraper status or errors."""
+    rows = []
+    for row in venue_health_rows():
+        place = venue_record(row["venue"])
+        rows.append({
+            "venue": row["venue"],
+            "town": row["town"] or place["town"],
+            "count": row["count"],
+            "address": place["address"],
+            "website": place["website"],
+            "google_maps": place["google_maps"],
+            "apple_maps": place["apple_maps"],
+            "waze": place["waze"],
         })
     return rows
 
@@ -162,7 +290,8 @@ def upsert_scraped(payload: dict):
             if key not in keep_keys:
                 conn.execute(db._adapt("DELETE FROM events WHERE id = ?"), (item["id"],))
         for venue, meta in health.items():
-            town, source = VENUE_META.get(venue, ("", ""))
+            place = venue_record(venue)
+            town, source = place["town"], place["source_url"]
             conn.execute(
                 db._adapt(
                     """INSERT INTO venue_health(venue, town, source_url, status, count, last_ok, error)

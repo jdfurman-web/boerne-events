@@ -1,6 +1,8 @@
 import datetime as dt
 import json
 import os
+from html import unescape
+from urllib.parse import quote
 
 import catalog
 import db
@@ -223,3 +225,132 @@ def test_seo_files(client):
     venues = client.get("/venues")
     assert venues.status_code == 200
     assert "Gruene Hall" in venues.text
+
+
+def test_public_venues_directory_hides_scraper_health(client):
+    db.execute(
+        "UPDATE venue_health SET status = ?, error = ? WHERE venue = ?",
+        ("error", "blocked by bot challenge (403) secret-scrape-detail", "Gruene Hall"),
+    )
+    db.execute(
+        "UPDATE venue_health SET status = ?, error = ? WHERE venue = ?",
+        ("fallback", "site unavailable (403)", "Tapatio Springs Resort"),
+    )
+    response = client.get("/venues")
+    assert response.status_code == 200
+    html = response.text
+    visible = unescape(html)
+    rows = store.public_venue_rows()
+    assert rows
+    for row in rows:
+        assert row["venue"] in visible
+        assert row["town"] in visible
+        label = "show" if row["count"] == 1 else "shows"
+        assert f'{row["count"]} upcoming {label}' in visible
+        assert f'/?q={quote(row["venue"], safe="")}' in html
+        if row["website"]:
+            assert row["website"] in visible
+        assert row["address"] in visible
+        assert "Google Maps" in visible
+        assert "Apple Maps" in visible
+        assert "Waze" in visible
+        assert row["google_maps"].replace("&", "&amp;") in html or row["google_maps"] in html
+        assert row["apple_maps"] in html
+        assert row["waze"].replace("&", "&amp;") in html or row["waze"] in html
+    assert 'target="_blank"' in html
+    assert 'rel="noopener"' in html
+    assert ">Website<" in html
+    assert "theboernelife.com" not in html
+    assert "comfortchamber.com" not in html
+    assert "prekindle.com" not in html
+    assert "https://gruenehall.com/" in html
+    assert "https://www.thebevyhotel.com/" in html
+    assert "https://liveatfloores.com/" in html
+    lowered = html.lower()
+    for banned in (
+        "health shows",
+        "scrape",
+        "scraper",
+        "cache",
+        "blocked",
+        "fallback",
+        "status.ok",
+        'class="status',
+        "blocked by bot challenge",
+        "site unavailable (403)",
+        "secret-scrape-detail",
+        "httpsconnectionpool",
+    ):
+        assert banned not in lowered
+    assert ">error<" not in lowered
+    assert ">ok<" not in lowered
+    calendar = client.get("/?q=Gruene Hall")
+    assert calendar.status_code == 200
+    assert "Gruene Hall" in calendar.text
+
+
+def test_admin_shows_venue_health_table(client):
+    db.execute(
+        "UPDATE venue_health SET status = ?, error = ? WHERE venue = ?",
+        ("error", "blocked by bot challenge (403) secret-scrape-detail", "Gruene Hall"),
+    )
+    db.execute(
+        "UPDATE venue_health SET status = ?, error = ? WHERE venue = ?",
+        ("fallback", "site unavailable (403)", "Tapatio Springs Resort"),
+    )
+    denied = client.get("/admin")
+    assert denied.status_code == 401
+    assert "secret-scrape-detail" not in denied.text
+    assert "blocked by bot challenge" not in denied.text
+
+    response = client.get("/admin", headers={"X-Admin-Token": "test-admin-token"})
+    assert response.status_code == 200
+    html = response.text
+    assert "Venue health" in html
+    assert "<table" in html
+    assert "Gruene Hall" in html
+    assert "Tapatio Springs Resort" in html
+    assert "Gruene / New Braunfels" in html
+    assert "Boerne" in html
+    assert 'class="status error"' in html
+    assert 'class="status fallback"' in html
+    assert ">error<" in html
+    assert ">fallback<" in html
+    assert "blocked by bot challenge (403) secret-scrape-detail" in html
+    assert "site unavailable (403)" in html
+    gruene = next(row for row in store.venue_health_rows() if row["venue"] == "Gruene Hall")
+    assert str(gruene["count"]) in html
+
+
+def test_all_tracked_venues_have_verified_addresses_and_directions():
+    import scraper
+
+    assert len(scraper.TRACKED_VENUES) == 17
+    for venue in scraper.TRACKED_VENUES:
+        place = store.venue_record(venue)
+        assert place["address"], venue
+        assert place["website"].startswith("http"), venue
+        encoded_place = quote(f"{venue}, {place['address']}", safe="")
+        encoded_address = quote(place["address"], safe="")
+        assert place["google_maps"] == f"https://www.google.com/maps/search/?api=1&query={encoded_place}"
+        assert place["apple_maps"] == f"https://maps.apple.com/?q={encoded_place}"
+        assert place["waze"] == f"https://waze.com/ul?q={encoded_address}&navigate=yes"
+        assert place["source_url"].startswith("http"), venue
+
+
+def test_event_page_shows_verified_address_and_directions(client):
+    event = next(e for e in store.upcoming_events() if e["venue"] == "Gruene Hall")
+    page = client.get(f"/event/{event['slug']}")
+    assert page.status_code == 200
+    html = page.text
+    visible = unescape(html)
+    place = store.venue_record("Gruene Hall")
+    assert place["address"] in visible
+    assert "Google Maps" in visible
+    assert "Apple Maps" in visible
+    assert "Waze" in visible
+    assert place["google_maps"].replace("&", "&amp;") in html or place["google_maps"] in html
+    assert place["apple_maps"] in html
+    assert place["waze"].replace("&", "&amp;") in html or place["waze"] in html
+    assert 'target="_blank"' in html
+    assert 'rel="noopener"' in html

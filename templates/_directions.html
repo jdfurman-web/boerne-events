@@ -1,0 +1,10 @@
+{% if place and place.address %}
+  <p class="venue-address">{{ place.address }}</p>
+  <p class="directions">
+    <a href="{{ place.google_maps }}" target="_blank" rel="noopener">Google Maps</a>
+    <span aria-hidden="true">·</span>
+    <a href="{{ place.apple_maps }}" target="_blank" rel="noopener">Apple Maps</a>
+    <span aria-hidden="true">·</span>
+    <a href="{{ place.waze }}" target="_blank" rel="noopener">Waze</a>
+  </p>
+{% endif %}

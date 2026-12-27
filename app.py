@@ -268,6 +268,7 @@ def event_page(request: Request, slug: str):
         + (f" · {event['time']}" if event.get("time") else "")
         + f" · {catalog.town_for(event)}"
     )
+    place = store.venue_record(event["venue"])
     jsonld = {
         "@context": "https://schema.org",
         "@type": "Event",
@@ -278,7 +279,7 @@ def event_page(request: Request, slug: str):
         "location": {
             "@type": "Place",
             "name": event["venue"],
-            "address": catalog.town_for(event) + ", Texas",
+            "address": place["address"] or (catalog.town_for(event) + ", Texas"),
         },
         "image": [public_base(request) + "/static/og.png"],
         "description": description,
@@ -301,6 +302,7 @@ def event_page(request: Request, slug: str):
         date_block=catalog.date_block(event["date"]),
         ticket=catalog.safe_http_url(event.get("ticket") or ""),
         source=catalog.safe_http_url(event.get("source") or ""),
+        place=place,
         jsonld=json_for_script(jsonld),
         og_title=f"{event['act']} · {event['venue']}",
         og_description=description,
@@ -321,9 +323,9 @@ def _iso_time(time_s):
 def venues(request: Request):
     return render(
         request, "venues.html",
-        venues=store.venue_health_rows(),
+        venues=store.public_venue_rows(),
         og_title="Venues · Hill Country Beat",
-        og_description="Covered Hill Country venues and live scraper health.",
+        og_description="Hill Country rooms, markets, and stages on the calendar, with upcoming shows and official websites.",
         og_url=public_base(request) + "/venues",
         canonical=public_base(request) + "/venues",
     )

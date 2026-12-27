@@ -1,24 +1,28 @@
 {% extends "base.html" %}
 {% block content %}
 <section class="wrap hero compact">
-  <p class="eyebrow">Coverage</p>
-  <h1>Venues we watch</h1>
-  <p class="lede">Seventeen Hill Country rooms, markets, and stages. Health shows whether the latest scrape was live, using cache, or blocked.</p>
+  <p class="eyebrow">Directory</p>
+  <h1>Venues</h1>
+  <p class="lede">Hill Country rooms, markets, and stages on the calendar. Open a venue to see its upcoming shows, get directions, or visit the official website.</p>
 </section>
 <section class="wrap">
   <div class="venue-table">
     {% for v in venues %}
       <article class="venue-row">
-        <div>
+        <div class="venue-copy">
           <p class="kicker">{{ v.town }}</p>
           <h2>{{ v.venue }}</h2>
-          <p>{{ v.count }} upcoming</p>
+          {% set place = v %}
+          {% include "_directions.html" %}
+          <p class="venue-count">
+            <a href="/?q={{ v.venue|urlencode }}">{{ v.count }} upcoming {{ 'show' if v.count == 1 else 'shows' }}</a>
+          </p>
         </div>
         <div class="venue-meta">
-          <span class="status {{ v.status }}">{{ v.status }}</span>
-          {% if v.source_url %}<a href="{{ v.source_url }}" rel="noopener noreferrer">Source</a>{% endif %}
+          {% if v.website %}
+            <a class="text-link" href="{{ v.website }}" target="_blank" rel="noopener">Website</a>
+          {% endif %}
         </div>
-        {% if v.error %}<p class="health-error">{{ v.error }}</p>{% endif %}
       </article>
     {% endfor %}
   </div>
