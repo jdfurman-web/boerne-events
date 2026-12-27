@@ -2,7 +2,7 @@
 
 Public local events calendar for the Texas Hill Country: Boerne, Comfort, Gruene / New Braunfels, Helotes, and North San Antonio.
 
-Site: [hillcountrybeat.com](https://hillcountrybeat.com) · `@hillcountrybeat` on X, Instagram, and Facebook.
+Site: [hillcountrybeat.com](https://hillcountrybeat.com) · [X](https://x.com/HillCountryBeat) (`@HillCountryBeat`) · [Facebook](https://www.facebook.com/HillCountryBeat) · [Instagram](https://www.instagram.com/hillcountrybeat) (`@hillcountrybeat`)
 
 Contact: [info@hillcountrybeat.com](mailto:info@hillcountrybeat.com)
 
