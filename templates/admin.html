@@ -11,8 +11,8 @@
   <h2>Pending submissions</h2>
   {% if not pending %}<p>No pending submissions.</p>{% endif %}
   {% for s in pending %}
-    <article class="card">
-      <div>
+    <article class="card admin-card">
+      <div class="card-main">
         <h3>{{ s.title }}</h3>
         <p>{{ s.date }} · {{ s.venue }} · {{ s.town }} · {{ s.submitter_email }}</p>
         <p>{{ s.description }}</p>
@@ -29,9 +29,9 @@
   <h2>Featured Picks <span class="muted">(max 2)</span></h2>
   <p>{{ featured|length }} active</p>
   {% for event in events %}
-    <article class="card slim">
-      <div>
-        <strong>{{ event.act }}</strong>
+    <article class="card slim admin-card">
+      <div class="card-main">
+        <strong>{{ display_title(event) }}</strong>
         <p>{{ event.date }} · {{ event.venue }}{% if event.featured %} · Featured{% endif %}</p>
       </div>
       <form method="post" action="/admin/events/{{ event.id }}/feature">

@@ -169,6 +169,45 @@ def test_event_jsonld_escapes_script_breakout(client):
     assert "Night" in page.text
 
 
+def test_events_json_upcoming_feed(client):
+    response = client.get("/events.json")
+    assert response.status_code == 200
+    assert "application/json" in response.headers.get("content-type", "")
+    payload = response.json()
+    assert payload["generated_at"]
+    upcoming = store.upcoming_events()
+    assert payload["count"] == len(upcoming)
+    assert payload["count"] == len(payload["events"])
+    assert payload["count"] >= 1
+    required = {"slug", "title", "date", "time", "venue", "city", "category", "price", "url", "event_url", "featured"}
+    first = payload["events"][0]
+    assert required.issubset(first)
+    assert first["url"].endswith("/event/" + first["slug"])
+    assert all(item["date"] >= catalog.today_ct().isoformat() for item in payload["events"])
+    yesterday = (catalog.today_ct() - dt.timedelta(days=1)).isoformat()
+    db.execute(
+        """INSERT INTO events(slug, date, venue, area, group_name, category, act, time, ticket, source,
+           price, description, origin, status, featured, created_at)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?, 'scrape', 'live', 0, ?)""",
+        ("json-old-show", yesterday, "Gruene Hall", "Gruene", "Gruene / New Braunfels", "Music",
+         "JSON Yesterday Show", "8pm", "", "", "Free", "", store.now_iso()),
+    )
+    refreshed = client.get("/events.json").json()
+    titles = [item["title"] for item in refreshed["events"]]
+    assert "JSON Yesterday Show" not in titles
+    featured_event = upcoming[0]
+    store.set_featured(featured_event["id"], True)
+    flagged = client.get("/events.json").json()
+    match = next(item for item in flagged["events"] if item["slug"] == featured_event["slug"])
+    assert match["featured"] is True
+    home = client.get("/")
+    assert home.status_code == 200
+    assert "Weekend Spotlight" in home.text
+    assert home.text.count("spot-card") == 3
+    assert "Thursday Hill Country Picks" in home.text
+    assert "HILL COUNTRY BEAT" in home.text or "Hill Country Beat" in home.text
+
+
 def test_seo_files(client):
     robots = client.get("/robots.txt")
     assert robots.status_code == 200

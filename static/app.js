@@ -1,6 +1,14 @@
 (function () {
   var form = document.getElementById("filter-form");
   var input = document.getElementById("q");
+  var town = document.getElementById("town");
+  if (form && town) {
+    town.addEventListener("change", function () {
+      if (input && !input.value.trim()) input.removeAttribute("name");
+      if (!town.value) town.removeAttribute("name");
+      form.submit();
+    });
+  }
   if (form && input) {
     var timer = null;
     input.addEventListener("input", function () {
@@ -15,9 +23,32 @@
         document.querySelectorAll(".card[data-search]").forEach(function (card) {
           card.style.display = !needle || card.getAttribute("data-search").indexOf(needle) !== -1 ? "" : "none";
         });
+        document.querySelectorAll(".day").forEach(function (day) {
+          var visible = Array.prototype.some.call(day.querySelectorAll(".card[data-search]"), function (card) {
+            return card.style.display !== "none";
+          });
+          day.style.display = visible ? "" : "none";
+        });
       }, 120);
     });
   }
+
+  function shareUrl(url, title) {
+    if (navigator.share) {
+      return navigator.share({ title: title, url: url }).catch(function () {});
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(url);
+    }
+    window.prompt("Copy this link", url);
+    return Promise.resolve();
+  }
+
+  document.querySelectorAll(".share-card").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      shareUrl(btn.getAttribute("data-url") || window.location.href, btn.getAttribute("data-title") || document.title);
+    });
+  });
 
   var shareBtn = document.getElementById("share-btn");
   var fallback = document.getElementById("share-fallback");

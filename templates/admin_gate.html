@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="wrap hero compact">
+  <p class="eyebrow">Newsroom</p>
+  <h1>{{ gate_title }}</h1>
+  <p class="lede">{{ gate_lede }}</p>
+</section>
+{% if show_login %}
+<section class="wrap form-wrap">
+  <form method="post" action="/admin/login" class="stack paper-card">
+    <label>Admin token <input type="password" name="token" required></label>
+    <button class="btn" type="submit">Unlock</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

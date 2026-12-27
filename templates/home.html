@@ -1,39 +1,62 @@
 {% extends "base.html" %}
 {% block content %}
 <section class="hero wrap">
-  <p class="eyebrow">Boerne · Comfort · Gruene · Helotes · North SA</p>
+  <p class="eyebrow">The Hill Country calendar</p>
   <h1>What’s on in the hills.</h1>
   <p class="lede">{{ upcoming_count }} upcoming {{ 'event' if upcoming_count == 1 else 'events' }} from official venue calendars, kept current for today and the weeks ahead.</p>
 </section>
 
-{% if featured %}
-<section class="wrap featured-block">
-  <p class="eyebrow">Featured picks</p>
-  <div class="featured-grid">
-    {% for event in featured %}
-      <article class="featured-card">
-        <p class="chip-mini">Featured Pick</p>
-        <h2><a href="/event/{{ event.slug }}">{{ event.act }}</a></h2>
-        <p>{{ event.venue }} · {{ event.date }}{% if event.time %} · {{ event.time }}{% endif %}</p>
-        <div class="card-actions">
-          <a class="btn" href="/event/{{ event.slug }}">Details</a>
-          <a class="btn ghost" href="/event/{{ event.slug }}.ics">Add to calendar</a>
-        </div>
+{% if spotlight and not filters_active %}
+<section class="wrap spotlight" aria-labelledby="spotlight-heading">
+  <div class="section-head">
+    <p class="eyebrow">Weekend Spotlight</p>
+    <h2 id="spotlight-heading">Standout shows on the calendar</h2>
+  </div>
+  <div class="spotlight-grid">
+    {% for event in spotlight %}
+      {% set block = date_blocks.get(event.date) or date_block(event.date) %}
+      <article class="spot-card">
+        <p class="kicker">{% if event.featured %}Featured Pick{% else %}{{ event.category or 'On the calendar' }}{% endif %}</p>
+        <h3><a href="/event/{{ event.slug }}">{{ display_title(event) }}</a></h3>
+        <p class="spot-when">{{ pretty_dates.get(event.date) or event.date }}{% if event.time %} · {{ event.time }}{% endif %}</p>
+        <p class="spot-where">{{ event.venue }} · {{ city_for(event) }}</p>
+        <a class="spot-cta" href="/event/{{ event.slug }}">Read the listing →</a>
       </article>
     {% endfor %}
   </div>
 </section>
 {% endif %}
 
+<section class="wrap picks-band" id="thursday-picks">
+  <div class="picks-copy">
+    <p class="eyebrow">The Thursday letter</p>
+    <h2>Thursday Hill Country Picks</h2>
+    <p>A short weekend edit of live music, markets, and rooms worth the drive — sent once a week, no noise.</p>
+  </div>
+  <form class="signup picks-form" method="post" action="/subscribe">
+    <label class="sr" for="picks-email">Email</label>
+    <input id="picks-email" type="email" name="email" required placeholder="you@email.com">
+    <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off">
+    <button type="submit">Get Thursday Picks</button>
+  </form>
+</section>
+
 <section class="wrap filters" id="filters">
-  <form class="search" method="get" action="/" id="filter-form">
+  <form class="filter-bar" method="get" action="/" id="filter-form">
     {% if when %}<input type="hidden" name="when" value="{{ when }}">{% endif %}
-    {% if town %}<input type="hidden" name="town" value="{{ town }}">{% endif %}
     <label class="sr" for="q">Search events</label>
     <input id="q" type="search" name="q" value="{{ q }}" placeholder="Search artists, venues, towns…" autocomplete="off">
+    <label class="sr" for="town">Town</label>
+    <select id="town" name="town">
+      <option value="">All towns</option>
+      {% for label, value in towns %}
+        {% set slug = label|lower|replace(' / ', '-')|replace(' ', '-') %}
+        <option value="{{ slug }}" {% if town == slug or town == label %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
     <button type="submit">Search</button>
   </form>
-  <div class="chip-row" role="list">
+  <div class="chip-scroll" role="list">
     {% for key, label in chips %}
       {% set active = when == key %}
       {% set params = [] %}
@@ -43,7 +66,7 @@
       <a class="chip {% if active %}on{% endif %}" href="/{% if params %}?{{ params|join('&') }}{% endif %}">{{ label }}</a>
     {% endfor %}
   </div>
-  <div class="chip-row towns" role="list">
+  <div class="chip-scroll towns" role="list">
     <a class="chip {% if not town %}on{% endif %}" href="/{% if when or q %}?{% if when %}when={{ when }}{% endif %}{% if when and q %}&{% endif %}{% if q %}q={{ q }}{% endif %}{% endif %}">All towns</a>
     {% for label, value in towns %}
       {% set slug = label|lower|replace(' / ', '-')|replace(' ', '-') %}
@@ -60,21 +83,38 @@
   {% endif %}
   {% for date, items in grouped %}
     <div class="day">
-      <h2 class="day-label">{{ pretty_dates.get(date, date) }}</h2>
+      <header class="day-rule">
+        <h2 class="day-label">{{ day_rules.get(date, date) }}</h2>
+        <span class="day-count">{{ items|length }} {{ 'event' if items|length == 1 else 'events' }}</span>
+      </header>
       {% for event in items %}
-        <article class="card" data-search="{{ (event.act ~ ' ' ~ event.venue ~ ' ' ~ event.area ~ ' ' ~ event.category)|lower }}">
+        {% set block = date_blocks.get(event.date) or date_block(event.date) %}
+        <article class="card" data-search="{{ (display_title(event) ~ ' ' ~ event.venue ~ ' ' ~ event.area ~ ' ' ~ event.category ~ ' ' ~ town_for(event))|lower }}">
+          <div class="date-block" aria-hidden="true">
+            <span class="db-month">{{ block.month }}</span>
+            <span class="db-day">{{ block.day }}</span>
+            <span class="db-week">{{ block.weekday }}</span>
+          </div>
           <div class="card-main">
-            <p class="meta">{{ event.time or 'Time TBA' }} · {{ event.venue }} · {{ event.group or event.area }}</p>
-            <h3><a href="/event/{{ event.slug }}">{{ event.act }}</a></h3>
-            <p class="tags">
-              <span>{{ event.category }}</span>
-              {% if event.price %}<span>{{ event.price }}</span>{% endif %}
-              {% if event.featured %}<span class="feat">Featured Pick</span>{% endif %}
+            <p class="kicker">{{ event.category or 'Event' }}{% if event.featured %} · Featured Pick{% endif %}</p>
+            <h3><a href="/event/{{ event.slug }}">{{ display_title(event) }}</a></h3>
+            <p class="venue-line">
+              <span class="venue-pill">{{ event.venue }}</span>
+              <span class="city-pill">{{ city_for(event) }}</span>
+            </p>
+            <p class="meta-line">
+              <span>{{ event.time or 'Time TBA' }}</span>
+              {% if event.price %}
+                <span class="price-tag {% if is_free(event) %}free{% endif %}">{{ event.price }}</span>
+              {% elif is_free(event) %}
+                <span class="price-tag free">Free</span>
+              {% endif %}
             </p>
           </div>
           <div class="card-actions">
-            <a class="btn" href="/event/{{ event.slug }}">Details</a>
-            <a class="btn ghost" href="/event/{{ event.slug }}.ics">.ics</a>
+            <a class="text-link" href="/event/{{ event.slug }}">View details</a>
+            <button class="text-link share-card" type="button" data-url="{{ base_url }}/event/{{ event.slug }}" data-title="{{ display_title(event) }} at {{ event.venue }} — Hill Country Beat">Share</button>
+            <a class="text-link" href="/event/{{ event.slug }}.ics">.ics</a>
           </div>
         </article>
       {% endfor %}

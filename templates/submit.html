@@ -9,7 +9,7 @@
   {% if errors %}
     <ul class="errors">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
   {% endif %}
-  <form method="post" action="/submit" class="stack">
+  <form method="post" action="/submit" class="stack paper-card">
     <label>Title <input name="title" required value="{{ form.title if form else '' }}"></label>
     <div class="pair">
       <label>Date <input type="date" name="date" required value="{{ form.date if form else '' }}"></label>

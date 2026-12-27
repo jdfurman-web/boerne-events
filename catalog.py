@@ -274,6 +274,133 @@ def format_pretty_date(date_s: str) -> str:
     return d.strftime("%A, %B %-d, %Y")
 
 
+def format_issue_date(today: dt.date | None = None) -> str:
+    today = today or today_ct()
+    return today.strftime("%A, %B %-d, %Y")
+
+
+def format_day_rule(date_s: str) -> str:
+    try:
+        d = dt.date.fromisoformat(date_s)
+    except ValueError:
+        return date_s
+    return d.strftime("%A, %b %-d").upper()
+
+
+def date_block(date_s: str) -> dict:
+    try:
+        d = dt.date.fromisoformat(date_s)
+    except ValueError:
+        return {"month": "", "day": date_s, "weekday": ""}
+    return {
+        "month": d.strftime("%b").upper(),
+        "day": str(d.day),
+        "weekday": d.strftime("%a").upper(),
+    }
+
+
+def display_title(event: dict) -> str:
+    act = (event.get("act") or "").strip()
+    if act:
+        return act
+    venue = (event.get("venue") or "").strip()
+    category = (event.get("category") or "").strip()
+    if category == "Music" and venue:
+        return f"Live music at {venue}"
+    if venue:
+        return venue
+    return "Hill Country event"
+
+
+def city_for(event: dict) -> str:
+    area = (event.get("area") or "").strip()
+    if area.startswith("San Antonio"):
+        return "San Antonio"
+    if area:
+        return area
+    return town_for(event)
+
+
+GENERIC_ACT = re.compile(
+    r"^(live music(\s+with|\s+at)?|music|karaoke night|dart tournament|texas hold)",
+    re.I,
+)
+
+
+def _spotlight_score(event: dict) -> tuple:
+    act = (event.get("act") or "").strip()
+    named = 1 if act and not GENERIC_ACT.search(act) else 0
+    ticketed = 1 if (event.get("ticket") or "").strip() else 0
+    music = 1 if is_music(event) else 0
+    featured = 1 if event.get("featured") else 0
+    return (featured, named, ticketed, music, len(act))
+
+
+def weekend_spotlight(upcoming, featured=None, today=None, limit=3):
+    """Pick a balanced editorial row: Featured Picks first, then weekend/top events."""
+    today = today or today_ct()
+    featured = list(featured or [])
+    upcoming = list(upcoming or [])
+    picked = []
+    seen = set()
+    used_venues = set()
+
+    def add(event, *, force=False):
+        slug = event.get("slug") or id(event)
+        if slug in seen:
+            return False
+        venue = event.get("venue") or ""
+        if not force and venue and venue in used_venues and len(picked) < limit:
+            return False
+        seen.add(slug)
+        if venue:
+            used_venues.add(venue)
+        picked.append(event)
+        return True
+
+    for event in featured:
+        add(event, force=True)
+        if len(picked) >= limit:
+            return picked[:limit]
+
+    weekend = [e for e in upcoming if matches_when(e, "weekend", today)]
+    pools = [weekend, upcoming]
+    for pool in pools:
+        ranked = sorted(pool, key=_spotlight_score, reverse=True)
+        for event in ranked:
+            add(event)
+            if len(picked) >= limit:
+                return picked[:limit]
+        for event in ranked:
+            add(event, force=True)
+            if len(picked) >= limit:
+                return picked[:limit]
+    return picked[:limit]
+
+
+def public_event_record(event: dict, base_url: str) -> dict:
+    slug = event.get("slug") or ""
+    page = f"{base_url.rstrip('/')}/event/{slug}" if slug else base_url.rstrip("/") + "/"
+    ticket = safe_http_url(event.get("ticket") or "")
+    source = safe_http_url(event.get("source") or "")
+    return {
+        "slug": slug,
+        "title": display_title(event),
+        "date": event.get("date") or "",
+        "time": event.get("time") or "",
+        "venue": event.get("venue") or "",
+        "city": city_for(event),
+        "town": town_for(event),
+        "category": event.get("category") or "",
+        "price": event.get("price") or "",
+        "url": page,
+        "event_url": ticket or source,
+        "featured": bool(event.get("featured")),
+        "description": event.get("description") or "",
+        "ics_url": f"{page}.ics" if slug else "",
+    }
+
+
 def safe_http_url(value: str) -> str:
     url = (value or "").strip()
     if url.startswith("https://") or url.startswith("http://"):
