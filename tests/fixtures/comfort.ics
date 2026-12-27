@@ -1,0 +1,960 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ChamberBuilder//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Comfort Chamber events
+X-WR-TIMEZONE:America/Chicago
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+BEGIN:VEVENT
+DTSTAMP:20261121T032151Z
+UID:event-3186@chamberbuilder.com
+DTSTART:20261127T150000Z
+DTEND:20261127T180000Z
+DESCRIPTION:All proceeds from the event will benefit the Comfort Volunteer 
+ Fire Department and the Center Point Volunteer Fire Department.\n\nhttps:/
+ /www.comfortchamber.com/events/run-along-the-river-5k
+LOCATION:RA Texas Nursery\, Comfort
+STATUS:CONFIRMED
+SUMMARY:Run Along the River 5K
+URL;VALUE=URI:https://www.comfortchamber.com/events/run-along-the-river-5k
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261121T032151Z
+UID:event-3187@chamberbuilder.com
+DTSTART:20261128T020000Z
+DTEND:20261128T053000Z
+DESCRIPTION:You gobbled til you wobbled for Thanksgiving! Now it's time to 
+ shake off all that turkey with some awesome tunes by the legendary Ruben V
+ !!\n\nhttps://www.comfortchamber.com/events/ruben-v-cocky-rooster-d6513b
+LOCATION:Cocky Rooster Bar\, Comfort
+STATUS:CONFIRMED
+SUMMARY:Ruben V @ Cocky Rooster
+URL;VALUE=URI:https://www.comfortchamber.com/events/ruben-v-cocky-rooster-d
+ 6513b
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261121T032151Z
+UID:event-3188@chamberbuilder.com
+DTSTART:20261128T150000Z
+DTEND:20261129T000000Z
+DESCRIPTION:Handmade items and local artisans\, selling gifts and keepsakes
+  for Christmas.\n\nhttps://www.comfortchamber.com/events/christmas-market-
+ at-the-8th-street-market
+LOCATION:8th Street Market\, COMFORT
+STATUS:CONFIRMED
+SUMMARY:Christmas Market at The 8th Street Market
+URL;VALUE=URI:https://www.comfortchamber.com/events/christmas-market-at-the
+ -8th-street-market
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261121T032151Z
+UID:event-3189@chamberbuilder.com
+DTSTART:20261128T160000Z
+DTEND:20261129T030000Z
+DESCRIPTION:Christmas in Comfort is a large\, family-friendly holiday event
+  featuring shopping\, food\, entertainment\, and a lighted night parade. T
+ he event attracts visitors from Comfort and surrounding communities throug
+ hout the day.Food & Drink Vendors: 10:00 a.m.–9:00 p.m.Location: 7th Str
+ eet & High StreetLighted Night Parade: 7:00 p.m.Fireworks: Following the p
+ aradeFood vendors should be prepared to operate for the full event hours a
+ nd accommodate a large holiday crowd.Follow us on Facebook & Instagram for
+  more information & ourwebsite.\n\nhttps://www.comfortchamber.com/events/4
+ 0th-annual-christmas-in-comfort-arts-crafts-vendors
+LOCATION:Comfort Historic District\, Comfort
+STATUS:CONFIRMED
+SUMMARY:40th Annual Christmas in Comfort - Arts & Crafts Vendors
+URL;VALUE=URI:https://www.comfortchamber.com/events/40th-annual-christmas-i
+ n-comfort-arts-crafts-vendors
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261214T174222Z
+UID:event-1128@chamberbuilder.com
+DTSTART:20261128T160000Z
+DTEND:20261129T030000Z
+DESCRIPTION:Experience the magic of Christmas in Comfort! Each year on the 
+ Saturday after Thanksgiving\, Downtown Comfort comes alive as the Historic
+  District transforms into a festive Christmas celebration filled with holi
+ day shopping\, delicious food\, live entertainment\, and family fun. Explo
+ re 100+ arts and crafts vendors\, enjoy a variety of food and refreshments
+ \, and take in live entertainment throughout the day across two stages. Ch
+ ildren can visit our special Santa area for a memorable holiday experience
+ . As evening arrives\, the celebration builds to its grand finale with our
+  spectacular Lighted Christmas Parade\, followed by a fireworks display th
+ at lights up the night sky. From unique holiday finds and local businesses
+  to music\, food\, and festive traditions\, Christmas in Comfort is a cele
+ bration the whole family will enjoy—and a holiday tradition you won’t 
+ want to miss! Schedule: November 28\, 2026 • 10am to 9pm Food Courts & D
+ rink Booths at 7th & High • 10am to 9pm All 7th Street Vendors •...\n\
+ nhttps://www.comfortchamber.com/events/christmas-in-comfort
+LOCATION:Historic Downtown Comfort\, 7th St & High St\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Christmas in Comfort
+URL;VALUE=URI:https://www.comfortchamber.com/events/christmas-in-comfort
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261210T225355Z
+UID:event-1806@chamberbuilder.com
+DTSTART:20261128T160000Z
+DTEND:20261129T030000Z
+DESCRIPTION:Get ready for the enchanting Christmas in Comfort\, a beloved h
+ oliday extravaganza set to captivate visitors in the Texas Hill Country on
+  November 28\, 2026. This festive event\, renowned for its holiday shoppin
+ g and family-friendly activities\, has grown from its humble beginnings to
+  now feature over 130 vendors showcasing arts\, crafts\, and delightful fo
+ od offerings. The festivities unfold from 10 a.m. to 9 p.m.\, offering a f
+ ull day of joy. Join us in celebrating Christmas in Comfort\, where the li
+ ghted night parade steals the show at 7 PM. Just a short 30-minute drive f
+ rom San Antonio\, Comfort becomes the idyllic backdrop for a charming smal
+ l-town Christmas. With a population of 3\,000 and a history as rich as its
+  festive spirit\, Comfort exudes character and charm. As a gem in the Germ
+ an-pioneered Texas Hill Country\, Comfort boasts nearly 100 pre-1910 build
+ ings within walking distance of the town center\, earning it the distincti
+ on of being a National Historic District. Amidst this histo...\n\nhttps://
+ www.comfortchamber.com/events/40th-annual-christmas-in-comfort-sponsor
+LOCATION:Comfort Historic District\, Comfort
+STATUS:CONFIRMED
+SUMMARY:40th Annual Christmas in Comfort Sponsor
+URL;VALUE=URI:https://www.comfortchamber.com/events/40th-annual-christmas-i
+ n-comfort-sponsor
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261121T032120Z
+UID:event-1814@chamberbuilder.com
+DTSTART:20261128T160000Z
+DTEND:20261129T000000Z
+DESCRIPTION:Christmas in Comfort is a large\, family-friendly holiday event
+  featuring shopping\, food\, entertainment\, and a lighted night parade. T
+ he event attracts visitors from Comfort and surrounding communities throug
+ hout the day.Food & Drink Vendors: 10:00 a.m.–9:00 p.m.Location: 7th Str
+ eet & High StreetLighted Night Parade: 7:00 p.m.Fireworks: Following the p
+ aradeFood vendors should be prepared to operate for the full event hours a
+ nd accommodate a large holiday crowd.Follow us on Facebook & Instagram for
+  more information & our website.\n\nhttps://www.comfortchamber.com/events/
+ 40th-annual-christmas-in-comfort-food-vendors
+LOCATION:Comfort Historic District\, Comfort
+STATUS:CONFIRMED
+SUMMARY:40th Annual Christmas in Comfort - Food Vendors
+URL;VALUE=URI:https://www.comfortchamber.com/events/40th-annual-christmas-i
+ n-comfort-food-vendors
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261121T032120Z
+UID:event-1815@chamberbuilder.com
+DTSTART:20261128T160000Z
+DTEND:20261129T030000Z
+DESCRIPTION:Christmas in Comfort is a large\, family-friendly holiday event
+  featuring shopping\, food\, entertainment\, and a lighted night parade. T
+ he event attracts visitors from Comfort and surrounding communities throug
+ hout the day.Food & Drink Vendors: 10:00 a.m.–9:00 p.m.Location: 7th Str
+ eet & High StreetLighted Night Parade: 7:00 p.m.Fireworks: Following the p
+ aradeFood vendors should be prepared to operate for the full event hours a
+ nd accommodate a large holiday crowd.Follow us on Facebook & Instagram for
+  more information & our website.\n\nhttps://www.comfortchamber.com/events/
+ 37th-annual-christmas-in-comfort-parade
+LOCATION:Comfort Historic District\, Comfort
+STATUS:CONFIRMED
+SUMMARY:37th Annual Christmas in Comfort Parade
+URL;VALUE=URI:https://www.comfortchamber.com/events/37th-annual-christmas-i
+ n-comfort-parade
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261210T225355Z
+UID:event-3190@chamberbuilder.com
+DTSTART:20261129T000000Z
+DTEND:20261129T020000Z
+DESCRIPTION:Life's too short to skip bingo night!! Bingo 6-8pm followed by 
+ the Queen of Hearts drawing!\n\nhttps://www.comfortchamber.com/events/barn
+ yard-bingo-queen-of-hearts-cocky-rooster-004d91
+LOCATION:Cocky Rooster Bar\, Comfort
+STATUS:CONFIRMED
+SUMMARY:Barnyard Bingo/Queen of Hearts @ Cocky Rooster
+URL;VALUE=URI:https://www.comfortchamber.com/events/barnyard-bingo-queen-of
+ -hearts-cocky-rooster-004d91
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261121T032151Z
+UID:event-3191@chamberbuilder.com
+DTSTART:20261203T233000Z
+DTEND:20261204T010000Z
+DESCRIPTION:Join us for a special joint Chamber Mixer on December 3rd\, hos
+ ted by First Insurance and Berkshire Hathaway HomeServices Hill Country Pr
+ operties! _xD83E__xDD1D_Come mix\, mingle\, and connect while getting to k
+ now two valued local members—First Insurance\, helping protect what matt
+ ers most\, and Berkshire Hathaway HomeServices Hill Country Properties\, h
+ elping people find their place in the Hill Country. _xD83C__xDFE1_We hope 
+ to see you there!_xD83D__xDD60_ 5:30–7:00 PM_xD83D__xDCCD_ 616 Front St.
+  B Comfort\, Texas 78013This event is open to everyone — members\, futur
+ e members\, friends\, and neighbors are all welcome!_xD83D__xDCB5_ Just $2
+  to attend✨ Come connect\, catch up\, and enjoy a great evening together
+ .We can’t wait to see you there!\n\nhttps://www.comfortchamber.com/event
+ s/comfort-chamber-mixer-first-insurance-and-berkshire-hathaway-homeservice
+ s-hill-country-properties
+LOCATION:Berkshire Hathaway HomeServices Hill Country Properties\, Comfort
+STATUS:CONFIRMED
+SUMMARY:Comfort Chamber Mixer: First Insurance and Berkshire Hathaway HomeS
+ ervices Hill Country Properties
+URL;VALUE=URI:https://www.comfortchamber.com/events/comfort-chamber-mixer-f
+ irst-insurance-and-berkshire-hathaway-homeservices-hill-country-properties
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261121T032151Z
+UID:event-3192@chamberbuilder.com
+DTSTART:20261204T000000Z
+DTEND:20261204T030000Z
+DESCRIPTION:You're invited to Bending Branch Winery for an evening unlike a
+ ny other. Foods That Heal is back for Vol. V. Pharm Table brings the kitch
+ en\, Bending Branch Winery opens its doors\, and together they're serving 
+ a winter feast\, paired with local wines\, that is seasonal\, nourishing\,
+  and looks beautiful. Your seat supports adult cancer patients and their f
+ amilies through ThriveWell Cancer Foundation. Tickets sell out FAST so get
+  yours now!CLICK HERE FOR TICKETS\n\nhttps://www.comfortchamber.com/events
+ /foods-that-heal-thrivewell-dinner-series-vol-v
+LOCATION:Bending Branch Winery\, Comfort
+STATUS:CONFIRMED
+SUMMARY:Foods That Heal ThriveWell Dinner Series Vol. V
+URL;VALUE=URI:https://www.comfortchamber.com/events/foods-that-heal-thrivew
+ ell-dinner-series-vol-v
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261210T225355Z
+UID:event-3193@chamberbuilder.com
+DTSTART:20261204T010000Z
+DTEND:20261204T040000Z
+DESCRIPTION:I thought I was bluffing\, turns out I was just losing!\n\nhttp
+ s://www.comfortchamber.com/events/texas-hold-em-thursday-cocky-rooster-23d
+ d59
+LOCATION:Cocky Rooster Bar\, Comfort
+STATUS:CONFIRMED
+SUMMARY:Texas Hold 'Em Thursday @ Cocky Rooster
+URL;VALUE=URI:https://www.comfortchamber.com/events/texas-hold-em-thursday-
+ cocky-rooster-23dd59
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261121T032151Z
+UID:event-3194@chamberbuilder.com
+DTSTART:20261204T233000Z
+DTEND:20261205T020000Z
+DESCRIPTION:Delicious Soups from Local Venues\n\nhttps://www.comfortchamber
+ .com/events/souper-bowl-2026
+LOCATION:Riven Rock Ranch\, Comfort
+STATUS:CONFIRMED
+SUMMARY:SOUPER BOWL 2026
+URL;VALUE=URI:https://www.comfortchamber.com/events/souper-bowl-2026
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261121T032151Z
+UID:event-3195@chamberbuilder.com
+DTSTART:20261205T150000Z
+DTEND:20261205T230000Z
+DESCRIPTION:Join us for our 9th annual CASI Chili Cookoff\n\nhttps://www.co
+ mfortchamber.com/events/9th-annual-casi-chili-cookoff
+STATUS:CONFIRMED
+SUMMARY:9th Annual CASI Chili Cookoff
+URL;VALUE=URI:https://www.comfortchamber.com/events/9th-annual-casi-chili-c
+ ookoff
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261210T224236Z
+UID:event-3196@chamberbuilder.com
+DTSTART:20261206T200000Z
+DTEND:20261206T220000Z
+DESCRIPTION:Free Line Dancing Class at Shopping with Siobhain\n\nhttps://ww
+ w.comfortchamber.com/events/free-line-dancing-class-ae1eda
+LOCATION:Shopping With Siobhain\, Comfort
+STATUS:CONFIRMED
+SUMMARY:Free Line Dancing Class
+URL;VALUE=URI:https://www.comfortchamber.com/events/free-line-dancing-class
+ -ae1eda
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261121T032151Z
+UID:event-3197@chamberbuilder.com
+DTSTART:20261209T230000Z
+DTEND:20261210T010000Z
+DESCRIPTION:A little 'after hours' shopping in Comfort\, with multiple part
+ icipating stores in town. Stroll through our 2 acre\, multi vendor\, multi
+  building property with thousands of vintage\, antiques and architectural 
+ items. We look forward to seeing you!\n\nhttps://www.comfortchamber.com/ev
+ ents/wine-down-wednesday
+LOCATION:The 8th Street Market\, Comfort
+STATUS:CONFIRMED
+SUMMARY:Wine Down Wednesday
+URL;VALUE=URI:https://www.comfortchamber.com/events/wine-down-wednesday
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261121T032151Z
+UID:event-3198@chamberbuilder.com
+DTSTART:20261211T000000Z
+DTEND:20261211T030000Z
+DESCRIPTION:Come join us for a Steak Night Social at Shopping with Siobhain
+ . Thursday\, December 10th from 6pm - 9pm.Bring your favorite protein to g
+ rill over our flaming Texas-sized mesquite wood pits!Live music by Heartbr
+ eak Outlaws -- $10 entry fee per person --Steaks can be purchased from Bit
+ e it Eatery\, the restaurant on-site\, and they will prepare it for you on
+  steak night. Please call Bite it at 830-443-0403 at least a day prior to 
+ reserve your steak.Sides and Desserts available to purchase.\n\nhttps://ww
+ w.comfortchamber.com/events/steak-night-social-at-shopping-with-siobhain-8
+ 2c8ad
+LOCATION:Shopping With Siobhain\, Comfort
+STATUS:CONFIRMED
+SUMMARY:Steak Night Social at Shopping with Siobhain
+URL;VALUE=URI:https://www.comfortchamber.com/events/steak-night-social-at-s
+ hopping-with-siobhain-82c8ad
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261211T191215Z
+UID:event-3199@chamberbuilder.com
+DTSTART:20261212T020000Z
+DTEND:20261212T055900Z
+DESCRIPTION:MishMash is back playing your favorite rock & funk tunes!! We'r
+ e celebrating Gwen & Kristen's birthdays so come and join the fun!!\n\nhtt
+ ps://www.comfortchamber.com/events/live-music-mishmash-cocky-rooster
+LOCATION:Cocky Rooster Bar\, Comfort
+STATUS:CONFIRMED
+SUMMARY:Live Music\, MishMash @Cocky Rooster
+URL;VALUE=URI:https://www.comfortchamber.com/events/live-music-mishmash-coc
+ ky-rooster
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261211T191544Z
+UID:event-3200@chamberbuilder.com
+DTSTART:20261215T000000Z
+DTEND:20261215T010000Z
+DESCRIPTION:Monthly Board meeting for Comfort ISD.\n\nhttps://www.comfortch
+ amber.com/events/comfort-isd-board-meeting-344efb
+LOCATION:232 High Street\, Comfort
+STATUS:CONFIRMED
+SUMMARY:Comfort ISD Board Meeting
+URL;VALUE=URI:https://www.comfortchamber.com/events/comfort-isd-board-meeti
+ ng-344efb
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261214T190710Z
+UID:event-3455@chamberbuilder.com
+DTSTART:20261218T000000Z
+DTEND:20261218T020000Z
+DESCRIPTION:Bring a favorite holiday dish to share at Bending Branch Winery
+ ’s community potluck. Gather around the table from 6 to 8 p.m. and share
+  the story behind a family tradition. The winery lists no fee or advance r
+ egistration.\n\nhttps://www.comfortchamber.com/events/holiday-traditions-c
+ ommunity-potluck
+LOCATION:Bending Branch Winery\, 142 Lindner Branch Trail\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Holiday Traditions Community Potluck
+URL;VALUE=URI:https://www.comfortchamber.com/events/holiday-traditions-comm
+ unity-potluck
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261214T192535Z
+UID:event-3453@chamberbuilder.com
+DTSTART:20261218T163000Z
+DTEND:20261218T173000Z
+DESCRIPTION:Join Comfort Public Library at 10:30 a.m. for stories\, songs\,
+  a simple craft and a light snack. This free program usually meets at the 
+ library\, with a monthly visit to Fey Hill Farm. Call 830-995-2398 to conf
+ irm this week’s meeting spot.\n\nhttps://www.comfortchamber.com/events/w
+ ee-fun-friday-story-time
+LOCATION:Comfort Public Library\, 701 High Street\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Wee Fun Friday Story Time
+URL;VALUE=URI:https://www.comfortchamber.com/events/wee-fun-friday-story-ti
+ me
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261214T190710Z
+UID:event-3457@chamberbuilder.com
+DTSTART:20261218T170000Z
+DTEND:20261227T220000Z
+DESCRIPTION:Explore a rotating collection of artworks measuring 12 inches o
+ r less at MixHaus Gallery. The exhibit closes December 27. Weekend hours o
+ nly\, Friday and Saturday 11 a.m.–5 p.m. and Sunday noon–4 p.m. Check 
+ with the gallery before visiting over Christmas. No admission fee or regis
+ tration is listed.\n\nhttps://www.comfortchamber.com/events/small-wonders-
+ final-weekends
+LOCATION:MixHaus Gallery\, 716 High Street\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Small Wonders – Final Weekends
+URL;VALUE=URI:https://www.comfortchamber.com/events/small-wonders-final-wee
+ kends
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261214T174839Z
+UID:event-3436@chamberbuilder.com
+DTSTART:20261218T223000Z
+DTEND:20261219T003000Z
+DESCRIPTION:[Stockman wine social.jpg]\n\nhttps://www.comfortchamber.com/ev
+ ents/stockman-wine-social-bending-branch-winery
+LOCATION:Bending Branch Winery Estate\, 142 Lindner Branch Trail\, Comfort\
+ , TX
+STATUS:CONFIRMED
+SUMMARY:Stockman Wine Social- Bending Branch Winery
+URL;VALUE=URI:https://www.comfortchamber.com/events/stockman-wine-social-be
+ nding-branch-winery
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261217T002026Z
+UID:event-3463@chamberbuilder.com
+DTSTART:20261219T000000Z
+DTEND:20261219T013000Z
+DESCRIPTION:Admission is $8 per person. Pay Singing Water Vineyards at the 
+ event. Bring the family for a Christmas concert with the Eades Family at 6
+  p.m. Hot chocolate and chocolate chip cookies will be available for purch
+ ase. For advance reservations\, visit the event website and select Decembe
+ r 18.\n\nhttps://www.comfortchamber.com/events/the-eades-family-christmas-
+ concert-at-singing-water-vineyards-8-at-the-event
+LOCATION:Singing Water Vineyards\, 316 Mill Dam Road\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:The Eades Family Christmas Concert at Singing Water Vineyards — $
+ 8 at the event
+URL;VALUE=URI:https://www.comfortchamber.com/events/the-eades-family-christ
+ mas-concert-at-singing-water-vineyards-8-at-the-event
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261214T175940Z
+UID:event-3437@chamberbuilder.com
+DTSTART:20261219T170000Z
+DTEND:20261219T180000Z
+DESCRIPTION:Join the Comfort Area Foundation and local volunteers at 11 a.m
+ . on Saturday\, December 19\, to honor veterans at Comfort Cemetery and Sa
+ n Jose Cemetery. Wreath placement will follow the ceremony immediately. Ea
+ ch $17 sponsorship provides one wreath. Sponsor online at https://www.wrea
+ thsacrossamerica.org/TX1273P or make a check payable to Comfort Area Found
+ ation and mail it to CAF\, PO Box 1182\, Comfort\, TX 78013. Comfort Area 
+ Foundation sponsors the local Wreaths Across America effort. For questions
+  or wreath placement details\, email ComfortWAA2023@gmail.com.\n\nhttps://
+ www.comfortchamber.com/events/national-wreaths-across-america-day-in-comfo
+ rt
+LOCATION:San Jose and Comfort Cemeteries\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:National Wreaths Across America Day in Comfort
+URL;VALUE=URI:https://www.comfortchamber.com/events/national-wreaths-across
+ -america-day-in-comfort
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261214T190502Z
+UID:event-3438@chamberbuilder.com
+DTSTART:20261219T190000Z
+DTEND:20261219T220000Z
+DESCRIPTION:Spend Saturday afternoon with Chuck Wimer at Singing Water Vine
+ yards in Comfort. The all-ages show runs from 1 to 4 p.m. Admission is fre
+ e. Seating is first come\, first served\, with no reservation needed.\n\nh
+ ttps://www.comfortchamber.com/events/chuck-wimer-live-at-singing-water-vin
+ eyards
+LOCATION:Singing Water Vineyards\, 316 Mill Dam Road\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Chuck Wimer Live at Singing Water Vineyards
+URL;VALUE=URI:https://www.comfortchamber.com/events/chuck-wimer-live-at-sin
+ ging-water-vineyards
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261214T190820Z
+UID:event-3459@chamberbuilder.com
+DTSTART:20261219T230000Z
+DTEND:20261220T020000Z
+DESCRIPTION:Join Susan Herndon for live music at Singing Water Vineyards in
+  Comfort this Saturday evening from 5 to 8 p.m. All ages are welcome. Admi
+ ssion is free. No tickets are required\, and seating is first come\, first
+  served.\n\nhttps://www.comfortchamber.com/events/susan-herndon-live-at-si
+ nging-water-vineyards
+LOCATION:Singing Water Vineyards\, 316 Mill Dam Road\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Susan Herndon Live at Singing Water Vineyards
+URL;VALUE=URI:https://www.comfortchamber.com/events/susan-herndon-live-at-s
+ inging-water-vineyards
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261211T192003Z
+UID:event-3201@chamberbuilder.com
+DTSTART:20261220T010000Z
+DTEND:20261220T033000Z
+DESCRIPTION:LIMITED SEATING AVAILABLE Join us for an exclusive holiday conc
+ ert by Anthony Garcia and Sarah Davis in the Hotel Giles Parlor on 19 Dec 
+ 2026\, 7pm - 9:30pm. Light snacks and beverages will be served in the lobb
+ y. Advanced tickets are strongly recommended. Only 20 seats will be availa
+ ble. After party in the owner's suite upstairs for attendees who are also 
+ staying at the hotel. No outside food or beverages. Hailed by the New York
+  Times as “a voice with considerable warmth\,” lyric-soprano Sarah Dav
+ is has been recognized as a gifted performer both on the recital and opera
+ tic stage. She has premiered works by American composers: John Harbison\, 
+ Barbara White\, Eliza Brown\, Eric Nathan\, and Elliott Carter at Tanglewo
+ od Music Center\, SongFest\, Radio France\, and Network for New Music. In 
+ the month prior to the pandemic taking hold\, Ms. Davis performed a glorio
+ us Liederabend at Schwartzsche Villa in Berlin\, Germany\, singing Cantelo
+ ube\, Rachmaninov\, Sibelius and Berg’s Sieben Frühe Lieder with...\n\n
+ https://www.comfortchamber.com/events/19-december-2026-exclusive-anthony-g
+ arcia-and-sarah-davis-holiday-concert
+LOCATION:Hotel Giles\, Comfort
+STATUS:CONFIRMED
+SUMMARY:19 December 2026 Exclusive Anthony Garcia and Sarah Davis Holiday C
+ oncert
+URL;VALUE=URI:https://www.comfortchamber.com/events/19-december-2026-exclus
+ ive-anthony-garcia-and-sarah-davis-holiday-concert
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261214T190548Z
+UID:event-3440@chamberbuilder.com
+DTSTART:20261220T190000Z
+DTEND:20261220T220000Z
+DESCRIPTION:Join Lee Beauchamp for live music at Singing Water Vineyards in
+  Comfort this Sunday afternoon from 1 to 4 p.m. All ages are welcome. Admi
+ ssion is free. Seating is first come\, first served. No reservation is nee
+ ded.\n\nhttps://www.comfortchamber.com/events/lee-beauchamp-live-at-singin
+ g-water-vineyards
+LOCATION:Singing Water Vineyards\, 316 Mill Dam Road\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Lee Beauchamp Live at Singing Water Vineyards
+URL;VALUE=URI:https://www.comfortchamber.com/events/lee-beauchamp-live-at-s
+ inging-water-vineyards
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261216T172103Z
+UID:event-3487@chamberbuilder.com
+DTSTART:20261222T010000Z
+DTEND:20261222T033000Z
+DESCRIPTION:The Bullseye isn't going to hit itself!\n\nhttps://www.comfortc
+ hamber.com/events/dart-tournament-cocky-rooster-fd954f
+LOCATION:Cocky Rooster Bar\, 1014 Front St\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Dart tournament @Cocky Rooster
+URL;VALUE=URI:https://www.comfortchamber.com/events/dart-tournament-cocky-r
+ ooster-fd954f
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261216T172146Z
+UID:event-3554@chamberbuilder.com
+DTSTART:20261223T020000Z
+DTEND:20261223T050000Z
+DESCRIPTION:I'm not addicted to poker. I'm committed!!\n\nhttps://www.comfo
+ rtchamber.com/events/texas-hold-em-cocky-rooster
+LOCATION:Cocky Rooster Bar\, 1014 Front Street\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Texas Hold 'Em @Cocky Rooster
+URL;VALUE=URI:https://www.comfortchamber.com/events/texas-hold-em-cocky-roo
+ ster
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261216T172146Z
+UID:event-3558@chamberbuilder.com
+DTSTART:20261225T010000Z
+DTEND:20261225T040000Z
+DESCRIPTION:IT'S CHRISTMAS EVE! BUT WE LOVE PLAYING POKER!!\n\nhttps://www.
+ comfortchamber.com/events/texas-hold-em-cocky-rooster-cfadad
+LOCATION:Cocky Rooster Bar\, 1014 Front Street\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Texas Hold 'Em @Cocky Rooster
+URL;VALUE=URI:https://www.comfortchamber.com/events/texas-hold-em-cocky-roo
+ ster-cfadad
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261211T193734Z
+UID:event-3202@chamberbuilder.com
+DTSTART:20261225T160000Z
+DTEND:20270101T210000Z
+DESCRIPTION:https://www.comfortchamber.com/events/chamber-office-closed-mer
+ ry-christmas-happy-new-year
+STATUS:CONFIRMED
+SUMMARY:Chamber Office Closed-Merry Christmas & Happy New Year!
+URL;VALUE=URI:https://www.comfortchamber.com/events/chamber-office-closed-m
+ erry-christmas-happy-new-year
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261216T172146Z
+UID:event-3570@chamberbuilder.com
+DTSTART:20261225T210000Z
+DTEND:20261226T060000Z
+DESCRIPTION:Merry Christmas! Have a safe & happy holiday!\n\nhttps://www.co
+ mfortchamber.com/events/cocky-rooster-is-closed-for-christmas
+LOCATION:Cocky Rooster Bar\, 1014 Front Street\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Cocky Rooster is closed for Christmas
+URL;VALUE=URI:https://www.comfortchamber.com/events/cocky-rooster-is-closed
+ -for-christmas
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261214T190549Z
+UID:event-3441@chamberbuilder.com
+DTSTART:20261226T190000Z
+DTEND:20261226T220000Z
+DESCRIPTION:Join Hank Billings for live music at Singing Water Vineyards in
+  Comfort this Saturday afternoon from 1 to 4 p.m. All ages are welcome. Ad
+ mission is free. Seating is first come\, first served. No reservation is n
+ eeded.\n\nhttps://www.comfortchamber.com/events/hank-billings-live-at-sing
+ ing-water-vineyards
+LOCATION:Singing Water Vineyards\, 316 Mill Dam Road\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Hank Billings Live at Singing Water Vineyards
+URL;VALUE=URI:https://www.comfortchamber.com/events/hank-billings-live-at-s
+ inging-water-vineyards
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261214T190548Z
+UID:event-3439@chamberbuilder.com
+DTSTART:20261226T230000Z
+DTEND:20261227T020000Z
+DESCRIPTION:Join Ty Dillon for live music at Singing Water Vineyards in Com
+ fort this Saturday evening from 5 to 8 p.m. All ages are welcome. Admissio
+ n is free. Seating is first come\, first served. No reservation is needed.
+ \n\nhttps://www.comfortchamber.com/events/ty-dillon-live-at-singing-water-
+ vineyards
+LOCATION:Singing Water Vineyards\, 316 Mill Dam Road\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Ty Dillon Live at Singing Water Vineyards
+URL;VALUE=URI:https://www.comfortchamber.com/events/ty-dillon-live-at-singi
+ ng-water-vineyards
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261214T190549Z
+UID:event-3442@chamberbuilder.com
+DTSTART:20261227T190000Z
+DTEND:20261227T220000Z
+DESCRIPTION:Join Steve Garry Duo for live music at Singing Water Vineyards 
+ in Comfort this Sunday afternoon from 1 to 4 p.m. All ages are welcome. Ad
+ mission is free. Seating is first come\, first served. No reservation is n
+ eeded.\n\nhttps://www.comfortchamber.com/events/steve-garry-duo-live-at-si
+ nging-water-vineyards
+LOCATION:Singing Water Vineyards\, 316 Mill Dam Road\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Steve Garry Duo Live at Singing Water Vineyards
+URL;VALUE=URI:https://www.comfortchamber.com/events/steve-garry-duo-live-at
+ -singing-water-vineyards
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261214T190607Z
+UID:event-3443@chamberbuilder.com
+DTSTART:20261228T190000Z
+DTEND:20261228T220000Z
+DESCRIPTION:Join Christopher Lirette for live music at Singing Water Vineya
+ rds in Comfort this Monday afternoon from 1 to 4 p.m. All ages are welcome
+ . Admission is free. Seating is first come\, first served. No reservation 
+ is needed.\n\nhttps://www.comfortchamber.com/events/christopher-lirette-li
+ ve-at-singing-water-vineyards
+LOCATION:Singing Water Vineyards\, 316 Mill Dam Road\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Christopher Lirette Live at Singing Water Vineyards
+URL;VALUE=URI:https://www.comfortchamber.com/events/christopher-lirette-liv
+ e-at-singing-water-vineyards
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261216T172156Z
+UID:event-3566@chamberbuilder.com
+DTSTART:20261229T013000Z
+DTEND:20261229T040000Z
+DESCRIPTION:Darts tonight: Because adulting can wait till tomorrow!\n\nhttp
+ s://www.comfortchamber.com/events/dart-tournament-cocky-rooster-bf2393
+LOCATION:Cocky Rooster Bar\, 1014 Front Street\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Dart tournament @Cocky Rooster
+URL;VALUE=URI:https://www.comfortchamber.com/events/dart-tournament-cocky-r
+ ooster-bf2393
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261214T190607Z
+UID:event-3444@chamberbuilder.com
+DTSTART:20261229T190000Z
+DTEND:20261229T220000Z
+DESCRIPTION:Join Tim Russo for live music at Singing Water Vineyards in Com
+ fort this Tuesday afternoon from 1 to 4 p.m. All ages are welcome. Admissi
+ on is free. Seating is first come\, first served. No reservation is needed
+ .\n\nhttps://www.comfortchamber.com/events/tim-russo-live-at-singing-water
+ -vineyards
+LOCATION:Singing Water Vineyards\, 316 Mill Dam Road\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Tim Russo Live at Singing Water Vineyards
+URL;VALUE=URI:https://www.comfortchamber.com/events/tim-russo-live-at-singi
+ ng-water-vineyards
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261216T172156Z
+UID:event-3555@chamberbuilder.com
+DTSTART:20261230T020000Z
+DTEND:20261230T050000Z
+DESCRIPTION:In poker and tequila\, confidence is everything!\n\nhttps://www
+ .comfortchamber.com/events/texas-hold-em-cocky-rooster-aefafc
+LOCATION:Cocky Rooster Bar\, 1014 Front Street\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Texas Hold 'Em @Cocky Rooster
+URL;VALUE=URI:https://www.comfortchamber.com/events/texas-hold-em-cocky-roo
+ ster-aefafc
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261214T190607Z
+UID:event-3447@chamberbuilder.com
+DTSTART:20261230T190000Z
+DTEND:20261230T220000Z
+DESCRIPTION:Join Brad Blackburn for live music at Singing Water Vineyards i
+ n Comfort this Wednesday afternoon from 1 to 4 p.m. All ages are welcome. 
+ Admission is free. Seating is first come\, first served. No reservation is
+  needed.\n\nhttps://www.comfortchamber.com/events/brad-blackburn-live-at-s
+ inging-water-vineyards
+LOCATION:Singing Water Vineyards\, 316 Mill Dam Road\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Brad Blackburn Live at Singing Water Vineyards
+URL;VALUE=URI:https://www.comfortchamber.com/events/brad-blackburn-live-at-
+ singing-water-vineyards
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261216T164334Z
+UID:event-3462@chamberbuilder.com
+DTSTART:20261231T200000Z
+DTEND:20270101T000000Z
+DESCRIPTION:Tickets are $150 for Singing Water Wine Club members and $175 f
+ or nonmembers. Celebrate midnight in Paris at 5 p.m. Texas time with a liv
+ e countdown\, French food and wine pairings\, and live jazz. The celebrati
+ on runs from 2 to 6 p.m. Smart casual attire. Reserve through the vineyard
+  using the event website.\n\nhttps://www.comfortchamber.com/events/midnigh
+ t-in-paris-early-new-year-s-eve-at-singing-water-vineyards
+LOCATION:Singing Water Vineyards\, 316 Mill Dam Road\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Midnight in Paris – Early New Year’s Eve at Singing Water Viney
+ ards
+URL;VALUE=URI:https://www.comfortchamber.com/events/midnight-in-paris-early
+ -new-year-s-eve-at-singing-water-vineyards
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261216T172156Z
+UID:event-3562@chamberbuilder.com
+DTSTART:20270101T010000Z
+DTEND:20270101T070000Z
+DESCRIPTION:Happy New Year! Come ring in 2027 with live music\, tacos\, cha
+ mpagne and a whole lot of fun!\n\nhttps://www.comfortchamber.com/events/ne
+ w-year-s-eve-bash-w-electric-flow-cocky-rooster
+LOCATION:Cocky Rooster Bar\, 1014 Front Street\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:NEW YEAR'S EVE BASH W/ELECTRIC FLOW @COCKY ROOSTER
+URL;VALUE=URI:https://www.comfortchamber.com/events/new-year-s-eve-bash-w-e
+ lectric-flow-cocky-rooster
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261217T002026Z
+UID:event-3461@chamberbuilder.com
+DTSTART:20270101T160000Z
+DTEND:20270101T170000Z
+DESCRIPTION:Day passes are $15 per person. Pay Flat Rock Ranch at the event
+ . Meet at the shed at 10 a.m. to start the new year with a group mountain 
+ bike ride. Helmets required. No dogs. Online passes are $13 for ages 13–
+ 18\, military and riders 65 or older. Children 12 and under ride free with
+  an adult. Visit the event website for online passes and complete the liab
+ ility waiver before arrival.\n\nhttps://www.comfortchamber.com/events/new-
+ year-s-day-group-ride-15-at-the-event
+LOCATION:Flat Rock Ranch Mountain Bike Park\, 346 Flat Rock Creek Road\, Co
+ mfort\, TX
+STATUS:CONFIRMED
+SUMMARY:New Year’s Day Group Ride — $15 at the event
+URL;VALUE=URI:https://www.comfortchamber.com/events/new-year-s-day-group-ri
+ de-15-at-the-event
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261214T190607Z
+UID:event-3446@chamberbuilder.com
+DTSTART:20270102T190000Z
+DTEND:20270102T220000Z
+DESCRIPTION:Join Jeremy Parsons for live music at Singing Water Vineyards i
+ n Comfort this Saturday afternoon from 1 to 4 p.m. All ages are welcome. A
+ dmission is free. Seating is first come\, first served. No reservation is 
+ needed.\n\nhttps://www.comfortchamber.com/events/jeremy-parsons-live-at-si
+ nging-water-vineyards
+LOCATION:Singing Water Vineyards\, 316 Mill Dam Road\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Jeremy Parsons Live at Singing Water Vineyards
+URL;VALUE=URI:https://www.comfortchamber.com/events/jeremy-parsons-live-at-
+ singing-water-vineyards
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261214T190820Z
+UID:event-3458@chamberbuilder.com
+DTSTART:20270103T190000Z
+DTEND:20270103T220000Z
+DESCRIPTION:Hear Noah Kurtis play country favorites and blues classics at S
+ inging Water Vineyards on Sunday from 1 to 4 p.m. This all-ages show has a
+  $0 admission option. Check the vineyard’s event page for details.\n\nht
+ tps://www.comfortchamber.com/events/noah-kurtis-live-at-singing-water-vine
+ yards
+LOCATION:Singing Water Vineyards\, 316 Mill Dam Road\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Noah Kurtis Live at Singing Water Vineyards
+URL;VALUE=URI:https://www.comfortchamber.com/events/noah-kurtis-live-at-sin
+ ging-water-vineyards
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261218T210916Z
+UID:event-3568@chamberbuilder.com
+DTSTART:20270105T013000Z
+DTEND:20270105T040000Z
+DESCRIPTION:Throwing darts & making memories\, one beer at a time!\n\nhttps
+ ://www.comfortchamber.com/events/dart-tournament-cocky-rooster-40a5ea
+LOCATION:Cocky Rooster Bar\, 1014 Front Street\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Dart tournament @Cocky Rooster
+URL;VALUE=URI:https://www.comfortchamber.com/events/dart-tournament-cocky-r
+ ooster-40a5ea
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261214T190607Z
+UID:event-3445@chamberbuilder.com
+DTSTART:20270109T190000Z
+DTEND:20270109T220000Z
+DESCRIPTION:Join Sean Slater for live music at Singing Water Vineyards in C
+ omfort this Saturday afternoon from 1 to 4 p.m. All ages are welcome. Admi
+ ssion is free. Seating is first come\, first served. No reservation is nee
+ ded.\n\nhttps://www.comfortchamber.com/events/sean-slater-live-at-singing-
+ water-vineyards
+LOCATION:Singing Water Vineyards\, 316 Mill Dam Road\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Sean Slater Live at Singing Water Vineyards
+URL;VALUE=URI:https://www.comfortchamber.com/events/sean-slater-live-at-sin
+ ging-water-vineyards
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261214T190626Z
+UID:event-3448@chamberbuilder.com
+DTSTART:20270110T190000Z
+DTEND:20270110T220000Z
+DESCRIPTION:Join Henry Lee for live music at Singing Water Vineyards in Com
+ fort this Sunday afternoon from 1 to 4 p.m. All ages are welcome. Admissio
+ n is free. Seating is first come\, first served. No reservation is needed.
+ \n\nhttps://www.comfortchamber.com/events/henry-lee-live-at-singing-water-
+ vineyards
+LOCATION:Singing Water Vineyards\, 316 Mill Dam Road\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Henry Lee Live at Singing Water Vineyards
+URL;VALUE=URI:https://www.comfortchamber.com/events/henry-lee-live-at-singi
+ ng-water-vineyards
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261211T192937Z
+UID:event-3203@chamberbuilder.com
+DTSTART:20270112T000000Z
+DTEND:20270112T010000Z
+DESCRIPTION:Monthly Board meeting for Comfort ISD.\n\nhttps://www.comfortch
+ amber.com/events/comfort-isd-board-meeting-72d30d
+LOCATION:232 High Street\, Comfort
+STATUS:CONFIRMED
+SUMMARY:Comfort ISD Board Meeting
+URL;VALUE=URI:https://www.comfortchamber.com/events/comfort-isd-board-meeti
+ ng-72d30d
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261214T192535Z
+UID:event-3456@chamberbuilder.com
+DTSTART:20270115T203000Z
+DTEND:20270115T220000Z
+DESCRIPTION:Elementary school children can explore new subjects through art
+ \, conversation about current events and new vocabulary at Comfort Public 
+ Library. The library lists no fee or advance registration. For program det
+ ails\, call 830-995-2398.\n\nhttps://www.comfortchamber.com/events/discove
+ ry-friday
+LOCATION:Comfort Public Library\, 701 High Street\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Discovery Friday
+URL;VALUE=URI:https://www.comfortchamber.com/events/discovery-friday
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261214T190627Z
+UID:event-3452@chamberbuilder.com
+DTSTART:20270116T190000Z
+DTEND:20270116T220000Z
+DESCRIPTION:Join Josh Flores for live music at Singing Water Vineyards in C
+ omfort this Saturday afternoon from 1 to 4 p.m. All ages are welcome. Admi
+ ssion is free. Seating is first come\, first served. No reservation is nee
+ ded.\n\nhttps://www.comfortchamber.com/events/josh-flores-live-at-singing-
+ water-vineyards
+LOCATION:Singing Water Vineyards\, 316 Mill Dam Road\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Josh Flores Live at Singing Water Vineyards
+URL;VALUE=URI:https://www.comfortchamber.com/events/josh-flores-live-at-sin
+ ging-water-vineyards
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261214T190627Z
+UID:event-3449@chamberbuilder.com
+DTSTART:20270117T190000Z
+DTEND:20270117T220000Z
+DESCRIPTION:Join Tim Russo for live music at Singing Water Vineyards in Com
+ fort this Sunday afternoon from 1 to 4 p.m. All ages are welcome. Admissio
+ n is free. Seating is first come\, first served. No reservation is needed.
+ \n\nhttps://www.comfortchamber.com/events/tim-russo-live-at-singing-water-
+ vineyards-006bbc
+LOCATION:Singing Water Vineyards\, 316 Mill Dam Road\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Tim Russo Live at Singing Water Vineyards
+URL;VALUE=URI:https://www.comfortchamber.com/events/tim-russo-live-at-singi
+ ng-water-vineyards-006bbc
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261214T192535Z
+UID:event-3454@chamberbuilder.com
+DTSTART:20270123T163000Z
+DTEND:20270123T180000Z
+DESCRIPTION:Try hands-on experiments at Comfort Public Library and learn ho
+ w scientists test ideas and record observations. The library lists no fee 
+ or advance registration. Call 830-995-2398 with questions.\n\nhttps://www.
+ comfortchamber.com/events/science-saturday
+LOCATION:Comfort Public Library\, 701 High Street\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Science Saturday
+URL;VALUE=URI:https://www.comfortchamber.com/events/science-saturday
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261214T190627Z
+UID:event-3450@chamberbuilder.com
+DTSTART:20270123T190000Z
+DTEND:20270123T220000Z
+DESCRIPTION:Join Matt Kersh for live music at Singing Water Vineyards in Co
+ mfort this Saturday afternoon from 1 to 4 p.m. All ages are welcome. Admis
+ sion is free. Seating is first come\, first served. No reservation is need
+ ed.\n\nhttps://www.comfortchamber.com/events/matt-kersh-live-at-singing-wa
+ ter-vineyards
+LOCATION:Singing Water Vineyards\, 316 Mill Dam Road\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Matt Kersh Live at Singing Water Vineyards
+URL;VALUE=URI:https://www.comfortchamber.com/events/matt-kersh-live-at-sing
+ ing-water-vineyards
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261214T190821Z
+UID:event-3460@chamberbuilder.com
+DTSTART:20270130T190000Z
+DTEND:20270130T220000Z
+DESCRIPTION:Join Collie Miller for live music at Singing Water Vineyards in
+  Comfort this Saturday afternoon from 1 to 4 p.m. All ages are welcome. Th
+ e vineyard lists a $0 admission option. See the event page for details.\n\
+ nhttps://www.comfortchamber.com/events/collie-miller-live-at-singing-water
+ -vineyards
+LOCATION:Singing Water Vineyards\, 316 Mill Dam Road\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Collie Miller Live at Singing Water Vineyards
+URL;VALUE=URI:https://www.comfortchamber.com/events/collie-miller-live-at-s
+ inging-water-vineyards
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261214T190627Z
+UID:event-3451@chamberbuilder.com
+DTSTART:20270131T190000Z
+DTEND:20270131T220000Z
+DESCRIPTION:Join Andy Garcia for live music at Singing Water Vineyards in C
+ omfort this Sunday afternoon from 1 to 4 p.m. All ages are welcome. Admiss
+ ion is free. Seating is first come\, first served. No reservation is neede
+ d.\n\nhttps://www.comfortchamber.com/events/andy-garcia-live-at-singing-wa
+ ter-vineyards
+LOCATION:Singing Water Vineyards\, 316 Mill Dam Road\, Comfort\, TX
+STATUS:CONFIRMED
+SUMMARY:Andy Garcia Live at Singing Water Vineyards
+URL;VALUE=URI:https://www.comfortchamber.com/events/andy-garcia-live-at-sin
+ ging-water-vineyards
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20261211T192959Z
+UID:event-3204@chamberbuilder.com
+DTSTART:20270209T000000Z
+DTEND:20270209T010000Z
+DESCRIPTION:Monthly Board meeting for Comfort ISD.\n\nhttps://www.comfortch
+ amber.com/events/comfort-isd-board-meeting-d5acd8
+LOCATION:232 High Street\, Comfort
+STATUS:CONFIRMED
+SUMMARY:Comfort ISD Board Meeting
+URL;VALUE=URI:https://www.comfortchamber.com/events/comfort-isd-board-meeti
+ ng-d5acd8
+END:VEVENT
+END:VCALENDAR

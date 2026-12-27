@@ -1,0 +1,371 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Krause&#039;s Biergarten &amp; Cafe - ECPv6.18.7.1//NONSGML v1.0//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Krause&#039;s Biergarten &amp; Cafe
+X-ORIGINAL-URL:https://krausescafe.com
+X-WR-CALDESC:Events for Krause&#039;s Biergarten &amp; Cafe
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-Robots-Tag:noindex
+X-PUBLISHED-TTL:PT1H
+BEGIN:VTIMEZONE
+TZID:America/Chicago
+BEGIN:DAYLIGHT
+TZOFFSETFROM:-0600
+TZOFFSETTO:-0500
+TZNAME:CDT
+DTSTART:20250309T080000
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:-0500
+TZOFFSETTO:-0600
+TZNAME:CST
+DTSTART:20251102T070000
+END:STANDARD
+BEGIN:DAYLIGHT
+TZOFFSETFROM:-0600
+TZOFFSETTO:-0500
+TZNAME:CDT
+DTSTART:20260308T080000
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:-0500
+TZOFFSETTO:-0600
+TZNAME:CST
+DTSTART:20261101T070000
+END:STANDARD
+BEGIN:DAYLIGHT
+TZOFFSETFROM:-0600
+TZOFFSETTO:-0500
+TZNAME:CDT
+DTSTART:20270314T080000
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:-0500
+TZOFFSETTO:-0600
+TZNAME:CST
+DTSTART:20271107T070000
+END:STANDARD
+BEGIN:DAYLIGHT
+TZOFFSETFROM:-0600
+TZOFFSETTO:-0500
+TZNAME:CDT
+DTSTART:20280312T080000
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:-0500
+TZOFFSETTO:-0600
+TZNAME:CST
+DTSTART:20281105T070000
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20261227T110000
+DTEND;TZID=America/Chicago:20261227T140000
+DTSTAMP:20261119T190237Z
+CREATED:20261119T190237Z
+LAST-MODIFIED:20261119T190237Z
+UID:10002228-1798369200-1798380000@krausescafe.com
+SUMMARY:Hannah Swann
+DESCRIPTION:Hannah Swann is a singer songwriter from New Braunfels\, Texas performing americana\, soul and blues. After years of playing shows across Central Texas and Nashville. She is currently recording a new EP inspired by the time she has spent in both Texas and Nashville.
+URL:https://krausescafe.com/event/hannah-swann-2/
+LOCATION:Krause’s Biergarten & Cafe\, 148 South Castell Avenue\, New Braunfels\, TX\, 78130\, United States
+CATEGORIES:Entertainment,Live Music
+ATTACH;FMTTYPE=image/jpeg:https://krausescafe.com/wp-content/uploads/2026/05/1-Hannah-Swan.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20261227T150000
+DTEND;TZID=America/Chicago:20261227T180000
+DTSTAMP:20261119T190144Z
+CREATED:20261119T190103Z
+LAST-MODIFIED:20261119T190144Z
+UID:10002227-1798383600-1798394400@krausescafe.com
+SUMMARY:Bill Ayers Band
+DESCRIPTION:South Texas born and raised\, Bill Ayers has always had a passion for music. Began singing when he was young\, but didn’t take it seriously until 2008 when he began playing a few small acoustic shows before forming the Bill Ayers Band in 2010. “ I have a big influence from classic country artists such as Jones\, Twitty\, and Strait\, but have always had a soft spot for classic rock and the Texas music scene. It shines through when we perform”. The Bill Ayers Band started in August of 2010. The band’s members are as diversified as the music that they create\, establishing a type of Texas Music that brings people back to the live music scene.
+URL:https://krausescafe.com/event/bill-ayers-band-2/
+LOCATION:Krause’s Biergarten & Cafe\, 148 South Castell Avenue\, New Braunfels\, TX\, 78130\, United States
+CATEGORIES:Entertainment,Live Music
+ATTACH;FMTTYPE=image/jpeg:https://krausescafe.com/wp-content/uploads/2024/05/Bill-Ayers.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20261230T180000
+DTEND;TZID=America/Chicago:20261230T210000
+DTSTAMP:20261119T190005Z
+CREATED:20261119T190005Z
+LAST-MODIFIED:20261119T190005Z
+UID:10002226-1798653600-1798664400@krausescafe.com
+SUMMARY:Pivo & Polka Band
+DESCRIPTION:The Pivo & Polka Band was formed in the Summer of 2019. The band name explains it all. We like Beer (Czech: Pivo) and Polka Music. Members of the band are from the San Antonio/New Braunfels area. In addition to being professional musicians\, we are all full-time music educators. We’ve played events and venues such as Church Services\, Christmas Markets\, Farmers Markets\, and Restaurants. We enjoy the Music and the Gemütlichkeit! We’ll see you soon out on the dance floor. Eins\, Zwei\, Cha Cha Cha!
+URL:https://krausescafe.com/event/pivo-polka-band/
+LOCATION:Krause’s Biergarten & Cafe\, 148 South Castell Avenue\, New Braunfels\, TX\, 78130\, United States
+CATEGORIES:Entertainment,Live Music
+ATTACH;FMTTYPE=image/jpeg:https://krausescafe.com/wp-content/uploads/2023/03/1-Pivo-Polka.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270101T180000
+DTEND;TZID=America/Chicago:20270101T210000
+DTSTAMP:20261215T140612Z
+CREATED:20261215T140612Z
+LAST-MODIFIED:20261215T140612Z
+UID:10002236-1798826400-1798837200@krausescafe.com
+SUMMARY:X Factory
+DESCRIPTION:X Factory plays Classic Rock & Blues from the 60’s to early 2000’s with a wide variety of genres\, with tasteful harmony guitars and vocals.
+URL:https://krausescafe.com/event/x-factory/
+LOCATION:Krause’s Biergarten & Cafe\, 148 South Castell Avenue\, New Braunfels\, TX\, 78130\, United States
+CATEGORIES:Entertainment,Live Music
+ATTACH;FMTTYPE=image/jpeg:https://krausescafe.com/wp-content/uploads/2024/08/X-Factory-2.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270102T113000
+DTEND;TZID=America/Chicago:20270102T143000
+DTSTAMP:20261218T021207Z
+CREATED:20261218T021207Z
+LAST-MODIFIED:20261218T021207Z
+UID:10002248-1798889400-1798900200@krausescafe.com
+SUMMARY:Bucksnort Boogie Boys
+DESCRIPTION:Bucksnort Boogie Boys is an Americana Roots string band comprised of a hillbilly\, a big city refugee\, a lovebird wrangler\, and a metal artist. The “Boys” all share a love of great music\, whether they write the song or someone else did. The audience can expect to hear a mix of tunes from the band’s extensive catalog of original music\, along with some surprising selections from other artists that are sure to bring a smile!
+URL:https://krausescafe.com/event/bucksnort-boogie-boys-2/
+LOCATION:Krause’s Biergarten & Cafe\, 148 South Castell Avenue\, New Braunfels\, TX\, 78130\, United States
+CATEGORIES:Entertainment,Live Music
+ATTACH;FMTTYPE=image/jpeg:https://krausescafe.com/wp-content/uploads/2024/08/Bucksnort-Boogie-Boys-3.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270102T180000
+DTEND;TZID=America/Chicago:20270102T210000
+DTSTAMP:20261215T143713Z
+CREATED:20261215T143713Z
+LAST-MODIFIED:20261215T143713Z
+UID:10002237-1798912800-1798923600@krausescafe.com
+SUMMARY:Replay
+DESCRIPTION:​Replay is a high-energy cover band formed by five accomplished musicians with a passion for delivering an exceptional live music experience – Tribute level performances of the greatest hits in Rock\, Pop\, and high energy Country. Whether it is a corporate event\, private party\, festival\, wedding\, or music venue\, Replay brings professionalism\, showmanship\, and top-tier sound to every stage. Known for “Tribute” quality performances\, Replay blends soaring harmonies\, dynamic arrangements\, and multi-instrumental versatility to authentically cover artists like Journey\, Heart\, Lady A\, Kansas\, Carrie Underwood\, Phil Collins\, Pat Benatar\, Bon Jovi\, and Replay fans are known to break out their singing\, air guitar\, and air drums to play along. Replay’s setlist spans classic rock\, modern rock\, pop\, contemporary country\, and chart-toppers from the ’60s through today.
+URL:https://krausescafe.com/event/replay/
+LOCATION:Krause’s Biergarten & Cafe\, 148 South Castell Avenue\, New Braunfels\, TX\, 78130\, United States
+CATEGORIES:Entertainment,Live Music
+ATTACH;FMTTYPE=image/jpeg:https://krausescafe.com/wp-content/uploads/2026/01/replay.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270103T110000
+DTEND;TZID=America/Chicago:20270103T140000
+DTSTAMP:20261215T153120Z
+CREATED:20261215T143907Z
+LAST-MODIFIED:20261215T153120Z
+UID:10002238-1798974000-1798984800@krausescafe.com
+SUMMARY:George Marsh
+DESCRIPTION:George Marsh is local singer songwriter and a New Braunfels native who enjoys sharing his passion for music in New Braunfels and beyond. With some originals in each set combined with some popular cover songs\, George loves celebrating all types of music. If y’all come say hi\, you can expect to hear a wide variety of acoustic covers from all over the spectrum and will have a great time!
+URL:https://krausescafe.com/event/george-marsh/
+LOCATION:Krause’s Biergarten & Cafe\, 148 South Castell Avenue\, New Braunfels\, TX\, 78130\, United States
+CATEGORIES:Entertainment,Live Music
+ATTACH;FMTTYPE=image/jpeg:https://krausescafe.com/wp-content/uploads/2025/10/George-Marsh.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270103T150000
+DTEND;TZID=America/Chicago:20270103T180000
+DTSTAMP:20261215T144016Z
+CREATED:20261215T144016Z
+LAST-MODIFIED:20261215T144016Z
+UID:10002239-1798988400-1798999200@krausescafe.com
+SUMMARY:Phil Luna
+DESCRIPTION:Phil Luna is a singer-songwriter based out of the live music and cultural hub of Austin\, Texas. With a blend of influences from indie rock\, pop rock and soul\, his original music pairs ear-catching melodies with driving rhythms to create a sound that is both refreshingly new yet comfortably familiar. In addition to his original music\, Phil’s repertoire is comprised of many beloved songs from genres ranging between Motown and Classic Rock to 80’s New Wave\, 90’s Alt and contemporary hits.
+URL:https://krausescafe.com/event/phil-luna/
+LOCATION:Krause’s Biergarten & Cafe\, 148 South Castell Avenue\, New Braunfels\, TX\, 78130\, United States
+CATEGORIES:Entertainment,Live Music
+ATTACH;FMTTYPE=image/jpeg:https://krausescafe.com/wp-content/uploads/2024/08/Phil-Luna.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270104T180000
+DTEND;TZID=America/Chicago:20270104T210000
+DTSTAMP:20261215T150101Z
+CREATED:20261215T145858Z
+LAST-MODIFIED:20261215T150101Z
+UID:10002243-1799085600-1799096400@krausescafe.com
+SUMMARY:Karaoke Night
+DESCRIPTION:Join us for family-friendly Karaoke Night in the Biergarten\, hosted by Heart of Texas Karaoke All ages are welcome to take the stage and sing their favorite songs in a fun\, relaxed atmosphere. Enjoy great food\, cold drinks\, and a lively evening with friends and family. Karaoke kicks off at 6pm! Whether you’re a seasoned performer or just in it for the laughs\, come out and make some music with us.
+URL:https://krausescafe.com/event/karaoke-night/
+LOCATION:Krause’s Biergarten & Cafe\, 148 South Castell Avenue\, New Braunfels\, TX\, 78130\, United States
+CATEGORIES:Entertainment,Live Music
+ATTACH;FMTTYPE=image/jpeg:https://krausescafe.com/wp-content/uploads/2026/03/Event-Posting-60.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270106T180000
+DTEND;TZID=America/Chicago:20270106T210000
+DTSTAMP:20261215T144328Z
+CREATED:20261215T144328Z
+LAST-MODIFIED:20261215T144328Z
+UID:10002240-1799258400-1799269200@krausescafe.com
+SUMMARY:Off The Grid
+DESCRIPTION:A fun band playing a wide variety of music styles including country\, classic rock\, cajun\, zydeco\, German polkas and waltzes.
+URL:https://krausescafe.com/event/off-the-grid/
+LOCATION:Krause’s Biergarten & Cafe\, 148 South Castell Avenue\, New Braunfels\, TX\, 78130\, United States
+CATEGORIES:Entertainment,Live Music
+ATTACH;FMTTYPE=image/jpeg:https://krausescafe.com/wp-content/uploads/2022/05/1-off-the-grid-rec.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270108T180000
+DTEND;TZID=America/Chicago:20270108T210000
+DTSTAMP:20261215T144651Z
+CREATED:20261215T144651Z
+LAST-MODIFIED:20261215T144651Z
+UID:10002241-1799431200-1799442000@krausescafe.com
+SUMMARY:Elevate
+DESCRIPTION:ELEVATE is a high-energy\, family-friendly classic rock trio delivering nothing but audience favorites—performed with the polish of seasoned pros and the vibe of a great night out. ELEVATE’s mission is simple: play the songs everyone knows and loves. Expect a hit-packed ride through the Eagles\, The Beatles\, Fleetwood Mac\, The Rolling Stones\, Billy Joel\, Styx\, Journey\, Peter Frampton\, Tom Petty\, Santana\, and more—delivered with authenticity\, tasteful tone\, and a great feel for the room.
+URL:https://krausescafe.com/event/elevate-2/
+LOCATION:Krause’s Biergarten & Cafe\, 148 South Castell Avenue\, New Braunfels\, TX\, 78130\, United States
+CATEGORIES:Entertainment,Live Music
+ATTACH;FMTTYPE=image/jpeg:https://krausescafe.com/wp-content/uploads/2025/12/Elevate.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270109T113000
+DTEND;TZID=America/Chicago:20270109T143000
+DTSTAMP:20261218T021041Z
+CREATED:20261218T021041Z
+LAST-MODIFIED:20261218T021041Z
+UID:10002247-1799494200-1799505000@krausescafe.com
+SUMMARY:Monte Good
+DESCRIPTION:This traditional country music singer draws on the rich tradition of the Texas dance halls of yesterday…..combining world class musicianship and true country music and western swing!! 2021 nominee for ‘Western Swing Artist / Band of the Year’ by the Texas County Music Association!!
+URL:https://krausescafe.com/event/monte-good-2/
+LOCATION:Krause’s Biergarten & Cafe\, 148 South Castell Avenue\, New Braunfels\, TX\, 78130\, United States
+CATEGORIES:Entertainment,Live Music
+ATTACH;FMTTYPE=image/jpeg:https://krausescafe.com/wp-content/uploads/2023/08/1-Monte-Good.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270109T183000
+DTEND;TZID=America/Chicago:20270109T210000
+DTSTAMP:20261215T144846Z
+CREATED:20261215T144846Z
+LAST-MODIFIED:20261215T144846Z
+UID:10002242-1799519400-1799528400@krausescafe.com
+SUMMARY:Mach 5
+DESCRIPTION:​Mach 5\, with an edgy appearance and a sound built on pure power\, delivers full-throttle showmanship. More than just a band\, Mach 5 creates a true rock experience with striking visuals\, engaging delivery\, and dynamic live energy that keeps crowds locked in. With nonstop momentum\, Mach 5 moves seamlessly from one song to the next with precision and intensity. Every set is designed to keep the dance floor buzzing from first chord to final encore.
+URL:https://krausescafe.com/event/mach-5/
+LOCATION:Krause’s Biergarten & Cafe\, 148 South Castell Avenue\, New Braunfels\, TX\, 78130\, United States
+CATEGORIES:Entertainment,Live Music
+ATTACH;FMTTYPE=image/jpeg:https://krausescafe.com/wp-content/uploads/2026/08/Mach-5.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270110T110000
+DTEND;TZID=America/Chicago:20270110T140000
+DTSTAMP:20261222T192526Z
+CREATED:20261222T192526Z
+LAST-MODIFIED:20261222T192526Z
+UID:10002249-1799578800-1799589600@krausescafe.com
+SUMMARY:Bill Caisse
+DESCRIPTION:Bill Caisse has loved working full-time in the music industry for many years. He not only plays guitar and sings with a beautiful soulful voice\, he writes unique songs and helps produce their music for other artists. He has taught many students how to play guitar\, drums and voice lessons. He’s had the opportunity to play with local artists such as Chilton Vance\, Rick Rice\, Robert Demel\, among many others. While living in Nashville for many years\, he played in the Eddie Rabbitt’s band. There are local musicians who frequently hire him to be their sound engineer since he has a degree and is so adept at it.
+URL:https://krausescafe.com/event/bill-caisse/
+LOCATION:Krause’s Biergarten & Cafe\, 148 South Castell Avenue\, New Braunfels\, TX\, 78130\, United States
+CATEGORIES:Entertainment,Live Music
+ATTACH;FMTTYPE=image/jpeg:https://krausescafe.com/wp-content/uploads/2024/08/Bill-Caisse-3.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270110T150000
+DTEND;TZID=America/Chicago:20270110T180000
+DTSTAMP:20261222T192711Z
+CREATED:20261222T192711Z
+LAST-MODIFIED:20261222T192711Z
+UID:10002250-1799593200-1799604000@krausescafe.com
+SUMMARY:Elysha LeMaster
+DESCRIPTION:Elysha LeMaster\, a powerhouse singer-songwriter from New Braunfels\, has been captivating audiences across the country with her dynamic voice and engaging stage presence. From country to rock\, pop to classics\, she effortlessly blends genres with a sound all her own. Whether she’s performing her original songs or putting her unique spin on covers\, Elysha’s vocal range never fails to impress. With new music on the horizon\, she’s ready to take her music to even greater heights. Keep an eye out—Elysha is just getting started!
+URL:https://krausescafe.com/event/elysha-lemaster-2/
+LOCATION:Krause’s Biergarten & Cafe\, 148 South Castell Avenue\, New Braunfels\, TX\, 78130\, United States
+CATEGORIES:Entertainment,Live Music
+ATTACH;FMTTYPE=image/jpeg:https://krausescafe.com/wp-content/uploads/2024/12/Elysha-LeMaster.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270113T180000
+DTEND;TZID=America/Chicago:20270113T210000
+DTSTAMP:20261222T192830Z
+CREATED:20261222T192830Z
+LAST-MODIFIED:20261222T192830Z
+UID:10002251-1799863200-1799874000@krausescafe.com
+SUMMARY:The Tubameisters
+DESCRIPTION:A quartet that will fit virtually any festival\, party\, or special occasion. Although\, the group specializes in traditional music from Germany\, Austria\, the Czech Republic\, Mexico\, and other countries\, their playlist includes a number of pop\, country\, and oldies\, as well. Vocals are featured in six languages. The TubaMeisters will definitely entertain you with their special brand of music and humor. If you have The TubaMeisters as the band\, you WILL have a good time!
+URL:https://krausescafe.com/event/the-tubameisters/
+LOCATION:Krause’s Biergarten & Cafe\, 148 South Castell Avenue\, New Braunfels\, TX\, 78130\, United States
+CATEGORIES:Entertainment,Live Music
+ATTACH;FMTTYPE=image/jpeg:https://krausescafe.com/wp-content/uploads/2024/04/tubameisters-1.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270115T180000
+DTEND;TZID=America/Chicago:20270115T210000
+DTSTAMP:20261222T192926Z
+CREATED:20261222T192926Z
+LAST-MODIFIED:20261222T192926Z
+UID:10002252-1800036000-1800046800@krausescafe.com
+SUMMARY:River City Revival
+DESCRIPTION:​River City Revival is a San Antonio-based band built to celebrate and reinvent great songs from the 1960’s to today. RCR’s electric set lists put the Beatles and Tom Petty beside The Rolling Stones\, CCR\, Cheap Trick\, and Santana; 90’s alternative from Garbage\, Hole\, and Alanis sits with modern rock like The Black Keys and Jimmy Eat World\, and pop/country detours like Madonna\, Tiffany\, Carrie Underwood\, and Gretchen Wilson. Expect faithful takes\, fresh twists\, and high-energy shows that move the dance floor at festivals and hometown crowds alike.
+URL:https://krausescafe.com/event/river-city-revival/
+LOCATION:Krause’s Biergarten & Cafe\, 148 South Castell Avenue\, New Braunfels\, TX\, 78130\, United States
+CATEGORIES:Entertainment,Live Music
+ATTACH;FMTTYPE=image/jpeg:https://krausescafe.com/wp-content/uploads/2026/03/River-City-Revival.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270116T113000
+DTEND;TZID=America/Chicago:20270116T143000
+DTSTAMP:20261222T193220Z
+CREATED:20261222T193220Z
+LAST-MODIFIED:20261222T193220Z
+UID:10002254-1800099000-1800109800@krausescafe.com
+SUMMARY:Luke Leverett
+DESCRIPTION:Luke Leverett’s troubadour stylings span folk-rock and soft rock from many decades\, featuring his trademark guitar virtuosity and strong tenor vocals\, bringing it all together with his onstage energy and passion for his craft.
+URL:https://krausescafe.com/event/luke-leverett-2/
+LOCATION:Krause’s Biergarten & Cafe\, 148 South Castell Avenue\, New Braunfels\, TX\, 78130\, United States
+CATEGORIES:Entertainment,Live Music
+ATTACH;FMTTYPE=image/jpeg:https://krausescafe.com/wp-content/uploads/2025/05/Luke-Leverett.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270116T180000
+DTEND;TZID=America/Chicago:20270116T210000
+DTSTAMP:20261222T193119Z
+CREATED:20261222T193119Z
+LAST-MODIFIED:20261222T193119Z
+UID:10002253-1800122400-1800133200@krausescafe.com
+SUMMARY:Tausha Jackson
+DESCRIPTION:Tausha Jackson is a vocal powerhouse that was born to hold a microphone. Born in Longview\, TX\, her journey into the heart of rhythm and blues began in the echo of church halls\, where her powerful vocal range and natural audience captivating charisma were cultivated. From these humble beginnings\, Tausha’s explosive energy and impassioned performances have led to opportunities to work with several grammy award winning artists including securing her a spot to open for viral sensations The Hamiltones. The culmination of her hard work and talent was realized when she released her single Move With Desire\, that soarded to #1 on the iTunes charts. Currently\, Tausha continues to travel the globe taking her unique energy to the masses. Each performance being a testament to her passion and commitment to her craft\, leaving audiences in awe and anticipation of what’s to come.
+URL:https://krausescafe.com/event/tausha-jackson/
+LOCATION:Krause’s Biergarten & Cafe\, 148 South Castell Avenue\, New Braunfels\, TX\, 78130\, United States
+CATEGORIES:Entertainment,Live Music
+ATTACH;FMTTYPE=image/jpeg:https://krausescafe.com/wp-content/uploads/2024/08/Tausha-Jackson-4.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270118T180000
+DTEND;TZID=America/Chicago:20270118T210000
+DTSTAMP:20261215T145948Z
+CREATED:20261215T145925Z
+LAST-MODIFIED:20261215T145948Z
+UID:10002244-1800295200-1800306000@krausescafe.com
+SUMMARY:Karaoke Night
+DESCRIPTION:Join us for family-friendly Karaoke Night in the Biergarten\, hosted by Heart of Texas Karaoke All ages are welcome to take the stage and sing their favorite songs in a fun\, relaxed atmosphere. Enjoy great food\, cold drinks\, and a lively evening with friends and family. Karaoke kicks off at 6pm! Whether you’re a seasoned performer or just in it for the laughs\, come out and make some music with us.
+URL:https://krausescafe.com/event/karaoke-night-2/
+LOCATION:Krause’s Biergarten & Cafe\, 148 South Castell Avenue\, New Braunfels\, TX\, 78130\, United States
+CATEGORIES:Entertainment,Live Music
+ATTACH;FMTTYPE=image/jpeg:https://krausescafe.com/wp-content/uploads/2026/03/Event-Posting-60.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270201T180000
+DTEND;TZID=America/Chicago:20270201T210000
+DTSTAMP:20261215T150243Z
+CREATED:20261215T150243Z
+LAST-MODIFIED:20261215T150243Z
+UID:10002245-1801504800-1801515600@krausescafe.com
+SUMMARY:Karaoke Night
+DESCRIPTION:Join us for family-friendly Karaoke Night in the Biergarten\, hosted by Heart of Texas Karaoke All ages are welcome to take the stage and sing their favorite songs in a fun\, relaxed atmosphere. Enjoy great food\, cold drinks\, and a lively evening with friends and family. Karaoke kicks off at 6pm! Whether you’re a seasoned performer or just in it for the laughs\, come out and make some music with us.
+URL:https://krausescafe.com/event/karaoke-night-3/
+LOCATION:Krause’s Biergarten & Cafe\, 148 South Castell Avenue\, New Braunfels\, TX\, 78130\, United States
+CATEGORIES:Entertainment,Live Music
+ATTACH;FMTTYPE=image/jpeg:https://krausescafe.com/wp-content/uploads/2026/03/Event-Posting-60.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270215T180000
+DTEND;TZID=America/Chicago:20270215T210000
+DTSTAMP:20261215T150415Z
+CREATED:20261215T150415Z
+LAST-MODIFIED:20261215T150415Z
+UID:10002246-1802714400-1802725200@krausescafe.com
+SUMMARY:Karaoke Night
+DESCRIPTION:Join us for family-friendly Karaoke Night in the Biergarten\, hosted by Heart of Texas Karaoke All ages are welcome to take the stage and sing their favorite songs in a fun\, relaxed atmosphere. Enjoy great food\, cold drinks\, and a lively evening with friends and family. Karaoke kicks off at 6pm! Whether you’re a seasoned performer or just in it for the laughs\, come out and make some music with us.
+URL:https://krausescafe.com/event/karaoke-night-4/
+LOCATION:Krause’s Biergarten & Cafe\, 148 South Castell Avenue\, New Braunfels\, TX\, 78130\, United States
+CATEGORIES:Entertainment,Live Music
+ATTACH;FMTTYPE=image/jpeg:https://krausescafe.com/wp-content/uploads/2026/03/Event-Posting-60.jpg
+END:VEVENT
+END:VCALENDAR
