@@ -1,0 +1,81 @@
+{
+  "events": [
+    {
+      "title": "Mel Garsek",
+      "start_date": "2026-12-27 11:30:00",
+      "all_day": false,
+      "url": "https://gruenehall.com/event/mel-garsek-3/",
+      "website": "",
+      "cost": "Free",
+      "categories": [
+        {
+          "name": "Free Event"
+        }
+      ],
+      "venue": {
+        "venue": "Gruene Hall"
+      }
+    },
+    {
+      "title": "Lance Roark with special guest Ellis Bullard",
+      "start_date": "2026-12-27 20:00:00",
+      "all_day": false,
+      "url": "https://gruenehall.com/event/lance-roark/",
+      "website": "https://www.prekindle.com/event/64192-lance-roark-new-braunfels?_kx=p-ByuyBnqCEdCWURiCaaPQ.TGrvi9",
+      "cost": "$15",
+      "categories": [
+        {
+          "name": "Ticketed Event"
+        }
+      ],
+      "venue": {
+        "venue": "Gruene Hall"
+      }
+    },
+    {
+      "title": "Swing Dance Lessons",
+      "start_date": "2026-12-29 18:00:00",
+      "all_day": false,
+      "url": "https://gruenehall.com/event/swing-dance-lessons-24/",
+      "website": "",
+      "cost": "$12",
+      "categories": [
+        {
+          "name": "Free Event"
+        }
+      ],
+      "venue": {
+        "venue": "Gruene Hall"
+      }
+    },
+    {
+      "title": "Two Ton Tuesday Holiday Show",
+      "start_date": "2026-12-29 20:00:00",
+      "all_day": false,
+      "url": "https://gruenehall.com/event/two-ton-tuesday-holiday-show-7/",
+      "website": "",
+      "cost": "$15",
+      "categories": [
+        {
+          "name": "Free Event"
+        }
+      ],
+      "venue": {
+        "venue": "Gruene Hall"
+      }
+    },
+    {
+      "title": "Hair of the Dog Day",
+      "start_date": "2027-01-01 11:00:00",
+      "all_day": false,
+      "url": "https://gruenehall.com/event/hair-of-the-dog-day-5/",
+      "website": "",
+      "cost": "",
+      "categories": [],
+      "venue": {
+        "venue": "Gruene Hall"
+      }
+    }
+  ],
+  "total": 5
+}

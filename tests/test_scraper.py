@@ -1,7 +1,11 @@
 import datetime as dt
+import json
+import pathlib
 
 import catalog
 import scraper
+
+FIX = pathlib.Path(__file__).parent / "fixtures"
 
 
 ICAL = """BEGIN:VCALENDAR
@@ -98,3 +102,103 @@ def test_filter_helpers_tonight_and_search():
     assert [e["act"] for e in search] == ["Farmers Market"]
     weekend = catalog.weekend_bounds(today)
     assert weekend == (today, today)
+
+
+def test_gruene_tribe_parser_keeps_free_and_ticketed_shows():
+    cfg = next(c for c in scraper.ICAL_VENUES if c["venue"] == "Gruene Hall")
+    payload = json.loads((FIX / "gruene_tribe.json").read_text(encoding="utf-8"))
+    rows = scraper.parse_tribe_rest(payload, cfg, today=dt.date(2026, 12, 27))
+    titles = [r["act"] for r in rows]
+    assert titles == [
+        "Mel Garsek",
+        "Lance Roark with special guest Ellis Bullard",
+        "Two Ton Tuesday Holiday Show",
+        "Hair of the Dog Day",
+    ]
+    assert "Swing Dance Lessons" not in titles
+    by_act = {r["act"]: r for r in rows}
+    assert by_act["Mel Garsek"]["price"] == "Free"
+    assert by_act["Mel Garsek"]["time"] == "11:30am"
+    assert by_act["Lance Roark with special guest Ellis Bullard"]["price"] == "$15"
+    assert by_act["Lance Roark with special guest Ellis Bullard"]["ticket"].startswith(
+        "https://www.prekindle.com/event/64192-lance-roark-new-braunfels"
+    )
+    assert by_act["Two Ton Tuesday Holiday Show"]["price"] == "$15"
+    assert all(r["venue"] == "Gruene Hall" for r in rows)
+    assert all(r["source"] == "https://gruenehall.com/events/" for r in rows)
+
+
+def test_gruene_prekindle_parser_reads_ticketed_calendar():
+    html = (FIX / "gruene_prekindle.html").read_text(encoding="utf-8")
+    rows = scraper.parse_gruene_prekindle(html)
+    assert [r["act"] for r in rows] == [
+        "Lance Roark with special guest Ellis Bullard",
+        "Cody Canada & The Departed",
+        "New Year's Eve with Pat Green (Early Show)",
+        "Drive-By Truckers",
+    ]
+    assert rows[0]["date"] == "2026-12-27"
+    assert rows[0]["time"] == "Doors 7:00pm, Start 8:00pm"
+    assert rows[0]["ticket"].startswith("https://www.prekindle.com/event/64192-lance-roark")
+    assert rows[0]["price"] == "$15"
+    assert rows[0]["source"] == scraper.GRUENE_PREKINDLE_URL
+    assert rows[2]["time"] == "Doors 5:00pm, Start 6:00pm"
+
+
+def test_gruene_falls_back_to_prekindle_when_official_site_is_blocked(monkeypatch):
+    html = (FIX / "gruene_prekindle.html").read_text(encoding="utf-8")
+
+    def blocked(*_a, **_k):
+        raise RuntimeError("blocked by bot challenge (403) for https://gruenehall.com/events/")
+
+    monkeypatch.setattr(scraper, "scrape_gruene_tribe", blocked)
+    monkeypatch.setattr(scraper, "scrape_gruene_ical", blocked)
+    monkeypatch.setattr(scraper, "scrape_gruene_html", blocked)
+    monkeypatch.setattr(scraper, "fetch_text", lambda url, **kw: html)
+
+    rows = scraper.scrape_gruene_hall()
+    assert scraper.scrape_gruene_hall.last_source == "prekindle"
+    assert rows[0]["act"] == "Lance Roark with special guest Ellis Bullard"
+    assert rows[0]["venue"] == "Gruene Hall"
+    lo, hi = "2026-12-27", "2027-02-15"
+    kept = [r for r in rows if scraper.in_window(r, lo, hi)]
+    assert [r["act"] for r in kept] == [
+        "Lance Roark with special guest Ellis Bullard",
+        "Cody Canada & The Departed",
+        "New Year's Eve with Pat Green (Early Show)",
+    ]
+    assert "Drive-By Truckers" not in [r["act"] for r in kept]
+
+
+def test_gruene_raises_when_every_live_source_fails(monkeypatch):
+    def blocked(*_a, **_k):
+        raise RuntimeError("blocked by bot challenge (403)")
+
+    monkeypatch.setattr(scraper, "scrape_gruene_tribe", blocked)
+    monkeypatch.setattr(scraper, "scrape_gruene_ical", blocked)
+    monkeypatch.setattr(scraper, "scrape_gruene_html", blocked)
+    monkeypatch.setattr(scraper, "scrape_gruene_prekindle", blocked)
+    try:
+        scraper.scrape_gruene_hall()
+        assert False, "expected Gruene Hall live sources to fail"
+    except RuntimeError as e:
+        assert "live sources failed" in str(e)
+
+    prev = {
+        "Gruene Hall": [{
+            "date": "2026-12-28", "venue": "Gruene Hall", "act": "Cached Show",
+            "area": "Gruene", "category": "Music", "time": "6pm",
+            "ticket": "", "source": "", "price": "Free",
+        }]
+    }
+    rows, health = scraper.run_job(
+        ["Gruene Hall"],
+        scraper.scrape_gruene_hall,
+        prev,
+        {"Gruene Hall": {"last_ok": "2026-12-20T06:00:00-06:00"}},
+        "2026-12-27",
+        "2027-02-15",
+        "2026-12-27T07:00:00-06:00",
+    )
+    assert health["Gruene Hall"]["status"] == "fallback"
+    assert rows[0]["act"] == "Cached Show"
