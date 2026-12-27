@@ -124,4 +124,6 @@ def test_render_blueprint_has_required_fields():
     }
     assert env["PYTHON_VERSION"]["value"] == "3.12.8"
     assert env["TZ"]["value"] == "America/Chicago"
+    assert env["BEEHIIV_API_KEY"]["sync"] is False
+    assert env["BEEHIIV_PUBLICATION_ID"]["sync"] is False
     assert os.environ.get("DISABLE_SCHEDULER") == "1"

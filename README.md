@@ -20,8 +20,13 @@ The Blueprint provisions:
 - Managed Postgres `hillcountrybeat-db`
 - Health checks at `/health`
 - `DATABASE_URL`, generated `ADMIN_TOKEN`, `SITE_URL`, `PYTHON_VERSION=3.12.8`, and `TZ=America/Chicago`
+- Optional beehiiv secrets `BEEHIIV_API_KEY` and `BEEHIIV_PUBLICATION_ID` (`sync: false`, so Blueprint deploys do not overwrite values set in the Render dashboard)
 
 On first boot the app creates tables and seeds events from `events.json` when the events table is empty. No manual migrate or seed command is required.
+
+## Newsletter signups
+
+`POST /subscribe` still validates the email, rejects the honeypot field, and stores `(email, created_at)` in Postgres or SQLite. When both `BEEHIIV_API_KEY` and `BEEHIIV_PUBLICATION_ID` are set, each valid signup is also posted to the beehiiv v2 Subscriptions API. Missing env vars skip the beehiiv call. A beehiiv timeout or error is logged and does not change the local save or the user redirect.
 
 ## Stack
 
@@ -37,10 +42,15 @@ On first boot the app creates tables and seeds events from `events.json` when th
 python3 -m pip install -r requirements.txt
 export ADMIN_TOKEN="$(python3 -c 'import secrets; print(secrets.token_urlsafe(24))')"
 export DISABLE_SCHEDULER=1
+# Optional: sync Thursday-list signups to beehiiv
+# export BEEHIIV_API_KEY="..."
+# export BEEHIIV_PUBLICATION_ID="pub_..."
 python3 -m uvicorn app:app --host 127.0.0.1 --port 8765
 ```
 
 Open http://127.0.0.1:8765. `/admin` stays locked (HTTP 503) until `ADMIN_TOKEN` is set.
+
+`BEEHIIV_API_KEY` is the beehiiv API bearer token. `BEEHIIV_PUBLICATION_ID` is the publication id used in `/v2/publications/{id}/subscriptions`. Leave either unset to keep signups local-only.
 
 ## Refresh
 

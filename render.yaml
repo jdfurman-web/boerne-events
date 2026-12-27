@@ -27,3 +27,7 @@ services:
         value: 3.12.8
       - key: TZ
         value: America/Chicago
+      - key: BEEHIIV_API_KEY
+        sync: false
+      - key: BEEHIIV_PUBLICATION_ID
+        sync: false

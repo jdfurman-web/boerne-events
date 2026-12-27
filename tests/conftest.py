@@ -21,6 +21,8 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setenv("DISABLE_SCHEDULER", "1")
     monkeypatch.setenv("HCB_DISABLE_SCHEDULER", "1")
     monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("BEEHIIV_API_KEY", raising=False)
+    monkeypatch.delenv("BEEHIIV_PUBLICATION_ID", raising=False)
 
     import db
     import store
