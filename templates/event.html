@@ -25,6 +25,11 @@
     <div><dt>Category</dt><dd>{{ event.category }}</dd></div>
     {% if event.price %}<div><dt>Price</dt><dd>{{ event.price }}</dd></div>{% endif %}
   </dl>
+  {% if place and place.address %}
+    <div class="event-place">
+      {% include "_directions.html" %}
+    </div>
+  {% endif %}
   {% if event.description %}
     <p class="desc">{{ event.description }}</p>
   {% endif %}

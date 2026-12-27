@@ -61,8 +61,30 @@
 
 <section class="wrap admin-block">
   <h2>Venue health</h2>
-  {% for v in venues %}
-    <p><strong>{{ v.venue }}</strong> · {{ v.status }} · {{ v.count }} upcoming{% if v.error %} · {{ v.error }}{% endif %}</p>
-  {% endfor %}
+  <p class="muted">Latest scrape status for each tracked venue. This table stays on the newsroom page.</p>
+  <div class="health-table-wrap">
+    <table class="health-table">
+      <thead>
+        <tr>
+          <th scope="col">Venue</th>
+          <th scope="col">Town</th>
+          <th scope="col">Upcoming</th>
+          <th scope="col">Status</th>
+          <th scope="col">Last error</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in venues %}
+          <tr>
+            <td>{{ v.venue }}</td>
+            <td>{{ v.town }}</td>
+            <td>{{ v.count }}</td>
+            <td><span class="status {{ v.status }}">{{ v.status }}</span></td>
+            <td{% if v.error %} class="health-error"{% endif %}>{% if v.error %}{{ v.error }}{% else %}—{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </section>
 {% endblock %}
