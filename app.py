@@ -12,7 +12,8 @@ import threading
 from contextlib import asynccontextmanager
 from urllib.parse import quote, urlencode
 
-from fastapi import FastAPI, Form, Request
+import requests
+from fastapi import BackgroundTasks, FastAPI, Form, Request
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -59,10 +60,46 @@ log = logging.getLogger("hillcountrybeat")
 SCHEDULER_TZ = "America/Chicago"
 SCHEDULER_HOUR = 6
 SCHEDULER_MINUTE = 0
+BEEHIIV_TIMEOUT_SECONDS = 5
+BEEHIIV_UTM_SOURCE = "hillcountrybeat.com"
 
 
 def admin_token() -> str:
     return (os.environ.get("ADMIN_TOKEN") or "").strip()
+
+
+def beehiiv_credentials() -> tuple[str, str]:
+    api_key = (os.environ.get("BEEHIIV_API_KEY") or "").strip()
+    publication_id = (os.environ.get("BEEHIIV_PUBLICATION_ID") or "").strip()
+    return api_key, publication_id
+
+
+def sync_subscriber_to_beehiiv(email: str) -> None:
+    """Push a validated signup to beehiiv. Never raises; never logs the API key."""
+    api_key, publication_id = beehiiv_credentials()
+    if not api_key or not publication_id:
+        return
+    url = f"https://api.beehiiv.com/v2/publications/{publication_id}/subscriptions"
+    try:
+        response = requests.post(
+            url,
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+            },
+            json={
+                "email": email,
+                "reactivate_existing": True,
+                "send_welcome_email": True,
+                "utm_source": BEEHIIV_UTM_SOURCE,
+            },
+            timeout=BEEHIIV_TIMEOUT_SECONDS,
+        )
+    except Exception as exc:
+        log.warning("beehiiv subscription sync failed: %s", type(exc).__name__)
+        return
+    if not (200 <= response.status_code < 300):
+        log.warning("beehiiv subscription sync returned HTTP %s", response.status_code)
 
 
 def public_base(request: Request) -> str:
@@ -418,11 +455,18 @@ def submit_event(
 
 
 @app.post("/subscribe")
-def subscribe(request: Request, email: str = Form(""), website: str = Form("")):
+def subscribe(
+    request: Request,
+    background_tasks: BackgroundTasks,
+    email: str = Form(""),
+    website: str = Form(""),
+):
     next_url = request.headers.get("referer") or "/"
     if website.strip():
         return RedirectResponse("/?flash=Thanks.+Watch+for+Thursday+picks.&kind=ok", status_code=303)
     ok, message = store.add_subscriber(email)
+    if ok:
+        background_tasks.add_task(sync_subscriber_to_beehiiv, (email or "").strip().lower())
     kind = "ok" if ok else "err"
     dest = "/?flash=" + message.replace(" ", "+") + "&kind=" + kind
     if "submit" in next_url:
