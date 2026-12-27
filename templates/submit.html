@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="wrap hero compact">
+  <p class="eyebrow">Community desk</p>
+  <h1>Submit an event</h1>
+  <p class="lede">Send a show, market, or tasting. We review every note before it appears on the calendar.</p>
+</section>
+<section class="wrap form-wrap">
+  {% if errors %}
+    <ul class="errors">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  {% endif %}
+  <form method="post" action="/submit" class="stack">
+    <label>Title <input name="title" required value="{{ form.title if form else '' }}"></label>
+    <div class="pair">
+      <label>Date <input type="date" name="date" required value="{{ form.date if form else '' }}"></label>
+      <label>Start time <input name="start_time" placeholder="7:30pm" value="{{ form.start_time if form else '' }}"></label>
+    </div>
+    <label>Venue <input name="venue" required value="{{ form.venue if form else '' }}"></label>
+    <label>Town
+      <select name="town" required>
+        <option value="">Choose a town</option>
+        {% for town in towns %}
+          <option value="{{ town }}" {% if form and form.town == town %}selected{% endif %}>{{ town }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <div class="pair">
+      <label>Category
+        <select name="category">
+          {% for cat in ['Music', 'Festival/Market', 'Theater/Arts', 'Community'] %}
+            <option {% if form and form.category == cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Price / free <input name="price" placeholder="Free or $15" value="{{ form.price if form else '' }}"></label>
+    </div>
+    <label>Ticket / info URL <input type="url" name="ticket_url" value="{{ form.ticket_url if form else '' }}"></label>
+    <label>Description <textarea name="description" rows="4">{{ form.description if form else '' }}</textarea></label>
+    <label>Your email <input type="email" name="submitter_email" required value="{{ form.submitter_email if form else '' }}"></label>
+    <label class="hp">Company website <input name="company_website" tabindex="-1" autocomplete="off"></label>
+    <button class="btn" type="submit">Send for review</button>
+  </form>
+</section>
+{% endblock %}

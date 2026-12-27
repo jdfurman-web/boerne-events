@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="wrap hero compact">
+  <p class="eyebrow">Featured Picks</p>
+  <h1>Feature an event</h1>
+  <p class="lede">Two editorial slots on the home calendar. Tell us about the show, the room, and the weekend you have in mind.</p>
+</section>
+<section class="wrap form-wrap">
+  {% if errors %}
+    <ul class="errors">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  {% endif %}
+  <form method="post" action="/sponsor" class="stack">
+    <label>Name <input name="name" required></label>
+    <label>Email <input type="email" name="email" required></label>
+    <label>Venue or business <input name="business"></label>
+    <label>What should we feature? <textarea name="message" rows="5" required></textarea></label>
+    <label class="hp">Company website <input name="company_website" tabindex="-1" autocomplete="off"></label>
+    <button class="btn" type="submit">Send inquiry</button>
+  </form>
+</section>
+{% endblock %}

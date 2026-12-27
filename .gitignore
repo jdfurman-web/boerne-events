@@ -1,4 +1,13 @@
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+.env
+.pglite/
+*.log
 .DS_Store
-tests/__pycache__/

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Boerne-area events scraper (pure Python, daily).
+"""Hill Country Beat events scraper (pure Python, daily).
 
-Pulls deterministic iCal / JSON / HTML sources for every tracked venue, writes
-events.json with per-venue health metadata, and never blanks the page when a
-single source fails: unexpired rows from the previous events.json are kept.
+Pulls deterministic iCal / JSON / HTML / Tribe REST sources for every tracked
+venue, writes events.json with per-venue health metadata, and never blanks the
+page when a single source fails: unexpired rows from the previous events.json
+are kept.
 """
 from __future__ import annotations
 
@@ -27,17 +28,18 @@ UA_CHROME = (
     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
 UA_BOT = "Mozilla/5.0 (BoerneEventsBot; +https://jdfurman-web.github.io/boerne-events/)"
+UA_HCB = "Mozilla/5.0 (compatible; HillCountryBeat/2.0; +https://hillcountrybeat.com)"
 
 AREA_GROUP = {
     "Boerne": "Boerne",
     "Comfort": "Comfort",
     "Gruene": "Gruene / New Braunfels",
     "New Braunfels": "Gruene / New Braunfels",
-    "Helotes": "Hill Country / N. San Antonio",
-    "San Antonio - Pearl": "Hill Country / N. San Antonio",
-    "San Antonio – Pearl": "Hill Country / N. San Antonio",
-    "San Antonio – near Pearl": "Hill Country / N. San Antonio",
-    "San Antonio – San Pedro": "Hill Country / N. San Antonio",
+    "Helotes": "Helotes",
+    "San Antonio - Pearl": "North SA",
+    "San Antonio – Pearl": "North SA",
+    "San Antonio – near Pearl": "North SA",
+    "San Antonio – San Pedro": "North SA",
 }
 
 MUSIC_HINTS = [
@@ -49,6 +51,7 @@ ICAL_VENUES = [
     {
         "venue": "Gruene Hall", "area": "Gruene", "category": "Music",
         "url": "https://gruenehall.com/events/?ical=1",
+        "rest_url": "https://gruenehall.com/wp-json/tribe/events/v1/events",
         "html_fallback": "https://gruenehall.com/events/",
         "exclude": ["dance lesson", "two step lesson", "two-step lesson",
                     "line dance", "swing dance", "yoga", "schlather day",
@@ -57,11 +60,13 @@ ICAL_VENUES = [
     {
         "venue": "Brauntex Theatre", "area": "New Braunfels", "category": "Theater/Arts",
         "url": "https://brauntex.org/events/?ical=1",
+        "rest_url": "https://brauntex.org/wp-json/tribe/events/v1/events",
         "exclude": ["camp", "rental", "private"],
     },
     {
         "venue": "The Pearl", "area": "San Antonio – Pearl", "category": "Festival/Market",
         "url": "https://events.atpearl.com/events/?ical=1",
+        "rest_url": "https://events.atpearl.com/wp-json/tribe/events/v1/events",
         "include": ["farmers market", "makers market", "night market"],
         "include_loc": ["stable hall"],
         "exclude": ["two-step", "two step", "latin dance", "watch party", "yoga",
@@ -90,9 +95,11 @@ ICAL_VENUES = [
     {
         "venue": "Krause's Cafe", "area": "New Braunfels", "category": "Music",
         "url": "https://krausescafe.com/events/?ical=1",
+        "rest_url": "https://krausescafe.com/wp-json/tribe/events/v1/events",
+        "html_fallback": "https://krausescafe.com/events/list/",
         "exclude": [],
         "retag_market": ["karaoke"],
-        "ua": UA_BOT,
+        "ua": UA_HCB,
     },
 ]
 
@@ -146,7 +153,23 @@ def unescape(s):
     return htmlmod.unescape(re.sub(r"\s+", " ", str(s or "")).strip())
 
 
-def fetch(url, ua=None, accept=None, timeout=30):
+def looks_like_challenge(status_code, text):
+    low = (text or "")[:4000].lower()
+    if status_code in (202, 403, 429, 503):
+        return True
+    markers = (
+        "just a moment",
+        "cf-browser-verification",
+        "challenge-platform",
+        "sgcaptcha",
+        "/.well-known/sgcaptcha/",
+        "attention required",
+        "enable javascript and cookies",
+    )
+    return any(m in low for m in markers)
+
+
+def fetch_response(url, ua=None, accept=None, timeout=30):
     import requests
     headers = {
         "User-Agent": ua or UA_CHROME,
@@ -155,20 +178,35 @@ def fetch(url, ua=None, accept=None, timeout=30):
         "Connection": "close",
     }
     last_error = None
-    for attempt in range(3):
+    last_response = None
+    ua_cycle = [headers["User-Agent"], UA_HCB, UA_BOT, UA_CHROME]
+    seen = []
+    for candidate in ua_cycle:
+        if candidate not in seen:
+            seen.append(candidate)
+    for attempt, candidate in enumerate(seen):
+        headers["User-Agent"] = candidate
         try:
             r = requests.get(url, timeout=timeout, headers=headers)
-            if r.status_code == 403 and headers["User-Agent"] != UA_BOT:
-                headers["User-Agent"] = UA_BOT
-                r = requests.get(url, timeout=timeout, headers=headers)
-            r.raise_for_status()
+            last_response = r
+            if looks_like_challenge(r.status_code, r.text) and attempt < len(seen) - 1:
+                continue
             return r
         except Exception as e:
             last_error = e
-            headers["User-Agent"] = UA_BOT
-            if attempt == 2:
+            if attempt == len(seen) - 1:
                 break
+    if last_response is not None:
+        return last_response
     raise last_error
+
+
+def fetch(url, ua=None, accept=None, timeout=30):
+    r = fetch_response(url, ua=ua, accept=accept, timeout=timeout)
+    if looks_like_challenge(r.status_code, r.text):
+        raise RuntimeError("blocked by bot challenge (%s) for %s" % (r.status_code, url))
+    r.raise_for_status()
+    return r
 
 
 def fetch_text(url, **kw):
@@ -281,37 +319,25 @@ def _html_fallback_rows(cfg):
     return None
 
 
-def scrape_ical_venue(cfg, text=None):
-    raw_text = None
-    fetch_error = None
-    if text is not None:
-        raw_text = text
-    else:
-        try:
-            raw_text = fetch_text(cfg["url"], ua=cfg.get("ua"), accept="text/calendar,text/html,*/*")
-        except Exception as e:
-            fetch_error = e
-    if raw_text is None or "BEGIN:VCALENDAR" not in raw_text:
-        rows = _html_fallback_rows(cfg)
-        if rows is not None:
-            return rows
-        if fetch_error:
-            raise fetch_error
-        raise RuntimeError("iCal endpoint returned HTML")
-    raw = parse_ical(raw_text)
+def _category_for(cfg, summary, location=""):
+    cat = cfg["category"]
+    if cfg["venue"] == "Brauntex Theatre":
+        s = summary.lower()
+        cat = "Music" if any(h in s for h in MUSIC_HINTS) and "cinema" not in s else "Theater/Arts"
+    if cfg["venue"] == "The Pearl":
+        cat = "Music" if "stable hall" in (location or "").lower() else "Festival/Market"
+    if cfg.get("retag_market") and any(h in summary.lower() for h in cfg["retag_market"]):
+        cat = "Festival/Market"
+    return cat
+
+
+def rows_from_ical_events(cfg, raw):
     rows = []
     source = cfg["url"].split("?")[0]
     for ev in raw:
         if not ev["summary"] or not keep(ev, cfg):
             continue
-        cat = cfg["category"]
-        if cfg["venue"] == "Brauntex Theatre":
-            s = ev["summary"].lower()
-            cat = "Music" if any(h in s for h in MUSIC_HINTS) and "cinema" not in s else "Theater/Arts"
-        if cfg["venue"] == "The Pearl":
-            cat = "Music" if "stable hall" in ev["location"].lower() else "Festival/Market"
-        if cfg.get("retag_market") and any(h in ev["summary"].lower() for h in cfg["retag_market"]):
-            cat = "Festival/Market"
+        cat = _category_for(cfg, ev["summary"], ev.get("location", ""))
         price = price_from(ev)
         if cfg["venue"] == "Krause's Cafe" and not price:
             price = "Free"
@@ -320,6 +346,115 @@ def scrape_ical_venue(cfg, text=None):
             ev["summary"], fmt_time(ev), ev["url"] or source, source, price,
         ))
     return rows
+
+
+def parse_tribe_rest(payload, cfg, today=None):
+    today = today or today_ct()
+    if isinstance(payload, str):
+        payload = json.loads(payload)
+    events = payload.get("events") if isinstance(payload, dict) else payload
+    if not isinstance(events, list):
+        raise RuntimeError("Tribe REST payload missing events")
+    rows = []
+    source = (cfg.get("url") or "").split("?")[0] or cfg.get("rest_url", "")
+    for item in events:
+        if not isinstance(item, dict):
+            continue
+        name = unescape(item.get("title") or "")
+        if not name:
+            continue
+        venue_info = item.get("venue") or {}
+        location = ""
+        if isinstance(venue_info, dict):
+            location = unescape(venue_info.get("venue") or venue_info.get("address") or "")
+        fake = {"summary": name, "location": location, "categories": []}
+        cats = item.get("categories") or []
+        cat_names = []
+        for c in cats:
+            if isinstance(c, dict):
+                cat_names.append(str(c.get("name") or ""))
+            else:
+                cat_names.append(str(c))
+        fake["categories"] = cat_names
+        if not keep(fake, cfg):
+            continue
+        start_s = item.get("start_date") or ""
+        try:
+            start = to_ct(dt.datetime.fromisoformat(start_s.replace(" ", "T")))
+        except Exception:
+            continue
+        if start.date() < today - dt.timedelta(days=1):
+            continue
+        cat = _category_for(cfg, name, location)
+        time = "All day" if item.get("all_day") else start.strftime("%-I:%M%p").lower().replace(":00", "")
+        cost = unescape(item.get("cost") or "")
+        price = ""
+        if cost:
+            price = "Free" if cost.lower() in ("free", "$0", "$0.00", "0") else cost
+        elif any("free" in c.lower() for c in cat_names):
+            price = "Free"
+        elif any("ticket" in c.lower() for c in cat_names):
+            price = "Ticketed"
+        if cfg["venue"] == "Krause's Cafe" and not price:
+            price = "Free"
+        url = item.get("website") or item.get("url") or source
+        rows.append(event_row(
+            start.strftime("%Y-%m-%d"), cfg["venue"], cfg["area"], cat,
+            name, time, url, source, price,
+        ))
+    return rows
+
+
+def scrape_tribe_rest(cfg):
+    rest = cfg.get("rest_url")
+    if not rest:
+        raise RuntimeError("no Tribe REST endpoint configured")
+    today = today_ct()
+    end = today + dt.timedelta(days=HORIZON_DAYS)
+    url = "%s?per_page=50&start_date=%s&end_date=%s" % (rest, today.isoformat(), end.isoformat())
+    rows = []
+    pages = 0
+    while url and pages < 8:
+        r = fetch(url, ua=cfg.get("ua") or UA_HCB, accept="application/json,*/*")
+        payload = r.json()
+        rows.extend(parse_tribe_rest(payload, cfg, today=today))
+        url = payload.get("next_rest_url") if isinstance(payload, dict) else None
+        pages += 1
+    return rows
+
+
+def scrape_ical_venue(cfg, text=None):
+    raw_text = None
+    fetch_error = None
+    if text is not None:
+        raw_text = text
+    else:
+        try:
+            r = fetch_response(cfg["url"], ua=cfg.get("ua") or UA_HCB, accept="text/calendar,text/html,*/*")
+            raw_text = r.text
+            if looks_like_challenge(r.status_code, raw_text) or "BEGIN:VCALENDAR" not in raw_text:
+                fetch_error = RuntimeError("iCal endpoint returned HTML")
+                raw_text = None
+        except Exception as e:
+            fetch_error = e
+    if raw_text is not None and "BEGIN:VCALENDAR" in raw_text:
+        return rows_from_ical_events(cfg, parse_ical(raw_text))
+    rest_error = None
+    if cfg.get("rest_url") and text is None:
+        try:
+            rows = scrape_tribe_rest(cfg)
+            if rows:
+                return rows
+        except Exception as e:
+            rest_error = e
+    rows = _html_fallback_rows(cfg)
+    if rows is not None:
+        return rows
+    if rest_error:
+        raise rest_error
+    if fetch_error:
+        raise fetch_error
+    raise RuntimeError("iCal endpoint returned HTML")
 
 
 def parse_boernelife_jsonld(html, cfg):
@@ -761,6 +896,8 @@ def dedupe(events):
 
 def load_previous():
     pf = BASE / "events.json"
+    if not pf.exists():
+        pf = BASE / "data" / "events.json"
     prev_events, prev_health = {}, {}
     if not pf.exists():
         return prev_events, prev_health
@@ -777,6 +914,9 @@ def load_previous():
 def apply_groups(events):
     for e in events:
         e["group"] = AREA_GROUP.get(e.get("area", ""), e.get("area", ""))
+        # Seed files from Phase 1 used a combined Helotes / North SA label.
+        if e["group"] == "Hill Country / N. San Antonio":
+            e["group"] = "Helotes" if e.get("area") == "Helotes" else "North SA"
     return events
 
 
@@ -814,12 +954,15 @@ def run_job(name_or_names, fn, prev_events, prev_health, lo, hi, now_iso):
         return collected, health
 
 
-def main():
+def collect(prev_events=None, prev_health=None):
     today = today_ct()
     lo = today.isoformat()
     hi = (today + dt.timedelta(days=HORIZON_DAYS)).isoformat()
     now_iso = now_ct().isoformat(timespec="seconds")
-    prev_events, prev_health = load_previous()
+    if prev_events is None or prev_health is None:
+        loaded_events, loaded_health = load_previous()
+        prev_events = prev_events if prev_events is not None else loaded_events
+        prev_health = prev_health if prev_health is not None else loaded_health
 
     events = []
     venue_health = {}
@@ -864,11 +1007,19 @@ def main():
         "venue_health": venue_health,
         "events": events,
     }
+    return out
+
+
+def main():
+    out = collect()
     (BASE / "events.json").write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    log("WROTE events.json: %d events (%s .. %s)" % (len(events), lo, hi))
-    failed = [v for v, h in venue_health.items() if h["status"] != "ok"]
+    (BASE / "data").mkdir(exist_ok=True)
+    (BASE / "data" / "events.json").write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    log("WROTE events.json: %d events (%s .. %s)" % (out["count"], out["window"]["start"], out["window"]["end"]))
+    failed = [v for v, h in out["venue_health"].items() if h["status"] != "ok"]
     if failed:
         log("venues not live-ok: %s" % ", ".join(failed))
+    return out
 
 
 if __name__ == "__main__":

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block og_type %}article{% endblock %}
+{% block head %}
+<script type="application/ld+json">{{ jsonld | safe }}</script>
+{% endblock %}
+{% block content %}
+<article class="wrap event-page">
+  <p class="eyebrow"><a href="/">Calendar</a> · {{ town }}</p>
+  {% if event.featured %}<p class="chip-mini">Featured Pick</p>{% endif %}
+  <h1>{{ event.act }}</h1>
+  <p class="lede">{{ pretty_date }}{% if event.time %} · {{ event.time }}{% endif %}</p>
+  <dl class="facts">
+    <div><dt>Venue</dt><dd>{{ event.venue }}</dd></div>
+    <div><dt>Town</dt><dd>{{ town }}</dd></div>
+    <div><dt>Category</dt><dd>{{ event.category }}</dd></div>
+    {% if event.price %}<div><dt>Price</dt><dd>{{ event.price }}</dd></div>{% endif %}
+  </dl>
+  {% if event.description %}
+    <p class="desc">{{ event.description }}</p>
+  {% endif %}
+  <div class="card-actions event-actions">
+    {% if ticket %}<a class="btn" href="{{ ticket }}" rel="noopener noreferrer">Tickets / info</a>{% endif %}
+    <a class="btn ghost" href="/event/{{ event.slug }}.ics">Add to calendar</a>
+    <button class="btn ghost" type="button" id="share-btn" data-url="{{ og_url }}" data-title="{{ share_text }}">Share</button>
+  </div>
+  <div class="share-fallback" id="share-fallback" hidden>
+    <button type="button" class="btn ghost" id="copy-link">Copy link</button>
+    <a class="btn ghost" href="https://twitter.com/intent/tweet?text={{ share_text|urlencode }}&url={{ og_url|urlencode }}">Share to X</a>
+    <a class="btn ghost" href="https://www.facebook.com/sharer/sharer.php?u={{ og_url|urlencode }}">Share to Facebook</a>
+  </div>
+  {% if source %}
+    <p class="source">Source: <a href="{{ source }}" rel="noopener noreferrer">{{ event.venue }} calendar</a></p>
+  {% endif %}
+</article>
+{% endblock %}
