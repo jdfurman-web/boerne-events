@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-27T06:58:22-06:00",
+  "generated": "2026-12-27T07:06:52-06:00",
   "timezone": "America/Chicago",
   "window": {
     "start": "2026-12-27",
@@ -17,79 +17,79 @@
     "Brauntex Theatre": {
       "status": "ok",
       "count": 13,
-      "last_ok": "2026-12-27T06:58:22-06:00",
+      "last_ok": "2026-12-27T07:06:52-06:00",
       "error": null
     },
     "The Pearl": {
       "status": "ok",
       "count": 4,
-      "last_ok": "2026-12-27T06:58:22-06:00",
+      "last_ok": "2026-12-27T07:06:52-06:00",
       "error": null
     },
     "The Bevy Hotel": {
       "status": "ok",
       "count": 0,
-      "last_ok": "2026-12-27T06:58:22-06:00",
+      "last_ok": "2026-12-27T07:06:52-06:00",
       "error": null
     },
     "Singing Water Vineyards": {
       "status": "ok",
       "count": 12,
-      "last_ok": "2026-12-27T06:58:22-06:00",
+      "last_ok": "2026-12-27T07:06:52-06:00",
       "error": null
     },
     "Krause's Cafe": {
-      "status": "ok",
+      "status": "fallback",
       "count": 22,
       "last_ok": "2026-12-27T06:58:22-06:00",
-      "error": null
+      "error": "iCal endpoint returned HTML"
     },
     "Cocky Rooster Bar": {
       "status": "ok",
       "count": 4,
-      "last_ok": "2026-12-27T06:58:22-06:00",
+      "last_ok": "2026-12-27T07:06:52-06:00",
       "error": null
     },
     "8th Street Market": {
       "status": "ok",
       "count": 0,
-      "last_ok": "2026-12-27T06:58:22-06:00",
+      "last_ok": "2026-12-27T07:06:52-06:00",
       "error": null
     },
     "Bending Branch Winery": {
       "status": "ok",
       "count": 0,
-      "last_ok": "2026-12-27T06:58:22-06:00",
+      "last_ok": "2026-12-27T07:06:52-06:00",
       "error": null
     },
     "John T. Floore's Country Store": {
       "status": "ok",
       "count": 12,
-      "last_ok": "2026-12-27T06:58:22-06:00",
+      "last_ok": "2026-12-27T07:06:52-06:00",
       "error": null
     },
     "Sam's Burger Joint": {
       "status": "ok",
       "count": 39,
-      "last_ok": "2026-12-27T06:58:22-06:00",
+      "last_ok": "2026-12-27T07:06:52-06:00",
       "error": null
     },
     "Free Roam Brewing Company": {
       "status": "ok",
       "count": 8,
-      "last_ok": "2026-12-27T06:58:22-06:00",
+      "last_ok": "2026-12-27T07:06:52-06:00",
       "error": null
     },
     "Shopping with Siobhain": {
       "status": "ok",
       "count": 3,
-      "last_ok": "2026-12-27T06:58:22-06:00",
+      "last_ok": "2026-12-27T07:06:52-06:00",
       "error": null
     },
     "Whitewater Amphitheater": {
       "status": "ok",
       "count": 0,
-      "last_ok": "2026-12-27T06:58:22-06:00",
+      "last_ok": "2026-12-27T07:06:52-06:00",
       "error": null
     },
     "Tapatio Springs Resort": {
@@ -101,13 +101,13 @@
     "Cave Without a Name": {
       "status": "ok",
       "count": 2,
-      "last_ok": "2026-12-27T06:58:22-06:00",
+      "last_ok": "2026-12-27T07:06:52-06:00",
       "error": null
     },
     "Boerne Market Days": {
       "status": "ok",
       "count": 2,
-      "last_ok": "2026-12-27T06:58:22-06:00",
+      "last_ok": "2026-12-27T07:06:52-06:00",
       "error": null
     }
   },
