@@ -1,4 +1,35 @@
 {% extends "base.html" %}
+{% block mast %}
+<header class="mast mast-home">
+  <div class="wrap">
+    <div class="mast-bar mast-bar-top">
+      <nav class="quick" aria-label="Quick jumps">
+        <a href="/?when=weekend">This Weekend</a>
+        <a href="/?when=free">Free</a>
+        <a href="/submit">Submit an Event</a>
+      </nav>
+      <nav class="nav" aria-label="Primary">
+        <a href="/">Calendar</a>
+        <a href="/venues">Venues</a>
+        <a href="/submit">Submit</a>
+        <a href="/sponsor">Feature</a>
+      </nav>
+    </div>
+    <p class="mast-kicker">Texas Hill Country · Daily Calendar</p>
+    <a class="brand brand-art" href="/">
+      <picture>
+        <source srcset="/static/hero-banner.webp" type="image/webp">
+        <img src="/static/hero-banner.jpg" width="1200" height="480" alt="Hill Country Beat — live music, markets, and Hill Country events">
+      </picture>
+      <span class="sr">Hill Country Beat</span>
+    </a>
+    <p class="dateline">
+      <span class="region">Boerne · Comfort · Gruene · New Braunfels · Helotes · San Antonio</span>
+      <span class="issue">{{ issue_date }} · {{ upcoming_count }} upcoming {{ 'event' if upcoming_count == 1 else 'events' }}</span>
+    </p>
+  </div>
+</header>
+{% endblock %}
 {% block content %}
 <section class="hero wrap">
   <p class="eyebrow">The Hill Country calendar</p>
