@@ -4,6 +4,8 @@ Public local events calendar for the Texas Hill Country: Boerne, Comfort, Gruene
 
 Site: [hillcountrybeat.com](https://hillcountrybeat.com) · `@hillcountrybeat` on X, Instagram, and Facebook.
 
+Contact: [info@hillcountrybeat.com](mailto:info@hillcountrybeat.com)
+
 This repository is the canonical Hill Country Beat v2 app: FastAPI + Jinja2, SQLite locally, and Postgres on Render.
 
 ## Deploy on Render
