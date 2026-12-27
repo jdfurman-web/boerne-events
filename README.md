@@ -27,6 +27,7 @@ On first boot the app creates tables and seeds events from `events.json` when th
 - SQLite locally (`data/hillcountrybeat.db`)
 - Postgres when `DATABASE_URL` is set (`postgres://` and `postgresql://` are both accepted)
 - Pure-Python scraper for the tracked Hill Country venues
+- Read-only upcoming feed at [`/events.json`](https://hillcountrybeat.com/events.json)
 
 ## Run locally
 

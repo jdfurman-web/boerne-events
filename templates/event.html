@@ -6,12 +6,22 @@
 {% block content %}
 <article class="wrap event-page">
   <p class="eyebrow"><a href="/">Calendar</a> · {{ town }}</p>
-  {% if event.featured %}<p class="chip-mini">Featured Pick</p>{% endif %}
-  <h1>{{ event.act }}</h1>
-  <p class="lede">{{ pretty_date }}{% if event.time %} · {{ event.time }}{% endif %}</p>
+  {% if event.featured %}<p class="kicker">Featured Pick</p>{% endif %}
+  <div class="event-hero">
+    <div class="date-block large" aria-hidden="true">
+      <span class="db-month">{{ date_block.month }}</span>
+      <span class="db-day">{{ date_block.day }}</span>
+      <span class="db-week">{{ date_block.weekday }}</span>
+    </div>
+    <div>
+      <p class="kicker">{{ event.category or 'Event' }}</p>
+      <h1>{{ display_title(event) }}</h1>
+      <p class="lede">{{ pretty_date }}{% if event.time %} · {{ event.time }}{% endif %}</p>
+    </div>
+  </div>
   <dl class="facts">
     <div><dt>Venue</dt><dd>{{ event.venue }}</dd></div>
-    <div><dt>Town</dt><dd>{{ town }}</dd></div>
+    <div><dt>Town</dt><dd>{{ town }}{% if city and city != town %} · {{ city }}{% endif %}</dd></div>
     <div><dt>Category</dt><dd>{{ event.category }}</dd></div>
     {% if event.price %}<div><dt>Price</dt><dd>{{ event.price }}</dd></div>{% endif %}
   </dl>

@@ -23,23 +23,39 @@
   <meta name="twitter:title" content="{{ og_title or site_name }}">
   <meta name="twitter:description" content="{{ og_description or 'Upcoming events across the Texas Hill Country.' }}">
   <meta name="twitter:image" content="{{ base_url }}/og.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/styles.css">
   {% block head %}{% endblock %}
 </head>
 <body>
   <a class="skip" href="#main">Skip to events</a>
   <header class="mast">
-    <div class="wrap mast-row">
+    <div class="wrap">
+      <p class="mast-kicker">Texas Hill Country · Daily Calendar</p>
+      <div class="mast-rule" aria-hidden="true"></div>
       <a class="brand" href="/">
-        <span class="brand-kicker">Texas Hill Country</span>
         <span class="brand-name">Hill Country Beat</span>
       </a>
-      <nav class="nav">
-        <a href="/">Calendar</a>
-        <a href="/venues">Venues</a>
-        <a href="/submit">Submit</a>
-        <a href="/sponsor">Feature</a>
-      </nav>
+      <div class="mast-rule" aria-hidden="true"></div>
+      <p class="dateline">
+        <span class="region">Boerne · Comfort · Gruene · New Braunfels · Helotes · San Antonio</span>
+        <span class="issue">{{ issue_date }} · {{ upcoming_count }} upcoming {{ 'event' if upcoming_count == 1 else 'events' }}</span>
+      </p>
+      <div class="mast-bar">
+        <nav class="quick" aria-label="Quick jumps">
+          <a href="/?when=weekend">This Weekend</a>
+          <a href="/?when=free">Free</a>
+          <a href="/submit">Submit an Event</a>
+        </nav>
+        <nav class="nav" aria-label="Primary">
+          <a href="/">Calendar</a>
+          <a href="/venues">Venues</a>
+          <a href="/submit">Submit</a>
+          <a href="/sponsor">Feature</a>
+        </nav>
+      </div>
     </div>
   </header>
   {% if flash %}
@@ -51,7 +67,7 @@
   <footer class="foot">
     <div class="wrap foot-grid">
       <div>
-        <strong>Hill Country Beat</strong>
+        <p class="foot-brand">Hill Country Beat</p>
         <p>A local calendar for Boerne, Comfort, Gruene / New Braunfels, Helotes, and North San Antonio.</p>
       </div>
       <div>

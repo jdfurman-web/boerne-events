@@ -104,6 +104,35 @@ def test_filter_helpers_tonight_and_search():
     assert weekend == (today, today)
 
 
+def test_weekend_spotlight_prefers_featured_then_fills_three():
+    today = dt.date(2026, 12, 27)
+    featured = [{
+        "slug": "featured-one", "date": "2026-12-27", "act": "Pat Green", "venue": "Gruene Hall",
+        "area": "Gruene", "group": "Gruene / New Braunfels", "category": "Music", "featured": True,
+        "ticket": "https://example.com/pat",
+    }]
+    upcoming = featured + [
+        {"slug": "a", "date": "2026-12-27", "act": "Mel Garsek", "venue": "Gruene Hall", "area": "Gruene",
+         "group": "Gruene / New Braunfels", "category": "Music", "ticket": "https://example.com/mel"},
+        {"slug": "b", "date": "2026-12-27", "act": "Farmers Market", "venue": "The Pearl", "area": "San Antonio – Pearl",
+         "group": "North SA", "category": "Festival/Market", "ticket": ""},
+        {"slug": "c", "date": "2026-12-27", "act": "Live Music with Steve Garry Duo at Singing Water Vineyards",
+         "venue": "Singing Water Vineyards", "area": "Comfort", "group": "Comfort", "category": "Music", "ticket": ""},
+        {"slug": "d", "date": "2026-12-28", "act": "Bob Schneider & Band", "venue": "The Pearl", "area": "San Antonio – Pearl",
+         "group": "North SA", "category": "Music", "ticket": "https://example.com/bob"},
+    ]
+    picks = catalog.weekend_spotlight(upcoming, featured, today=today, limit=3)
+    assert len(picks) == 3
+    assert picks[0]["slug"] == "featured-one"
+    slugs = [e["slug"] for e in picks]
+    assert len(set(slugs)) == 3
+    record = catalog.public_event_record(upcoming[1], "https://hillcountrybeat.com")
+    assert record["title"] == "Mel Garsek"
+    assert record["city"] == "Gruene"
+    assert record["url"] == "https://hillcountrybeat.com/event/a"
+    assert record["event_url"] == "https://example.com/mel"
+
+
 def test_gruene_tribe_parser_keeps_free_and_ticketed_shows():
     cfg = next(c for c in scraper.ICAL_VENUES if c["venue"] == "Gruene Hall")
     payload = json.loads((FIX / "gruene_tribe.json").read_text(encoding="utf-8"))
@@ -202,3 +231,4 @@ def test_gruene_raises_when_every_live_source_fails(monkeypatch):
     )
     assert health["Gruene Hall"]["status"] == "fallback"
     assert rows[0]["act"] == "Cached Show"
+

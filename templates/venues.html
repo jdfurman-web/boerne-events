@@ -10,8 +10,9 @@
     {% for v in venues %}
       <article class="venue-row">
         <div>
+          <p class="kicker">{{ v.town }}</p>
           <h2>{{ v.venue }}</h2>
-          <p>{{ v.town }} · {{ v.count }} upcoming</p>
+          <p>{{ v.count }} upcoming</p>
         </div>
         <div class="venue-meta">
           <span class="status {{ v.status }}">{{ v.status }}</span>

@@ -34,6 +34,11 @@ SOCIAL = {
 
 templates = Jinja2Templates(directory=str(BASE / "templates"))
 templates.env.filters["urlencode"] = lambda value: quote(str(value or ""), safe="")
+templates.env.globals["display_title"] = catalog.display_title
+templates.env.globals["city_for"] = catalog.city_for
+templates.env.globals["town_for"] = catalog.town_for
+templates.env.globals["is_free"] = catalog.is_free
+templates.env.globals["date_block"] = catalog.date_block
 _refresh_lock = threading.Lock()
 _scheduler = None
 log = logging.getLogger("hillcountrybeat")
@@ -87,6 +92,7 @@ def ctx(request: Request, **extra):
         "site_domain": SITE_DOMAIN,
         "social": SOCIAL,
         "today": today.isoformat(),
+        "issue_date": catalog.format_issue_date(today),
         "upcoming_count": len(upcoming),
         "towns": catalog.TOWNS,
         "chips": catalog.WHEN_CHIPS,
@@ -194,12 +200,24 @@ def home(request: Request, when: str = "", town: str = "", q: str = ""):
     if bucket:
         grouped.append((current, bucket))
     pretty_dates = {d: catalog.format_pretty_date(d) for d, _ in grouped}
+    day_rules = {d: catalog.format_day_rule(d) for d, _ in grouped}
+    date_blocks = {e["date"]: catalog.date_block(e["date"]) for e in filtered}
+    for event in featured:
+        date_blocks[event["date"]] = catalog.date_block(event["date"])
+    spotlight = catalog.weekend_spotlight(upcoming, featured, today=today, limit=3)
+    for event in spotlight:
+        date_blocks[event["date"]] = catalog.date_block(event["date"])
+    filters_active = bool(when or town or q)
     return render(
         request, "home.html",
         events=filtered,
         grouped=grouped,
         pretty_dates=pretty_dates,
+        day_rules=day_rules,
+        date_blocks=date_blocks,
         featured=featured,
+        spotlight=spotlight,
+        filters_active=filters_active,
         when=when,
         town=town,
         q=q,
@@ -209,6 +227,20 @@ def home(request: Request, when: str = "", town: str = "", q: str = ""):
         og_url=public_base(request) + "/",
         canonical=public_base(request) + "/",
     )
+
+
+@app.get("/events.json")
+def events_json(request: Request):
+    today = catalog.today_ct()
+    upcoming = store.upcoming_events(today)
+    base = public_base(request)
+    generated = db.get_meta("last_refresh") or dt.datetime.now(catalog.CT).isoformat(timespec="seconds")
+    payload = {
+        "generated_at": generated,
+        "count": len(upcoming),
+        "events": [catalog.public_event_record(event, base) for event in upcoming],
+    }
+    return JSONResponse(payload)
 
 
 @app.get("/event/{slug}.ics")
@@ -265,6 +297,8 @@ def event_page(request: Request, slug: str):
         event=event,
         pretty_date=catalog.format_pretty_date(event["date"]),
         town=catalog.town_for(event),
+        city=catalog.city_for(event),
+        date_block=catalog.date_block(event["date"]),
         ticket=catalog.safe_http_url(event.get("ticket") or ""),
         source=catalog.safe_http_url(event.get("source") or ""),
         jsonld=json_for_script(jsonld),
@@ -412,28 +446,46 @@ def sponsor_inquiry(
     return RedirectResponse("/sponsor?flash=Thanks.+We+will+follow+up+shortly.&kind=ok", status_code=303)
 
 
-def _admin_locked():
-    return HTMLResponse(
-        "<!doctype html><title>Admin locked</title><p>Admin is locked until ADMIN_TOKEN is set.</p>",
-        status_code=503,
+def _admin_locked(request: Request | None = None):
+    if request is None:
+        return HTMLResponse(
+            "<!doctype html><title>Admin locked</title><p>Admin is locked until ADMIN_TOKEN is set.</p>",
+            status_code=503,
+        )
+    return render(
+        request, "admin_gate.html", status_code=503,
+        gate_title="Admin is locked",
+        gate_lede="Set ADMIN_TOKEN to open the newsroom.",
+        show_login=False,
+        robots="noindex,nofollow",
+        og_title="Admin · Hill Country Beat",
     )
 
 
-def _admin_denied():
-    return HTMLResponse(
-        "<!doctype html><title>Admin</title><form method='post' action='/admin/login'>"
-        "<p>Enter the admin token.</p><input type='password' name='token'>"
-        "<button type='submit'>Unlock</button></form>",
-        status_code=401,
+def _admin_denied(request: Request | None = None):
+    if request is None:
+        return HTMLResponse(
+            "<!doctype html><title>Admin</title><form method='post' action='/admin/login'>"
+            "<p>Enter the admin token.</p><input type='password' name='token'>"
+            "<button type='submit'>Unlock</button></form>",
+            status_code=401,
+        )
+    return render(
+        request, "admin_gate.html", status_code=401,
+        gate_title="Admin",
+        gate_lede="Enter the admin token.",
+        show_login=True,
+        robots="noindex,nofollow",
+        og_title="Admin · Hill Country Beat",
     )
 
 
 @app.get("/admin", response_class=HTMLResponse)
 def admin(request: Request):
     if not admin_token():
-        return _admin_locked()
+        return _admin_locked(request)
     if not admin_ok(request):
-        return _admin_denied()
+        return _admin_denied(request)
     today = catalog.today_ct()
     events = store.upcoming_events(today)
     return render(
@@ -453,9 +505,9 @@ def admin(request: Request):
 @app.post("/admin/login")
 def admin_login(request: Request, token: str = Form("")):
     if not admin_token():
-        return _admin_locked()
+        return _admin_locked(request)
     if not token or not hmac.compare_digest(token, admin_token()):
-        return _admin_denied()
+        return _admin_denied(request)
     resp = RedirectResponse("/admin", status_code=303)
     resp.set_cookie(
         "hcb_admin",
@@ -471,9 +523,9 @@ def admin_login(request: Request, token: str = Form("")):
 @app.post("/admin/submissions/{sub_id}/approve")
 def admin_approve(request: Request, sub_id: int, token: str = Form("")):
     if not admin_token():
-        return _admin_locked()
+        return _admin_locked(request)
     if not admin_ok(request, token):
-        return _admin_denied()
+        return _admin_denied(request)
     store.approve_submission(sub_id)
     return RedirectResponse("/admin?flash=Submission+approved.&kind=ok", status_code=303)
 
@@ -481,9 +533,9 @@ def admin_approve(request: Request, sub_id: int, token: str = Form("")):
 @app.post("/admin/submissions/{sub_id}/reject")
 def admin_reject(request: Request, sub_id: int, token: str = Form("")):
     if not admin_token():
-        return _admin_locked()
+        return _admin_locked(request)
     if not admin_ok(request, token):
-        return _admin_denied()
+        return _admin_denied(request)
     store.reject_submission(sub_id)
     return RedirectResponse("/admin?flash=Submission+rejected.&kind=ok", status_code=303)
 
@@ -491,9 +543,9 @@ def admin_reject(request: Request, sub_id: int, token: str = Form("")):
 @app.post("/admin/events/{event_id}/feature")
 def admin_feature(request: Request, event_id: int, featured: str = Form("1"), token: str = Form("")):
     if not admin_token():
-        return _admin_locked()
+        return _admin_locked(request)
     if not admin_ok(request, token):
-        return _admin_denied()
+        return _admin_denied(request)
     ok, message = store.set_featured(event_id, featured == "1")
     kind = "ok" if ok else "err"
     return RedirectResponse("/admin?flash=" + message.replace(" ", "+") + "&kind=" + kind, status_code=303)
@@ -502,9 +554,9 @@ def admin_feature(request: Request, event_id: int, featured: str = Form("1"), to
 @app.get("/admin/subscribers.csv")
 def admin_csv(request: Request):
     if not admin_token():
-        return _admin_locked()
+        return _admin_locked(request)
     if not admin_ok(request):
-        return _admin_denied()
+        return _admin_denied(request)
     return Response(
         store.subscribers_csv(),
         media_type="text/csv; charset=utf-8",
@@ -515,9 +567,9 @@ def admin_csv(request: Request):
 @app.post("/admin/refresh")
 def admin_refresh(request: Request, token: str = Form("")):
     if not admin_token():
-        return _admin_locked()
+        return _admin_locked(request)
     if not admin_ok(request, token):
-        return _admin_denied()
+        return _admin_denied(request)
     result = run_refresh()
     if not result.get("ok"):
         return RedirectResponse("/admin?flash=Refresh+already+running.&kind=err", status_code=303)
