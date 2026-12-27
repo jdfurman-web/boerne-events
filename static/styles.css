@@ -45,11 +45,21 @@ a { color: var(--cedar); }
 }
 .mast-rule { height: 1px; background: var(--ink); opacity: 0.72; }
 .brand {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
   text-decoration: none;
   color: inherit;
   text-align: center;
   padding: 12px 0 10px;
+}
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  flex: 0 0 auto;
+  box-shadow: 0 0 0 1px rgba(31, 29, 26, 0.08);
 }
 .brand-name {
   font-family: var(--serif);
@@ -59,6 +69,27 @@ a { color: var(--cedar); }
   text-transform: uppercase;
   line-height: 0.95;
 }
+.mast-home { padding-top: 0; }
+.mast-home .mast-bar-top {
+  border-top: 0;
+  border-bottom: 1px solid var(--rule);
+  padding: 12px 0;
+}
+.mast-home .mast-kicker { margin: 14px 0 8px; }
+.brand-art {
+  display: block;
+  padding: 4px 0 8px;
+}
+.brand-art picture,
+.brand-art img {
+  display: block;
+  width: min(100%, 650px);
+  height: auto;
+  max-height: 260px;
+  margin: 0 auto;
+  object-fit: contain;
+}
+.mast-home .dateline { margin-top: 4px; }
 .dateline {
   display: flex;
   justify-content: space-between;
@@ -392,7 +423,21 @@ h2 { font-size: clamp(24px, 3vw, 34px); margin: 0 0 8px; }
 .health-table td.health-error { max-width: 28rem; word-break: break-word; }
 .foot { border-top: 1px solid var(--rule); margin-top: 40px; padding: 28px 0 40px; background: var(--paper-deep); }
 .foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 20px; }
-.foot-brand { font-family: var(--serif); font-size: 22px; margin: 0 0 8px; }
+.foot-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--serif);
+  font-size: 22px;
+  margin: 0 0 8px;
+}
+.foot-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  flex: 0 0 auto;
+  box-shadow: 0 0 0 1px rgba(31, 29, 26, 0.08);
+}
 .social { display: grid; gap: 6px; }
 .fine { color: var(--muted); font-size: 13px; }
 .empty { padding: 24px 0; color: var(--muted); }
@@ -409,6 +454,8 @@ h2 { font-size: clamp(24px, 3vw, 34px); margin: 0 0 8px; }
   .venue-meta { justify-content: flex-start; padding-top: 0; }
   .mast-bar, .dateline, .promo, .signup, .picks-form, .event-hero { display: grid; }
   .brand-name { letter-spacing: 0.04em; }
+  .brand-mark { width: 32px; height: 32px; }
+  .brand-art img { width: min(100%, 575px); max-height: 230px; }
   .hero { padding: 22px 0 8px; }
   h1 { font-size: 34px; }
   .lede { font-size: 16px; }
@@ -416,7 +463,9 @@ h2 { font-size: clamp(24px, 3vw, 34px); margin: 0 0 8px; }
 }
 @media (max-width: 420px) {
   .wrap { width: min(1120px, calc(100% - 24px)); }
-  .brand-name { font-size: 30px; }
+  .brand-name { font-size: 28px; }
+  .brand { gap: 8px; }
+  .brand-art img { width: 100%; max-height: 160px; }
   .spot-card h3, .card h3 { font-size: 22px; }
   .picks-band { padding: 18px 16px; }
 }

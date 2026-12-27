@@ -239,6 +239,47 @@ def test_seo_files(client):
     assert "Gruene Hall" in venues.text
 
 
+def test_brand_icons_and_share_card(client):
+    favicon = client.get("/favicon.ico")
+    assert favicon.status_code == 200
+    assert favicon.content[:4] == b"\x00\x00\x01\x00"
+    for path in (
+        "/static/favicon-32x32.png",
+        "/static/apple-touch-icon.png",
+        "/static/icon-512.png",
+        "/static/og-image.jpg",
+        "/static/hero-banner.webp",
+        "/static/hero-banner.jpg",
+        "/static/icon-96.webp",
+    ):
+        response = client.get(path)
+        assert response.status_code == 200, path
+        assert response.content, path
+
+    home = client.get("/")
+    assert home.status_code == 200
+    html = home.text
+    assert 'property="og:image"' in html
+    assert "/static/og-image.jpg" in html
+    assert 'property="og:image:width" content="1200"' in html
+    assert 'property="og:image:height" content="630"' in html
+    assert 'name="twitter:card" content="summary_large_image"' in html
+    assert 'name="twitter:image"' in html
+    assert 'rel="icon"' in html
+    assert 'rel="shortcut icon"' in html
+    assert 'rel="apple-touch-icon"' in html
+    assert "/static/favicon-32x32.png" in html
+    assert "/static/apple-touch-icon.png" in html
+    assert "/static/hero-banner.webp" in html
+    assert "hero-banner.jpg" in html
+
+    slug, _event = _first_slug(client)
+    event_page = client.get(f"/event/{slug}")
+    assert event_page.status_code == 200
+    assert "/static/og-image.jpg" in event_page.text
+    assert "/static/og.png" not in event_page.text
+
+
 def test_public_venues_directory_hides_scraper_health(client):
     db.execute(
         "UPDATE venue_health SET status = ?, error = ? WHERE venue = ?",

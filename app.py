@@ -56,7 +56,8 @@ def public_base(request: Request) -> str:
     configured = (os.environ.get("SITE_URL") or "").strip().rstrip("/")
     if configured:
         return configured
-    return str(request.base_url).rstrip("/")
+    fallback = str(request.base_url).rstrip("/")
+    return fallback or "https://hillcountrybeat.com"
 
 
 def json_for_script(data) -> str:
@@ -99,6 +100,7 @@ def ctx(request: Request, **extra):
         "towns": catalog.TOWNS,
         "chips": catalog.WHEN_CHIPS,
         "base_url": public_base(request),
+        "og_image": public_base(request) + "/static/og-image.jpg",
         "year": today.year,
         "flash": request.query_params.get("flash") or extra.pop("flash", ""),
         "flash_kind": "err" if (request.query_params.get("kind") or extra.pop("flash_kind", "ok")) == "err" else "ok",
@@ -283,7 +285,7 @@ def event_page(request: Request, slug: str):
             "name": event["venue"],
             "address": place["address"] or (catalog.town_for(event) + ", Texas"),
         },
-        "image": [public_base(request) + "/static/og.png"],
+        "image": [public_base(request) + "/static/og-image.jpg"],
         "description": description,
         "url": page,
         "organizer": {"@type": "Organization", "name": event["venue"], "url": page},
