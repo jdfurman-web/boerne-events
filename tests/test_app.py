@@ -210,6 +210,18 @@ def test_events_json_upcoming_feed(client):
     assert "HILL COUNTRY BEAT" in home.text or "Hill Country Beat" in home.text
 
 
+def test_public_contact_email(client):
+    old_email = "hello@" + "hillcountrybeat.com"
+    new_email = "info@hillcountrybeat.com"
+    for path in ("/", "/sponsor", "/submit", "/venues"):
+        response = client.get(path)
+        assert response.status_code == 200
+        html = response.text
+        assert new_email in html
+        assert f"mailto:{new_email}" in html
+        assert old_email not in html.lower()
+
+
 def test_seo_files(client):
     robots = client.get("/robots.txt")
     assert robots.status_code == 200

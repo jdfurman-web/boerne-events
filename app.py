@@ -26,6 +26,7 @@ import store
 BASE = pathlib.Path(__file__).parent
 SITE_NAME = "Hill Country Beat"
 SITE_DOMAIN = "hillcountrybeat.com"
+CONTACT_EMAIL = "info@hillcountrybeat.com"
 SOCIAL = {
     "x": "https://x.com/hillcountrybeat",
     "instagram": "https://instagram.com/hillcountrybeat",
@@ -90,6 +91,7 @@ def ctx(request: Request, **extra):
         "request": request,
         "site_name": SITE_NAME,
         "site_domain": SITE_DOMAIN,
+        "contact_email": CONTACT_EMAIL,
         "social": SOCIAL,
         "today": today.isoformat(),
         "issue_date": catalog.format_issue_date(today),
