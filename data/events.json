@@ -1,95 +1,95 @@
 {
-  "generated": "2026-12-27T07:16:10-06:00",
+  "generated": "2026-12-27T08:37:22-06:00",
   "timezone": "America/Chicago",
   "window": {
     "start": "2026-12-27",
     "end": "2027-02-15",
     "days": 50
   },
-  "count": 131,
+  "count": 201,
   "venue_health": {
     "Gruene Hall": {
-      "status": "fallback",
-      "count": 10,
-      "last_ok": null,
-      "error": "blocked by bot challenge (403) for https://gruenehall.com/events/"
+      "status": "ok",
+      "count": 80,
+      "last_ok": "2026-12-27T08:37:22-06:00",
+      "error": null
     },
     "Brauntex Theatre": {
       "status": "ok",
       "count": 13,
-      "last_ok": "2026-12-27T07:16:10-06:00",
+      "last_ok": "2026-12-27T08:37:22-06:00",
       "error": null
     },
     "The Pearl": {
       "status": "ok",
       "count": 4,
-      "last_ok": "2026-12-27T07:16:10-06:00",
+      "last_ok": "2026-12-27T08:37:22-06:00",
       "error": null
     },
     "The Bevy Hotel": {
       "status": "ok",
       "count": 0,
-      "last_ok": "2026-12-27T07:16:10-06:00",
+      "last_ok": "2026-12-27T08:37:22-06:00",
       "error": null
     },
     "Singing Water Vineyards": {
       "status": "ok",
       "count": 12,
-      "last_ok": "2026-12-27T07:16:10-06:00",
+      "last_ok": "2026-12-27T08:37:22-06:00",
       "error": null
     },
     "Krause's Cafe": {
       "status": "ok",
       "count": 22,
-      "last_ok": "2026-12-27T07:16:10-06:00",
+      "last_ok": "2026-12-27T08:37:22-06:00",
       "error": null
     },
     "Cocky Rooster Bar": {
       "status": "ok",
       "count": 4,
-      "last_ok": "2026-12-27T07:16:10-06:00",
+      "last_ok": "2026-12-27T08:37:22-06:00",
       "error": null
     },
     "8th Street Market": {
       "status": "ok",
       "count": 0,
-      "last_ok": "2026-12-27T07:16:10-06:00",
+      "last_ok": "2026-12-27T08:37:22-06:00",
       "error": null
     },
     "Bending Branch Winery": {
       "status": "ok",
       "count": 0,
-      "last_ok": "2026-12-27T07:16:10-06:00",
+      "last_ok": "2026-12-27T08:37:22-06:00",
       "error": null
     },
     "John T. Floore's Country Store": {
       "status": "ok",
       "count": 12,
-      "last_ok": "2026-12-27T07:16:10-06:00",
+      "last_ok": "2026-12-27T08:37:22-06:00",
       "error": null
     },
     "Sam's Burger Joint": {
       "status": "ok",
       "count": 39,
-      "last_ok": "2026-12-27T07:16:10-06:00",
+      "last_ok": "2026-12-27T08:37:22-06:00",
       "error": null
     },
     "Free Roam Brewing Company": {
       "status": "ok",
       "count": 8,
-      "last_ok": "2026-12-27T07:16:10-06:00",
+      "last_ok": "2026-12-27T08:37:22-06:00",
       "error": null
     },
     "Shopping with Siobhain": {
-      "status": "ok",
+      "status": "fallback",
       "count": 3,
       "last_ok": "2026-12-27T07:16:10-06:00",
-      "error": null
+      "error": "HTTPSConnectionPool(host='shoppingwithsiobhain.com', port=443): Max retries exceeded with url: /events (Caused by SSLError(SSLEOFError(8, '[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1000)')))"
     },
     "Whitewater Amphitheater": {
       "status": "ok",
       "count": 0,
-      "last_ok": "2026-12-27T07:16:10-06:00",
+      "last_ok": "2026-12-27T08:37:22-06:00",
       "error": null
     },
     "Tapatio Springs Resort": {
@@ -101,13 +101,13 @@
     "Cave Without a Name": {
       "status": "ok",
       "count": 2,
-      "last_ok": "2026-12-27T07:16:10-06:00",
+      "last_ok": "2026-12-27T08:37:22-06:00",
       "error": null
     },
     "Boerne Market Days": {
       "status": "ok",
       "count": 2,
-      "last_ok": "2026-12-27T07:16:10-06:00",
+      "last_ok": "2026-12-27T08:37:22-06:00",
       "error": null
     }
   },
@@ -179,9 +179,9 @@
       "category": "Music",
       "act": "Lance Roark with special guest Ellis Bullard",
       "time": "8pm",
-      "ticket": "https://gruenehall.com/event/lance-roark/",
+      "ticket": "https://www.prekindle.com/event/64192-lance-roark-new-braunfels?_kx=p-ByuyBnqCEdCWURiCaaPQ.TGrvi9",
       "source": "https://gruenehall.com/events/",
-      "price": "Ticketed",
+      "price": "$15",
       "group": "Gruene / New Braunfels"
     },
     {
@@ -289,7 +289,7 @@
       "time": "8pm",
       "ticket": "https://gruenehall.com/event/two-ton-tuesday-holiday-show-7/",
       "source": "https://gruenehall.com/events/",
-      "price": "Free",
+      "price": "$15",
       "group": "Gruene / New Braunfels"
     },
     {
@@ -359,9 +359,9 @@
       "category": "Music",
       "act": "Cody Canada & The Departed",
       "time": "8pm",
-      "ticket": "https://gruenehall.com/event/cody-canada-the-departed-6/",
+      "ticket": "https://www.prekindle.com/event/73816-cody-canada-and-the-departed-new-braunfels",
       "source": "https://gruenehall.com/events/",
-      "price": "Ticketed",
+      "price": "$25",
       "group": "Gruene / New Braunfels"
     },
     {
@@ -381,11 +381,11 @@
       "venue": "Gruene Hall",
       "area": "Gruene",
       "category": "Music",
-      "act": "New Year's Eve Countdown with Pat Green",
+      "act": "New Year’s Eve Countdown with Pat Green",
       "time": "10pm",
-      "ticket": "https://gruenehall.com/event/new-years-eve-countdown-with-pat-green/",
+      "ticket": "https://www.prekindle.com/event/39729-new-years-eve-countdown-with-pat-green-new-braunfels",
       "source": "https://gruenehall.com/events/",
-      "price": "Ticketed",
+      "price": "$95",
       "group": "Gruene / New Braunfels"
     },
     {
@@ -417,11 +417,11 @@
       "venue": "Gruene Hall",
       "area": "Gruene",
       "category": "Music",
-      "act": "New Year's Eve with Pat Green (Early Show)",
+      "act": "New Year’s Eve with Pat Green (Early Show)",
       "time": "6pm",
-      "ticket": "https://gruenehall.com/event/new-years-eve-with-pat-green-early-show-3/",
+      "ticket": "https://www.prekindle.com/event/37529-new-years-eve-with-pat-green-early-show-new-braunfels",
       "source": "https://gruenehall.com/events/",
-      "price": "Ticketed",
+      "price": "$95",
       "group": "Gruene / New Braunfels"
     },
     {
@@ -474,6 +474,54 @@
     },
     {
       "date": "2027-01-01",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Hair of the Dog Day",
+      "time": "11am",
+      "ticket": "https://gruenehall.com/event/hair-of-the-dog-day-5/",
+      "source": "https://gruenehall.com/events/",
+      "price": "",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-01",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Hannah Swann",
+      "time": "11am",
+      "ticket": "https://gruenehall.com/event/hannah-swann-2/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-01",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Guy Forsyth",
+      "time": "2pm",
+      "ticket": "https://gruenehall.com/event/guy-forsyth-7/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-01",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Dynamite El Dorado",
+      "time": "5pm",
+      "ticket": "https://gruenehall.com/event/dynamite-el-dorado/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-01",
       "venue": "Krause's Cafe",
       "area": "New Braunfels",
       "category": "Music",
@@ -481,6 +529,18 @@
       "time": "6pm",
       "ticket": "https://krausescafe.com/event/x-factory/",
       "source": "https://krausescafe.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-01",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Red Iron Push",
+      "time": "8pm",
+      "ticket": "https://gruenehall.com/event/red-iron-push-26/",
+      "source": "https://gruenehall.com/events/",
       "price": "Free",
       "group": "Gruene / New Braunfels"
     },
@@ -505,6 +565,30 @@
       "time": "11:30am",
       "ticket": "https://krausescafe.com/event/bucksnort-boogie-boys-2/",
       "source": "https://krausescafe.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-02",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Andi Holleman",
+      "time": "11am",
+      "ticket": "https://gruenehall.com/event/andi-holleman-8/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-02",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Broken Arrow Band",
+      "time": "1pm",
+      "ticket": "https://gruenehall.com/event/broken-arrow-band-4/",
+      "source": "https://gruenehall.com/events/",
       "price": "Free",
       "group": "Gruene / New Braunfels"
     },
@@ -546,6 +630,18 @@
     },
     {
       "date": "2027-01-02",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "David Lewis",
+      "time": "9pm",
+      "ticket": "https://www.prekindle.com/event/65175-david-lewis-new-braunfels",
+      "source": "https://gruenehall.com/events/",
+      "price": "$15",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-02",
       "venue": "Sam's Burger Joint",
       "area": "San Antonio – near Pearl",
       "category": "Music",
@@ -555,6 +651,18 @@
       "source": "https://samsburgerjoint.com/calendar/",
       "price": "$10.00-$70.00",
       "group": "North SA"
+    },
+    {
+      "date": "2027-01-03",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Allan Hendrickson",
+      "time": "11:30am",
+      "ticket": "https://gruenehall.com/event/allan-hendrickson-17/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
     },
     {
       "date": "2027-01-03",
@@ -582,6 +690,18 @@
     },
     {
       "date": "2027-01-03",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Hot Club of Cowtown",
+      "time": "3pm",
+      "ticket": "https://gruenehall.com/event/hot-club-of-cowtown-8/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-03",
       "venue": "Krause's Cafe",
       "area": "New Braunfels",
       "category": "Music",
@@ -589,6 +709,18 @@
       "time": "3pm",
       "ticket": "https://krausescafe.com/event/phil-luna/",
       "source": "https://krausescafe.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-03",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Soul Sessions",
+      "time": "6:30pm",
+      "ticket": "https://gruenehall.com/event/soul-sessions-23/",
+      "source": "https://gruenehall.com/events/",
       "price": "Free",
       "group": "Gruene / New Braunfels"
     },
@@ -603,6 +735,18 @@
       "source": "https://samsburgerjoint.com/calendar/",
       "price": "Ticketed",
       "group": "North SA"
+    },
+    {
+      "date": "2027-01-04",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Bret Graham",
+      "time": "6pm",
+      "ticket": "https://gruenehall.com/event/bret-graham-157/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
     },
     {
       "date": "2027-01-04",
@@ -629,6 +773,18 @@
       "group": "Comfort"
     },
     {
+      "date": "2027-01-05",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Slim Bawb",
+      "time": "6pm",
+      "ticket": "https://gruenehall.com/event/slim-bawb-13/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
       "date": "2027-01-06",
       "venue": "Krause's Cafe",
       "area": "New Braunfels",
@@ -637,6 +793,18 @@
       "time": "6pm",
       "ticket": "https://krausescafe.com/event/off-the-grid/",
       "source": "https://krausescafe.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-06",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "The Georges",
+      "time": "7pm",
+      "ticket": "https://gruenehall.com/event/the-georges-113/",
+      "source": "https://gruenehall.com/events/",
       "price": "Free",
       "group": "Gruene / New Braunfels"
     },
@@ -651,6 +819,18 @@
       "source": "https://samsburgerjoint.com/calendar/",
       "price": "$10.00-$100.00",
       "group": "North SA"
+    },
+    {
+      "date": "2027-01-07",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Westbound Hearts",
+      "time": "6pm",
+      "ticket": "https://gruenehall.com/event/westbound-hearts/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
     },
     {
       "date": "2027-01-07",
@@ -690,6 +870,18 @@
     },
     {
       "date": "2027-01-08",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Huser Brothers",
+      "time": "8pm",
+      "ticket": "https://www.prekindle.com/event/44325-huser-brothers-new-braunfels",
+      "source": "https://gruenehall.com/events/",
+      "price": "$20",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-08",
       "venue": "Sam's Burger Joint",
       "area": "San Antonio – near Pearl",
       "category": "Music",
@@ -709,6 +901,30 @@
       "time": "11:30am",
       "ticket": "https://krausescafe.com/event/monte-good-2/",
       "source": "https://krausescafe.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-09",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Lane O’Neal",
+      "time": "11am",
+      "ticket": "https://gruenehall.com/event/lane-oneal/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-09",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Eric Demmer",
+      "time": "1pm",
+      "ticket": "https://gruenehall.com/event/eric-demmer-13/",
+      "source": "https://gruenehall.com/events/",
       "price": "Free",
       "group": "Gruene / New Braunfels"
     },
@@ -750,6 +966,18 @@
     },
     {
       "date": "2027-01-09",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Sammy Arriaga",
+      "time": "9pm",
+      "ticket": "https://www.prekindle.com/event/65494-sammy-arriaga-new-braunfels",
+      "source": "https://gruenehall.com/events/",
+      "price": "$20",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-09",
       "venue": "Sam's Burger Joint",
       "area": "San Antonio – near Pearl",
       "category": "Music",
@@ -759,6 +987,18 @@
       "source": "https://samsburgerjoint.com/calendar/",
       "price": "$10.00-$200.00",
       "group": "North SA"
+    },
+    {
+      "date": "2027-01-10",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Funky Foot",
+      "time": "11:30am",
+      "ticket": "https://gruenehall.com/event/funky-foot/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
     },
     {
       "date": "2027-01-10",
@@ -786,6 +1026,18 @@
     },
     {
       "date": "2027-01-10",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Weston Ripps",
+      "time": "3pm",
+      "ticket": "https://gruenehall.com/event/weston-ripps/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-10",
       "venue": "Krause's Cafe",
       "area": "New Braunfels",
       "category": "Music",
@@ -793,6 +1045,18 @@
       "time": "3pm",
       "ticket": "https://krausescafe.com/event/elysha-lemaster-2/",
       "source": "https://krausescafe.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-10",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Bo Brumble",
+      "time": "6:30pm",
+      "ticket": "https://gruenehall.com/event/bo-brumble/",
+      "source": "https://gruenehall.com/events/",
       "price": "Free",
       "group": "Gruene / New Braunfels"
     },
@@ -807,6 +1071,42 @@
       "source": "https://samsburgerjoint.com/calendar/",
       "price": "Ticketed",
       "group": "North SA"
+    },
+    {
+      "date": "2027-01-11",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Marc Sauceda",
+      "time": "6pm",
+      "ticket": "https://gruenehall.com/event/marc-sauceda-11/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-12",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Closed for a Private Event",
+      "time": "3pm",
+      "ticket": "https://gruenehall.com/event/closed-for-a-private-event-3/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-13",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Austin Gilliam",
+      "time": "6pm",
+      "ticket": "https://gruenehall.com/event/austin-gilliam-14/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
     },
     {
       "date": "2027-01-13",
@@ -831,6 +1131,18 @@
       "source": "https://samsburgerjoint.com/calendar/",
       "price": "$10.00-$70.00",
       "group": "North SA"
+    },
+    {
+      "date": "2027-01-14",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Alan Hendrickson Band",
+      "time": "6pm",
+      "ticket": "https://gruenehall.com/event/alan-hendrickson-band-2/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
     },
     {
       "date": "2027-01-14",
@@ -894,6 +1206,18 @@
     },
     {
       "date": "2027-01-15",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Kruse Brothers",
+      "time": "8pm",
+      "ticket": "https://www.prekindle.com/event/75266-kruse-brothers-new-braunfels",
+      "source": "https://gruenehall.com/events/",
+      "price": "$20",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-15",
       "venue": "John T. Floore's Country Store",
       "area": "Helotes",
       "category": "Music",
@@ -925,6 +1249,30 @@
       "time": "11:30am",
       "ticket": "https://krausescafe.com/event/luke-leverett-2/",
       "source": "https://krausescafe.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-16",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Bo Phillips",
+      "time": "1pm",
+      "ticket": "https://gruenehall.com/event/bo-phillips-24/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-16",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Bo Phillips Band",
+      "time": "1pm",
+      "ticket": "https://gruenehall.com/event/bo-phillips-band-20/",
+      "source": "https://gruenehall.com/events/",
       "price": "Free",
       "group": "Gruene / New Braunfels"
     },
@@ -990,6 +1338,18 @@
     },
     {
       "date": "2027-01-16",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Cole Phillips: The Drunk Enough to Tour Tour",
+      "time": "9pm",
+      "ticket": "https://www.prekindle.com/event/88158-cole-phillips-new-braunfels",
+      "source": "https://gruenehall.com/events/",
+      "price": "$20",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-16",
       "venue": "Sam's Burger Joint",
       "area": "San Antonio – near Pearl",
       "category": "Music",
@@ -1014,6 +1374,18 @@
     },
     {
       "date": "2027-01-17",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Linda Gail Lewis",
+      "time": "11:30am",
+      "ticket": "https://gruenehall.com/event/linda-gail-lewis-19/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-17",
       "venue": "Singing Water Vineyards",
       "area": "Comfort",
       "category": "Music",
@@ -1023,6 +1395,30 @@
       "source": "https://theboernelife.com/venue/singing-water-vineyards/",
       "price": "",
       "group": "Comfort"
+    },
+    {
+      "date": "2027-01-17",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Bret Graham",
+      "time": "3pm",
+      "ticket": "https://gruenehall.com/event/bret-graham-158/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-17",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Bo Brumble Trio",
+      "time": "6:30pm",
+      "ticket": "https://gruenehall.com/event/bo-brumble-trio/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
     },
     {
       "date": "2027-01-17",
@@ -1050,6 +1446,18 @@
     },
     {
       "date": "2027-01-18",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Bret Graham",
+      "time": "6pm",
+      "ticket": "https://gruenehall.com/event/bret-graham-159/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-18",
       "venue": "Krause's Cafe",
       "area": "New Braunfels",
       "category": "Festival/Market",
@@ -1057,6 +1465,18 @@
       "time": "6pm",
       "ticket": "https://krausescafe.com/event/karaoke-night-2/",
       "source": "https://krausescafe.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-19",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Dave Orr Band",
+      "time": "6pm",
+      "ticket": "https://gruenehall.com/event/dave-orr-band-5/",
+      "source": "https://gruenehall.com/events/",
       "price": "Free",
       "group": "Gruene / New Braunfels"
     },
@@ -1086,6 +1506,18 @@
     },
     {
       "date": "2027-01-20",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "The Georges",
+      "time": "7pm",
+      "ticket": "https://gruenehall.com/event/the-georges-115/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-20",
       "venue": "Sam's Burger Joint",
       "area": "San Antonio – near Pearl",
       "category": "Music",
@@ -1109,6 +1541,30 @@
       "group": "Gruene / New Braunfels"
     },
     {
+      "date": "2027-01-21",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Travis Snider & The Stand In’s",
+      "time": "7pm",
+      "ticket": "https://gruenehall.com/event/travis-snider-the-stand-ins/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-21",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Justin Van-Sant",
+      "time": "8:30pm",
+      "ticket": "https://gruenehall.com/event/justin-van-sant/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
       "date": "2027-01-22",
       "venue": "Free Roam Brewing Company",
       "area": "Boerne",
@@ -1119,6 +1575,18 @@
       "source": "https://www.freeroambrewing.com/events",
       "price": "Free",
       "group": "Boerne"
+    },
+    {
+      "date": "2027-01-22",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Pecos & The Rooftops",
+      "time": "8pm",
+      "ticket": "https://www.prekindle.com/event/66268-pecos-and-the-rooftops-new-braunfels",
+      "source": "https://gruenehall.com/events/",
+      "price": "$30",
+      "group": "Gruene / New Braunfels"
     },
     {
       "date": "2027-01-22",
@@ -1143,6 +1611,30 @@
       "source": "https://samsburgerjoint.com/calendar/",
       "price": "$10.00-$120.00",
       "group": "North SA"
+    },
+    {
+      "date": "2027-01-23",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Tasman Sharp",
+      "time": "11am",
+      "ticket": "https://gruenehall.com/event/tasman-sharp-3/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-23",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Jackson Avenue Band",
+      "time": "1pm",
+      "ticket": "https://gruenehall.com/event/jackson-avenue-band-9/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
     },
     {
       "date": "2027-01-23",
@@ -1182,6 +1674,18 @@
     },
     {
       "date": "2027-01-23",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Pecos & The Rooftops",
+      "time": "9pm",
+      "ticket": "https://www.prekindle.com/event/33917-pecos-and-the-rooftops-new-braunfels",
+      "source": "https://gruenehall.com/events/",
+      "price": "$30",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-23",
       "venue": "John T. Floore's Country Store",
       "area": "Helotes",
       "category": "Music",
@@ -1203,6 +1707,42 @@
       "source": "https://samsburgerjoint.com/calendar/",
       "price": "$10.00-$90.00",
       "group": "North SA"
+    },
+    {
+      "date": "2027-01-24",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Matthew Robinson",
+      "time": "11:30am",
+      "ticket": "https://gruenehall.com/event/matthew-robinson/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-24",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Joe Blake",
+      "time": "3pm",
+      "ticket": "https://gruenehall.com/event/joe-blake/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-24",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Foster & Quinn",
+      "time": "6:30pm",
+      "ticket": "https://gruenehall.com/event/foster-quinn-7/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
     },
     {
       "date": "2027-01-24",
@@ -1229,6 +1769,30 @@
       "group": "North SA"
     },
     {
+      "date": "2027-01-25",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Paige Price",
+      "time": "6pm",
+      "ticket": "https://gruenehall.com/event/paige-price-4/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-26",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "River Town Relics",
+      "time": "6pm",
+      "ticket": "https://gruenehall.com/event/river-town-relics-9/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
       "date": "2027-01-26",
       "venue": "Sam's Burger Joint",
       "area": "San Antonio – near Pearl",
@@ -1242,6 +1806,30 @@
     },
     {
       "date": "2027-01-27",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Closed for a Private Event",
+      "time": "10am",
+      "ticket": "https://gruenehall.com/event/closed-for-a-private-event-2/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-27",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Jordan Minor",
+      "time": "6pm",
+      "ticket": "https://gruenehall.com/event/jordan-minor-4/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-27",
       "venue": "Sam's Burger Joint",
       "area": "San Antonio – near Pearl",
       "category": "Music",
@@ -1251,6 +1839,18 @@
       "source": "https://samsburgerjoint.com/calendar/",
       "price": "Ticketed",
       "group": "North SA"
+    },
+    {
+      "date": "2027-01-28",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Hannah Swann",
+      "time": "6pm",
+      "ticket": "https://gruenehall.com/event/hannah-swann-3/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
     },
     {
       "date": "2027-01-28",
@@ -1314,6 +1914,18 @@
     },
     {
       "date": "2027-01-29",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Matt Kirk and The Güeyfarers",
+      "time": "8pm",
+      "ticket": "https://www.prekindle.com/event/55645-matt-kirk-and-the-geyfarers-new-braunfels",
+      "source": "https://gruenehall.com/events/",
+      "price": "$15",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-29",
       "venue": "Sam's Burger Joint",
       "area": "San Antonio – near Pearl",
       "category": "Music",
@@ -1326,6 +1938,30 @@
     },
     {
       "date": "2027-01-30",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Ryan St. Clair",
+      "time": "11am",
+      "ticket": "https://gruenehall.com/event/ryan-st-clair/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-30",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Red Iron Push",
+      "time": "1pm",
+      "ticket": "https://gruenehall.com/event/red-iron-push-27/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-30",
       "venue": "Brauntex Theatre",
       "area": "New Braunfels",
       "category": "Music",
@@ -1334,6 +1970,18 @@
       "ticket": "https://brauntex.org/event/a-tribute-to-the-piano-men-jerry-lee-elton-joel-and-more/",
       "source": "https://brauntex.org/events/",
       "price": "",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-30",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Carson Jeffrey",
+      "time": "9pm",
+      "ticket": "https://www.prekindle.com/event/23382-carson-jeffrey-new-braunfels?_kx=p-ByuyBnqCEdCWURiCaaPQ.TGrvi9",
+      "source": "https://gruenehall.com/events/",
+      "price": "$20",
       "group": "Gruene / New Braunfels"
     },
     {
@@ -1362,6 +2010,42 @@
     },
     {
       "date": "2027-01-31",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Kathy Murray & The Kilowatts",
+      "time": "11:30am",
+      "ticket": "https://gruenehall.com/event/kathy-murray-the-kilowatts-3/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-31",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Kenny Grimes & Friends",
+      "time": "3pm",
+      "ticket": "https://gruenehall.com/event/kenny-grimes-friends/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-31",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Todd Freeman Band",
+      "time": "6:30pm",
+      "ticket": "https://gruenehall.com/event/todd-freeman-band/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-01-31",
       "venue": "Sam's Burger Joint",
       "area": "San Antonio – near Pearl",
       "category": "Music",
@@ -1371,6 +2055,18 @@
       "source": "https://samsburgerjoint.com/calendar/",
       "price": "$10.00-$50.00",
       "group": "North SA"
+    },
+    {
+      "date": "2027-02-01",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Bret Graham",
+      "time": "6pm",
+      "ticket": "https://gruenehall.com/event/bret-graham-160/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
     },
     {
       "date": "2027-02-01",
@@ -1385,6 +2081,30 @@
       "group": "Gruene / New Braunfels"
     },
     {
+      "date": "2027-02-02",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Chris Ruest",
+      "time": "6pm",
+      "ticket": "https://gruenehall.com/event/chris-ruest-16/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-02-03",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "The Georges",
+      "time": "7pm",
+      "ticket": "https://gruenehall.com/event/the-georges-116/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
       "date": "2027-02-03",
       "venue": "Sam's Burger Joint",
       "area": "San Antonio – near Pearl",
@@ -1395,6 +2115,18 @@
       "source": "https://samsburgerjoint.com/calendar/",
       "price": "$10.00-$100.00",
       "group": "North SA"
+    },
+    {
+      "date": "2027-02-04",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Dusty Moats",
+      "time": "6pm",
+      "ticket": "https://gruenehall.com/event/dusty-moats-5/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
     },
     {
       "date": "2027-02-04",
@@ -1434,6 +2166,18 @@
     },
     {
       "date": "2027-02-05",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Zach John King: Get to Drinkin’ Tour",
+      "time": "8pm",
+      "ticket": "https://www.prekindle.com/event/48279-zach-john-king-get-to-drinkin-tour-new-braunfels",
+      "source": "https://gruenehall.com/events/",
+      "price": "$20",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-02-05",
       "venue": "John T. Floore's Country Store",
       "area": "Helotes",
       "category": "Music",
@@ -1458,6 +2202,30 @@
     },
     {
       "date": "2027-02-06",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "James Wesley Smith",
+      "time": "11am",
+      "ticket": "https://gruenehall.com/event/james-wesley-smith/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-02-06",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Truck Stop Gamblers",
+      "time": "1pm",
+      "ticket": "https://gruenehall.com/event/truck-stop-gamblers-4/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-02-06",
       "venue": "Brauntex Theatre",
       "area": "New Braunfels",
       "category": "Theater/Arts",
@@ -1466,6 +2234,18 @@
       "ticket": "https://brauntex.org/event/uptown-a-celebration-of-motown-soul/",
       "source": "https://brauntex.org/events/",
       "price": "",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-02-06",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Austin Meade",
+      "time": "9pm",
+      "ticket": "https://www.prekindle.com/event/27575-austin-meade-new-braunfels",
+      "source": "https://gruenehall.com/events/",
+      "price": "$25",
       "group": "Gruene / New Braunfels"
     },
     {
@@ -1491,6 +2271,42 @@
       "source": "https://www.prekindle.com/events/john-t-floores-country-store",
       "price": "Ticketed",
       "group": "Helotes"
+    },
+    {
+      "date": "2027-02-07",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Shelby Rae Marshall",
+      "time": "11:30am",
+      "ticket": "https://gruenehall.com/event/shelby-rae-marshall-2/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-02-07",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Heath Walker",
+      "time": "3pm",
+      "ticket": "https://gruenehall.com/event/heath-walker-8/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-02-07",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "The Junior Gordan Band",
+      "time": "6:30pm",
+      "ticket": "https://gruenehall.com/event/the-junior-gordan-band/",
+      "source": "https://gruenehall.com/events/",
+      "price": "Free",
+      "group": "Gruene / New Braunfels"
     },
     {
       "date": "2027-02-07",
@@ -1566,6 +2382,18 @@
     },
     {
       "date": "2027-02-12",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Bleu Edmondson",
+      "time": "8pm",
+      "ticket": "https://www.prekindle.com/event/44428-bleu-edmondson-new-braunfels?_kx=p-ByuyBnqCEdCWURiCaaPQ.TGrvi9",
+      "source": "https://gruenehall.com/events/",
+      "price": "$20",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-02-12",
       "venue": "Sam's Burger Joint",
       "area": "San Antonio – near Pearl",
       "category": "Music",
@@ -1610,6 +2438,18 @@
       "ticket": "https://brauntex.org/event/gino-vannelli/",
       "source": "https://brauntex.org/events/",
       "price": "",
+      "group": "Gruene / New Braunfels"
+    },
+    {
+      "date": "2027-02-13",
+      "venue": "Gruene Hall",
+      "area": "Gruene",
+      "category": "Music",
+      "act": "Bri Bagwell with special guest PAACK",
+      "time": "9pm",
+      "ticket": "https://www.prekindle.com/event/18193-bri-bagwell-with-special-guest-paack-new-braunfels?_kx=p-ByuyBnqCEdCWURiCaaPQ.TGrvi9",
+      "source": "https://gruenehall.com/events/",
+      "price": "$25",
       "group": "Gruene / New Braunfels"
     },
     {
