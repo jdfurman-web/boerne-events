@@ -430,7 +430,7 @@ def test_admin_shows_venue_health_table(client):
 def test_all_tracked_venues_have_verified_addresses_and_directions():
     import scraper
 
-    assert len(scraper.TRACKED_VENUES) == 17
+    assert len(scraper.TRACKED_VENUES) == 19
     for venue in scraper.TRACKED_VENUES:
         place = store.venue_record(venue)
         assert place["address"], venue

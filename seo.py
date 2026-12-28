@@ -12,26 +12,26 @@ CT = ZoneInfo("America/Chicago")
 HOME_TITLE = "Texas Hill Country Live Music & Events Calendar | Hill Country Beat"
 HOME_DESCRIPTION = (
     "Upcoming live music, concerts, festivals, and markets in Boerne, Comfort, "
-    "Gruene, New Braunfels, Helotes, and North San Antonio, updated daily."
+    "Gruene, New Braunfels, Helotes, Bandera, and North San Antonio, updated daily."
 )
 VENUES_TITLE = "Texas Hill Country Music Venues & Stages | Hill Country Beat"
 VENUES_DESCRIPTION = (
     "Browse Texas Hill Country music venues and stages in Boerne, Comfort, Gruene, "
-    "New Braunfels, Helotes, and North San Antonio, with addresses and show lists."
+    "New Braunfels, Helotes, Bandera, and North San Antonio, with addresses and show lists."
 )
 SUBMIT_TITLE = "Submit a Hill Country Event | Hill Country Beat"
 SUBMIT_DESCRIPTION = (
     "Submit a Hill Country event for editorial review: live music, markets, theater, "
-    "and community listings from Boerne, Comfort, Gruene, and Helotes."
+    "and community listings from Boerne, Comfort, Gruene, Helotes, and Bandera."
 )
 
 HOME_INTRO = (
     "Hill Country Beat is the daily calendar for live music, concerts, festivals, "
     "markets, and theater across Boerne, Comfort, Gruene, New Braunfels, Helotes, "
-    "and North San Antonio. Flagship stages include Gruene Hall, John T. Floore's "
-    "Country Store, Krause's Cafe, Singing Water Vineyards, Free Roam Brewing, and "
-    "Sam's Burger Joint. Open a town page for local listings, weekend shows, and "
-    "free events worth the drive."
+    "Bandera, and North San Antonio. Flagship stages include Gruene Hall, John T. "
+    "Floore's Country Store, Krause's Cafe, Singing Water Vineyards, Free Roam "
+    "Brewing, and Sam's Burger Joint. Open a town page for local listings, weekend "
+    "shows, and free events worth the drive."
 )
 
 LANDING_TOWNS = [
@@ -121,6 +121,23 @@ LANDING_TOWNS = [
         ),
     },
     {
+        "slug": "bandera",
+        "label": "Bandera",
+        "group": "Bandera",
+        "title": "Bandera TX Live Music & Events Calendar | Hill Country Beat",
+        "description": (
+            "Live country music, honky-tonks, and weekend events in Bandera, TX — including "
+            "11th Street Cowboy Bar and Flying L Ranch."
+        ),
+        "h1": "Bandera live music and events",
+        "intro": (
+            "Bandera is the Cowboy Capital of the World, a Hill Country town built around "
+            "honky-tonks, dance halls, and weekend country music. 11th Street Cowboy Bar and "
+            "Flying L Ranch Resort's Wild West Bar & Grill anchor the local listings. Check "
+            "tonight, this weekend, or free shows before you head west."
+        ),
+    },
+    {
         "slug": "north-sa",
         "label": "North SA",
         "group": "North SA",
@@ -173,6 +190,7 @@ def landing_slug_for(event: dict) -> str:
         "Boerne": "boerne",
         "Comfort": "comfort",
         "Helotes": "helotes",
+        "Bandera": "bandera",
         "North SA": "north-sa",
         "Gruene / New Braunfels": "gruene",
     }
@@ -404,7 +422,7 @@ def llms_txt(base_url: str) -> str:
     )
     return f"""# Hill Country Beat
 
-> Daily-updated live music, concerts, festivals, markets, and theater across Boerne, Comfort, Gruene, New Braunfels, Helotes, and North San Antonio.
+> Daily-updated live music, concerts, festivals, markets, and theater across Boerne, Comfort, Gruene, New Braunfels, Helotes, Bandera, and North San Antonio.
 
 Hill Country Beat is a local Texas Hill Country events calendar. Listings come from official venue calendars and editorial review.
 

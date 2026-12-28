@@ -15,6 +15,7 @@ TOWNS = [
     ("Comfort", "Comfort"),
     ("Gruene / New Braunfels", "Gruene / New Braunfels"),
     ("Helotes", "Helotes"),
+    ("Bandera", "Bandera"),
     ("North SA", "North SA"),
 ]
 
@@ -25,6 +26,7 @@ TOWN_SLUGS = {
     "new-braunfels": "Gruene / New Braunfels",
     "gruene-new-braunfels": "Gruene / New Braunfels",
     "helotes": "Helotes",
+    "bandera": "Bandera",
     "north-sa": "North SA",
 }
 
@@ -83,6 +85,8 @@ def town_for(event: dict) -> str:
         return group
     if area == "Helotes" or group == "Helotes":
         return "Helotes"
+    if area == "Bandera" or group == "Bandera":
+        return "Bandera"
     if area == "Boerne":
         return "Boerne"
     if area == "Comfort":

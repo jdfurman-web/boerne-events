@@ -36,6 +36,7 @@ AREA_GROUP = {
     "Gruene": "Gruene / New Braunfels",
     "New Braunfels": "Gruene / New Braunfels",
     "Helotes": "Helotes",
+    "Bandera": "Bandera",
     "San Antonio - Pearl": "North SA",
     "San Antonio – Pearl": "North SA",
     "San Antonio – near Pearl": "North SA",
@@ -128,6 +129,19 @@ WHITEWATER_URL = "https://www.whitewaterrocks.com/upcoming-shows"
 TAPATIO_URL = "https://www.tapatioclub.com/Signature_Events/Live_Music_Series_(1)"
 CAVE_URL = "https://www.cavewithoutaname.com/event-calendar"
 MARKET_DAYS_URL = "https://boernemarketdays.com/"
+ELEVENTH_STREET_URL = "https://11thstreetcowboybar.com/event-schedule/"
+ELEVENTH_STREET_VENUE = "11th Street Cowboy Bar"
+FLYING_L_VENUE = "Flying L Ranch Resort — Wild West Bar & Grill"
+FLYING_L_REST = "https://flyingl.com/wp-json/tribe/events/v1/events"
+FLYING_L_CALENDAR = "https://flyingl.com/events-calendar/"
+FLYING_L_CFG = {
+    "venue": FLYING_L_VENUE,
+    "area": "Bandera",
+    "category": "Music",
+    "url": FLYING_L_CALENDAR,
+    "rest_url": FLYING_L_REST,
+    "exclude": ["no live music tonight"],
+}
 
 TRACKED_VENUES = [
     "Gruene Hall", "Brauntex Theatre", "The Pearl", "The Bevy Hotel",
@@ -136,6 +150,7 @@ TRACKED_VENUES = [
     "Sam's Burger Joint", "Free Roam Brewing Company", "Shopping with Siobhain",
     "Whitewater Amphitheater", "Tapatio Springs Resort", "Krause's Cafe",
     "Cave Without a Name", "Boerne Market Days",
+    "11th Street Cowboy Bar", "Flying L Ranch Resort — Wild West Bar & Grill",
 ]
 
 
@@ -161,6 +176,8 @@ def looks_like_challenge(status_code, text):
         return True
     markers = (
         "just a moment",
+        "one moment, please",
+        "please wait while your request is being verified",
         "cf-browser-verification",
         "challenge-platform",
         "sgcaptcha",
@@ -1031,6 +1048,306 @@ def scrape_market_days():
     return parse_market_days()
 
 
+def _parse_month_day_year(label):
+    text = unescape(re.sub(r"<[^>]+>", " ", label or ""))
+    match = re.search(
+        r"(January|February|March|April|May|June|July|August|September|October|November|December|"
+        r"Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})",
+        text,
+        re.I,
+    )
+    if not match:
+        return None
+    months = {
+        "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+        "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
+    }
+    month = months[match.group(1)[:3].lower()]
+    try:
+        return dt.date(int(match.group(3)), month, int(match.group(2)))
+    except ValueError:
+        return None
+
+
+def _eleventh_street_dates(label):
+    text = unescape(re.sub(r"<br\s*/?>", " ", label or "", flags=re.I))
+    text = re.sub(r"<[^>]+>", " ", text)
+    found = []
+    for match in re.finditer(
+        r"(January|February|March|April|May|June|July|August|September|October|November|December|"
+        r"Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})",
+        text,
+        re.I,
+    ):
+        day = _parse_month_day_year(match.group(0))
+        if day:
+            found.append(day)
+    if not found:
+        return []
+    start, end = found[0], found[-1]
+    if end < start:
+        start, end = end, start
+    days = []
+    cursor = start
+    while cursor <= end:
+        days.append(cursor)
+        cursor += dt.timedelta(days=1)
+        if len(days) > 14:
+            break
+    return days
+
+
+def _eleventh_street_skip(title, ticket=""):
+    low = (title or "").strip().lower()
+    href = (ticket or "").strip().lower()
+    if not low:
+        return True
+    if "wildapricot.org" in href:
+        return True
+    skip_bits = (
+        "application",
+        "vendor registration",
+        "parade application",
+        "registration form",
+    )
+    return any(bit in low for bit in skip_bits)
+
+
+def _eleventh_street_category(title, days):
+    low = (title or "").lower()
+    if len(days) > 1 or "mardi gras" in low:
+        return "Festival/Market"
+    return "Music"
+
+
+def _clean_ticket_url(url):
+    href = unescape(url or "").strip()
+    if not href:
+        return ""
+    href = href.split("#", 1)[0]
+    if "outhousetickets.com" in href.lower() and "?" in href:
+        href = href.split("?", 1)[0]
+    return href
+
+
+def parse_11th_street(html):
+    """Parse 11th Street Cowboy Bar's WordPress /event-schedule/ accordion list."""
+    if "11thstreetcowboybar.com/" == (html or "").strip():
+        raise RuntimeError("11th Street Cowboy Bar parser refuses the bare homepage")
+    rows = []
+    seen = set()
+    sections = re.split(r'class="accordion-section tour-date"', html or "")[1:]
+    if not sections:
+        sections = re.split(r"accordion-section tour-date", html or "")[1:]
+    for section in sections:
+        date_m = re.search(r'class="col-sm-12 col-date">([\s\S]*?)</div>', section)
+        title_m = re.search(r'class="col-sm-12 artist-event">([\s\S]*?)</div>', section)
+        if not date_m or not title_m:
+            continue
+        title = unescape(re.sub(r"<[^>]+>", " ", title_m.group(1)))
+        ticket_m = re.search(r'href="([^"]+)"[^>]*>\s*Buy Tickets', section, re.I)
+        ticket = _clean_ticket_url(ticket_m.group(1) if ticket_m else "")
+        if _eleventh_street_skip(title, ticket):
+            continue
+        days = _eleventh_street_dates(date_m.group(1))
+        if not days:
+            continue
+        time_m = re.search(
+            r'class="col-sm-12 artist-event">[\s\S]*?</div>\s*<div class="col-sm-12">([\s\S]*?)</div>',
+            section,
+        )
+        time = ""
+        if time_m:
+            time = unescape(re.sub(r"<[^>]+>", " ", time_m.group(1)))
+        category = _eleventh_street_category(title, days)
+        price = "Ticketed" if ticket else ""
+        source = ELEVENTH_STREET_URL
+        for day in days:
+            key = (day.isoformat(), title.lower())
+            if key in seen:
+                continue
+            seen.add(key)
+            rows.append(event_row(
+                day.isoformat(), ELEVENTH_STREET_VENUE, "Bandera", category,
+                title, time, ticket or source, source, price,
+            ))
+    return rows
+
+
+def _eleventh_street_html_ok(html):
+    low = (html or "").lower()
+    if looks_like_challenge(200, html):
+        return False
+    return "artist-event" in low or "upcoming events" in low
+
+
+def scrape_11th_street():
+    html = None
+    errors = []
+    try:
+        candidate = fetch_text(ELEVENTH_STREET_URL, ua=UA_CHROME)
+        if _eleventh_street_html_ok(candidate):
+            html = candidate
+        else:
+            errors.append("plain fetch returned a challenge or empty schedule")
+    except Exception as e:
+        errors.append(str(e))
+    if html is None:
+        try:
+            candidate = fetch_impersonated(ELEVENTH_STREET_URL).text
+            if _eleventh_street_html_ok(candidate):
+                html = candidate
+            else:
+                errors.append("impersonated fetch returned a challenge or empty schedule")
+        except Exception as impersonated:
+            errors.append(str(impersonated))
+    if not html:
+        raise RuntimeError("11th Street Cowboy Bar schedule fetch failed: %s" % "; ".join(errors)[:280])
+    rows = parse_11th_street(html)
+    if not rows:
+        raise RuntimeError("11th Street Cowboy Bar parsed 0 events")
+    return rows
+
+
+def fetch_flying_l_response(url, accept=None, timeout=30):
+    """Fetch Flying L Tribe JSON with a browser UA, then curl_cffi if challenged."""
+    import requests
+    headers = {
+        "User-Agent": UA_CHROME,
+        "Accept": accept or "application/json,text/html,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+    }
+    last_error = None
+    try:
+        response = requests.get(url, timeout=timeout, headers=headers)
+        if not looks_like_challenge(response.status_code, response.text) and response.status_code < 400:
+            return response
+        last_error = RuntimeError("Flying L request blocked (%s) for %s" % (response.status_code, url))
+    except Exception as e:
+        last_error = e
+    try:
+        return fetch_impersonated(url, accept=accept or "application/json,*/*", timeout=timeout)
+    except Exception as e:
+        if last_error:
+            raise RuntimeError("Flying L fetch failed (%s); impersonation also failed (%s)" % (last_error, e)) from e
+        raise
+
+
+def _flying_l_time(item):
+    start_s = item.get("start_date") or ""
+    end_s = item.get("end_date") or ""
+    try:
+        start = to_ct(dt.datetime.fromisoformat(start_s.replace(" ", "T")))
+    except Exception:
+        return ""
+    if item.get("all_day"):
+        return "All day"
+    start_label = start.strftime("%-I:%M%p").lower().replace(":00", "")
+    if not end_s:
+        return start_label
+    try:
+        end = to_ct(dt.datetime.fromisoformat(end_s.replace(" ", "T")))
+    except Exception:
+        return start_label
+    end_label = end.strftime("%-I:%M%p").lower().replace(":00", "")
+    if end_label and end_label != start_label:
+        return "%s–%s" % (start_label, end_label)
+    return start_label
+
+
+def _flying_l_price(item):
+    cost = unescape(item.get("cost") or "")
+    desc = unescape(re.sub(r"<[^>]+>", " ", item.get("description") or "")).lower()
+    if cost:
+        if cost.lower() in ("free", "$0", "$0.00", "0", "no cover", "no cover charge"):
+            return "Free"
+        return cost
+    if "no cover" in desc or "free" in desc:
+        return "Free"
+    cats = item.get("categories") or []
+    cat_names = []
+    for cat in cats:
+        if isinstance(cat, dict):
+            cat_names.append(str(cat.get("name") or ""))
+        else:
+            cat_names.append(str(cat))
+    if any("free" in name.lower() for name in cat_names):
+        return "Free"
+    title = unescape(item.get("title") or "").lower()
+    if "live music" in title or any("live music" in name.lower() for name in cat_names):
+        return "Free"
+    return ""
+
+
+def _flying_l_category(item):
+    title = unescape(item.get("title") or "").lower()
+    cats = item.get("categories") or []
+    cat_names = " ".join(
+        str(cat.get("name") if isinstance(cat, dict) else cat) for cat in cats
+    ).lower()
+    blob = "%s %s" % (title, cat_names)
+    if any(hint in blob for hint in ("live music", "concert", "band")) or "music" in blob:
+        return "Music"
+    if any(hint in blob for hint in ("market", "festival", "parade")):
+        return "Festival/Market"
+    return "Music"
+
+
+def parse_flying_l_tribe(payload, today=None):
+    """Parse Flying L Ranch Tribe Events JSON, skipping no-live-music placeholders."""
+    today = today or today_ct()
+    if isinstance(payload, str):
+        payload = json.loads(payload)
+    events = payload.get("events") if isinstance(payload, dict) else payload
+    if not isinstance(events, list):
+        raise RuntimeError("Flying L Tribe REST payload missing events")
+    rows = []
+    seen = set()
+    for item in events:
+        if not isinstance(item, dict):
+            continue
+        name = unescape(item.get("title") or "")
+        if not name:
+            continue
+        if name.lower().startswith("no live music tonight"):
+            continue
+        start_s = item.get("start_date") or ""
+        try:
+            start = to_ct(dt.datetime.fromisoformat(start_s.replace(" ", "T")))
+        except Exception:
+            continue
+        if start.date() < today - dt.timedelta(days=1):
+            continue
+        url = item.get("url") or FLYING_L_CALENDAR
+        key = (start.strftime("%Y-%m-%d"), name.lower(), url)
+        if key in seen:
+            continue
+        seen.add(key)
+        rows.append(event_row(
+            start.strftime("%Y-%m-%d"), FLYING_L_VENUE, "Bandera", _flying_l_category(item),
+            name, _flying_l_time(item), url, FLYING_L_CALENDAR, _flying_l_price(item),
+        ))
+    return rows
+
+
+def scrape_flying_l(today=None, getter=None):
+    today = today or today_ct()
+    # Fetch every upcoming Tribe page; collect() still applies the site horizon.
+    url = "%s?per_page=50&start_date=%s" % (FLYING_L_REST, today.isoformat())
+    getter = getter or (lambda u, **kw: fetch_flying_l_response(u, accept=kw.get("accept")))
+    rows = []
+    pages = 0
+    while url and pages < 8:
+        response = getter(url, accept="application/json,*/*")
+        payload = response.json() if hasattr(response, "json") else response
+        rows.extend(parse_flying_l_tribe(payload, today=today))
+        url = payload.get("next_rest_url") if isinstance(payload, dict) else None
+        pages += 1
+    if not rows:
+        raise RuntimeError("Flying L Ranch Tribe REST parsed 0 events")
+    return rows
+
+
 def in_window(row, lo, hi):
     return lo <= row.get("date", "") <= hi
 
@@ -1134,6 +1451,8 @@ def collect(prev_events=None, prev_health=None):
         (["Tapatio Springs Resort"], scrape_tapatio),
         (["Cave Without a Name"], scrape_cave),
         (["Boerne Market Days"], scrape_market_days),
+        (["11th Street Cowboy Bar"], scrape_11th_street),
+        (["Flying L Ranch Resort — Wild West Bar & Grill"], scrape_flying_l),
     ])
 
     for venues, fn in jobs:
