@@ -1,0 +1,422 @@
+"""SEO copy, town landing pages, sitemap helpers, and JSON-LD builders."""
+from __future__ import annotations
+
+import datetime as dt
+import re
+from zoneinfo import ZoneInfo
+
+import catalog
+
+CT = ZoneInfo("America/Chicago")
+
+HOME_TITLE = "Texas Hill Country Live Music & Events Calendar | Hill Country Beat"
+HOME_DESCRIPTION = (
+    "Upcoming live music, concerts, festivals, and markets in Boerne, Comfort, "
+    "Gruene, New Braunfels, Helotes, and North San Antonio, updated daily."
+)
+VENUES_TITLE = "Texas Hill Country Music Venues & Stages | Hill Country Beat"
+VENUES_DESCRIPTION = (
+    "Browse Texas Hill Country music venues and stages in Boerne, Comfort, Gruene, "
+    "New Braunfels, Helotes, and North San Antonio, with addresses and show lists."
+)
+SUBMIT_TITLE = "Submit a Hill Country Event | Hill Country Beat"
+SUBMIT_DESCRIPTION = (
+    "Submit a Hill Country event for editorial review: live music, markets, theater, "
+    "and community listings from Boerne, Comfort, Gruene, and Helotes."
+)
+
+HOME_INTRO = (
+    "Hill Country Beat is the daily calendar for live music, concerts, festivals, "
+    "markets, and theater across Boerne, Comfort, Gruene, New Braunfels, Helotes, "
+    "and North San Antonio. Flagship stages include Gruene Hall, John T. Floore's "
+    "Country Store, Krause's Cafe, Singing Water Vineyards, Free Roam Brewing, and "
+    "Sam's Burger Joint. Open a town page for local listings, weekend shows, and "
+    "free events worth the drive."
+)
+
+LANDING_TOWNS = [
+    {
+        "slug": "boerne",
+        "label": "Boerne",
+        "group": "Boerne",
+        "title": "Boerne Live Music & Events Calendar | Hill Country Beat",
+        "description": (
+            "Boerne live music, markets, and events: Free Roam Brewing, Tapatio Springs, "
+            "Cave Without a Name, and Boerne Market Days on one local calendar."
+        ),
+        "h1": "Boerne live music and events",
+        "intro": (
+            "Boerne keeps a walkable Main Street calendar of brewery sets, resort concerts, "
+            "and monthly market days. Free Roam Brewing, Tapatio Springs Resort, Cave Without "
+            "a Name, The Bevy Hotel, and Boerne Market Days anchor the town listings. Check "
+            "tonight, this weekend, or free shows before you head into the hills."
+        ),
+    },
+    {
+        "slug": "comfort",
+        "label": "Comfort",
+        "group": "Comfort",
+        "title": "Comfort TX Live Music, Wine & Events | Hill Country Beat",
+        "description": (
+            "Comfort, Texas live music, wine, and events at Singing Water Vineyards, "
+            "Bending Branch Winery, 8th Street Market, and Front Street rooms nearby."
+        ),
+        "h1": "Comfort live music, wine, and events",
+        "intro": (
+            "Comfort is a small Hill Country town built around Front Street, tasting rooms, "
+            "and weekend music. Singing Water Vineyards, Bending Branch Winery, Cocky Rooster "
+            "Bar, 8th Street Market, and Shopping with Siobhain fill the local calendar. Use "
+            "this page for Comfort shows, markets, and free afternoon sets."
+        ),
+    },
+    {
+        "slug": "gruene",
+        "label": "Gruene",
+        "group": "Gruene / New Braunfels",
+        "title": "Gruene Hall Live Music & Events Calendar | Hill Country Beat",
+        "description": (
+            "Gruene live music and events centered on Gruene Hall, with nearby New Braunfels "
+            "stages, dance-hall nights, and weekend listings updated daily."
+        ),
+        "h1": "Gruene live music and events",
+        "intro": (
+            "Gruene is the historic dance-hall district on the Guadalupe, with Gruene Hall as "
+            "the flagship room for Texas country, Americana, and touring acts. This page lists "
+            "Gruene and New Braunfels shows together, including Krause's Cafe, Brauntex Theatre, "
+            "and Whitewater Amphitheater. Filter by weekend, free admission, or live music."
+        ),
+    },
+    {
+        "slug": "new-braunfels",
+        "label": "New Braunfels",
+        "group": "Gruene / New Braunfels",
+        "title": "New Braunfels Concerts, Gruene & Events | Hill Country Beat",
+        "description": (
+            "New Braunfels concerts and events, including Krause's Cafe, Brauntex Theatre, "
+            "Whitewater Amphitheater, and Gruene Hall listings on one calendar."
+        ),
+        "h1": "New Braunfels concerts and events",
+        "intro": (
+            "New Braunfels pairs river-town nights with a deep live-music bench, from Krause's "
+            "Cafe and Brauntex Theatre downtown to Whitewater Amphitheater and Gruene Hall. "
+            "This calendar gathers those rooms in one New Braunfels view, with the same Gruene "
+            "listings under a distinct local heading. Search artists or jump to this weekend."
+        ),
+    },
+    {
+        "slug": "helotes",
+        "label": "Helotes",
+        "group": "Helotes",
+        "title": "Helotes Live Music & Floore's Events | Hill Country Beat",
+        "description": (
+            "Helotes live music and events at John T. Floore's Country Store, with upcoming "
+            "concerts, dance-hall nights, and weekend listings on Old Bandera Road."
+        ),
+        "h1": "Helotes live music and events",
+        "intro": (
+            "Helotes is the west-side Hill Country stop best known for John T. Floore's Country "
+            "Store, a historic dance hall on Old Bandera Road. This page tracks Floore's upcoming "
+            "concerts and other Helotes listings in one place. Check tonight, this weekend, or "
+            "search the calendar before you drive out from San Antonio."
+        ),
+    },
+    {
+        "slug": "north-sa",
+        "label": "North SA",
+        "group": "North SA",
+        "title": "North San Antonio Live Music & Events | Hill Country Beat",
+        "description": (
+            "North San Antonio live music and events at The Pearl and Sam's Burger Joint, "
+            "with concerts, markets, and weekend listings on the daily calendar."
+        ),
+        "h1": "North San Antonio live music and events",
+        "intro": (
+            "North San Antonio coverage focuses on The Pearl and Sam's Burger Joint, two rooms "
+            "that pull Hill Country crowds in for markets, touring acts, and weeknight music. "
+            "This page keeps those listings separate from Boerne and Helotes while staying on "
+            "the same daily calendar. Filter free shows, live music, or this weekend."
+        ),
+    },
+]
+
+LANDING_SLUGS = tuple(town["slug"] for town in LANDING_TOWNS)
+TOWN_PAGES = {town["slug"]: town for town in LANDING_TOWNS}
+
+MARKET_VENUES = {"Boerne Market Days", "8th Street Market", "The Pearl"}
+THEATER_VENUES = {"Brauntex Theatre"}
+ADDRESS_RE = re.compile(
+    r"^(?P<street>.+),\s*(?P<city>[^,]+),\s*(?P<region>[A-Z]{2})\s+(?P<postal>\d{5})(?:-\d{4})?$"
+)
+PRICE_RE = re.compile(r"\$?\s*(\d+(?:\.\d+)?)")
+
+AI_CRAWLERS = (
+    "OAI-SearchBot",
+    "ChatGPT-User",
+    "PerplexityBot",
+    "Claude-SearchBot",
+    "Googlebot",
+)
+
+
+def town_page(slug: str) -> dict | None:
+    return TOWN_PAGES.get((slug or "").strip().lower())
+
+
+def landing_slug_for(event: dict) -> str:
+    area = (event.get("area") or "").strip()
+    town = catalog.town_for(event)
+    if area == "Gruene" or area.startswith("Gruene"):
+        return "gruene"
+    if area == "New Braunfels" or "New Braunfels" in area:
+        return "new-braunfels"
+    mapping = {
+        "Boerne": "boerne",
+        "Comfort": "comfort",
+        "Helotes": "helotes",
+        "North SA": "north-sa",
+        "Gruene / New Braunfels": "gruene",
+    }
+    return mapping.get(town, catalog.town_slug(town) or "boerne")
+
+
+def town_chip_active(town_param: str, chip: dict, page_slug: str = "") -> bool:
+    if page_slug:
+        return page_slug == chip["slug"]
+    raw = (town_param or "").strip()
+    if not raw:
+        return False
+    lowered = raw.lower()
+    if lowered == chip["slug"]:
+        return True
+    mapped = catalog.TOWN_SLUGS.get(lowered, raw if raw in {t[0] for t in catalog.TOWNS} else "")
+    if mapped != chip["group"]:
+        return False
+    if chip["group"] != "Gruene / New Braunfels":
+        return True
+    return lowered in {"gruene-new-braunfels", "gruene / new braunfels"}
+
+
+def parse_postal_address(address: str, fallback_locality: str = "") -> dict:
+    text = (address or "").strip()
+    match = ADDRESS_RE.match(text)
+    payload = {
+        "@type": "PostalAddress",
+        "addressRegion": "TX",
+        "addressCountry": "US",
+    }
+    if match:
+        payload["streetAddress"] = match.group("street").strip()
+        payload["addressLocality"] = match.group("city").strip()
+        payload["addressRegion"] = match.group("region").strip()
+        payload["postalCode"] = match.group("postal").strip()
+        return payload
+    if text:
+        payload["streetAddress"] = text
+    if fallback_locality:
+        payload["addressLocality"] = fallback_locality
+    return payload
+
+
+def parse_offer_price(price: str):
+    raw = (price or "").strip()
+    if not raw:
+        return None
+    if raw.lower().startswith("free"):
+        return 0
+    match = PRICE_RE.search(raw.replace(",", ""))
+    if not match:
+        return None
+    value = float(match.group(1))
+    return int(value) if value.is_integer() else value
+
+
+def chicago_start_iso(event: dict) -> str:
+    date_s = event.get("date") or ""
+    try:
+        day = dt.date.fromisoformat(date_s)
+    except ValueError:
+        return date_s
+    parsed = catalog.parse_event_time(event.get("time") or "")
+    hour, minute = parsed if parsed else (0, 0)
+    local = dt.datetime(day.year, day.month, day.day, hour, minute, tzinfo=CT)
+    return local.isoformat(timespec="seconds")
+
+
+def venue_schema_type(venue: str, category: str = "") -> str:
+    if category == "Music":
+        return "MusicVenue"
+    if venue in MARKET_VENUES or category == "Festival/Market":
+        return "Place"
+    if venue in THEATER_VENUES or category == "Theater/Arts":
+        return "Place"
+    if category and category != "Music":
+        return "Place"
+    return "MusicVenue"
+
+
+def event_jsonld(event: dict, *, page_url: str, description: str, image_url: str, place: dict) -> dict:
+    music = catalog.is_music(event)
+    venue_name = event.get("venue") or ""
+    address = (place or {}).get("address") or ""
+    locality = catalog.city_for(event)
+    location = {
+        "@type": "MusicVenue" if music or venue_schema_type(venue_name) == "MusicVenue" else "Place",
+        "name": venue_name,
+        "address": parse_postal_address(address, fallback_locality=locality),
+    }
+    if not music:
+        location["@type"] = "Place"
+    performer_type = "MusicGroup" if music else "PerformingGroup"
+    payload = {
+        "@context": "https://schema.org",
+        "@type": "MusicEvent" if music else "Event",
+        "name": event.get("act") or catalog.display_title(event),
+        "startDate": chicago_start_iso(event),
+        "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+        "eventStatus": "https://schema.org/EventScheduled",
+        "location": location,
+        "image": [image_url],
+        "description": description,
+        "url": page_url,
+        "organizer": {
+            "@type": "Organization",
+            "name": venue_name,
+            "url": catalog.safe_http_url(event.get("source") or "") or page_url,
+        },
+        "performer": {
+            "@type": performer_type,
+            "name": event.get("act") or catalog.display_title(event),
+        },
+    }
+    ticket_url = catalog.safe_http_url(event.get("ticket") or "")
+    source_url = catalog.safe_http_url(event.get("source") or "")
+    offer_url = ticket_url or source_url or page_url
+    price = parse_offer_price(event.get("price") or "")
+    if price is None and catalog.is_free(event):
+        price = 0
+    if price is not None or ticket_url or source_url:
+        offer = {
+            "@type": "Offer",
+            "availability": "https://schema.org/InStock",
+            "url": offer_url,
+        }
+        if price is not None:
+            offer["price"] = price
+            offer["priceCurrency"] = "USD"
+        payload["offers"] = offer
+    return payload
+
+
+def website_jsonld(base_url: str) -> dict:
+    base = base_url.rstrip("/")
+    return {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Hill Country Beat",
+        "url": base + "/",
+        "potentialAction": {
+            "@type": "SearchAction",
+            "target": base + "/?q={search_term_string}",
+            "query-input": "required name=search_term_string",
+        },
+    }
+
+
+def item_list_jsonld(events, base_url: str, *, name: str) -> dict:
+    base = base_url.rstrip("/")
+    elements = []
+    for index, event in enumerate(events, start=1):
+        slug = event.get("slug") or ""
+        elements.append({
+            "@type": "ListItem",
+            "position": index,
+            "url": f"{base}/event/{slug}",
+            "name": catalog.display_title(event),
+        })
+    return {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "name": name,
+        "numberOfItems": len(elements),
+        "itemListElement": elements,
+    }
+
+
+def venues_jsonld(venues, base_url: str) -> dict:
+    graph = []
+    for venue in venues:
+        name = venue.get("venue") or ""
+        schema_type = venue_schema_type(name)
+        item = {
+            "@type": schema_type if schema_type == "MusicVenue" else "LocalBusiness",
+            "name": name,
+            "url": venue.get("website") or (base_url.rstrip("/") + "/venues"),
+            "address": parse_postal_address(venue.get("address") or "", fallback_locality=venue.get("town") or ""),
+        }
+        if schema_type == "MusicVenue":
+            item["@type"] = ["MusicVenue", "LocalBusiness"]
+        graph.append(item)
+    return {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "name": "Texas Hill Country music venues",
+        "numberOfItems": len(graph),
+        "itemListElement": [
+            {"@type": "ListItem", "position": index, "item": item}
+            for index, item in enumerate(graph, start=1)
+        ],
+    }
+
+
+def sitemap_lastmod(last_refresh: str | None, events=None, today: dt.date | None = None) -> str:
+    today = today or catalog.today_ct()
+    raw = (last_refresh or "").strip()
+    if raw:
+        try:
+            stamp = dt.datetime.fromisoformat(raw.replace("Z", "+00:00"))
+            if stamp.tzinfo is None:
+                stamp = stamp.replace(tzinfo=CT)
+            return stamp.astimezone(CT).date().isoformat()
+        except ValueError:
+            if re.match(r"^\d{4}-\d{2}-\d{2}", raw):
+                return raw[:10]
+    dates = [event.get("date") for event in (events or []) if event.get("date")]
+    if dates:
+        return max(dates)
+    return today.isoformat()
+
+
+def robots_txt(base_url: str) -> str:
+    base = base_url.rstrip("/")
+    blocks = []
+    for agent in AI_CRAWLERS:
+        blocks.append(f"User-agent: {agent}\nAllow: /\nDisallow: /admin\n")
+    blocks.append("User-agent: *\nAllow: /\nDisallow: /admin\n")
+    blocks.append(f"Sitemap: {base}/sitemap.xml\n")
+    return "\n".join(blocks)
+
+
+def llms_txt(base_url: str) -> str:
+    base = base_url.rstrip("/")
+    town_lines = "\n".join(
+        f"- [{town['label']}]({base}/{town['slug']}): {town['h1']}"
+        for town in LANDING_TOWNS
+    )
+    return f"""# Hill Country Beat
+
+> Daily-updated live music, concerts, festivals, markets, and theater across Boerne, Comfort, Gruene, New Braunfels, Helotes, and North San Antonio.
+
+Hill Country Beat is a local Texas Hill Country events calendar. Listings come from official venue calendars and editorial review.
+
+## Primary sources
+
+- [Upcoming events JSON]({base}/events.json): Machine-readable upcoming events feed
+- [Venue directory]({base}/venues): Tracked Hill Country rooms, markets, and stages
+- [Submit a Hill Country event]({base}/submit): Community desk for editorial review
+- [Thursday Picks newsletter]({base}/subscribe): Weekly Hill Country picks signup
+- [Homepage Thursday Picks signup]({base}/#thursday-picks): Newsletter form on the calendar
+
+## Town calendars
+
+{town_lines}
+"""

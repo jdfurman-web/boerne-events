@@ -1,0 +1,79 @@
+<section class="wrap filters" id="filters">
+  <form class="filter-bar" method="get" action="{{ filter_action or '/' }}" id="filter-form">
+    {% if when %}<input type="hidden" name="when" value="{{ when }}">{% endif %}
+    {% if town and not page_slug %}<input type="hidden" name="town" value="{{ town }}">{% endif %}
+    <label class="sr" for="q">Search events</label>
+    <input id="q" type="search" name="q" value="{{ q }}" placeholder="Search artists, venues, towns…" autocomplete="off">
+    <label class="sr" for="town">Town</label>
+    <select id="town" name="town">
+      <option value="">All towns</option>
+      {% for chip in landing_towns %}
+        <option value="{{ chip.slug }}" {% if town_chip_active(town, chip, page_slug or '') %}selected{% endif %}>{{ chip.label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Search</button>
+  </form>
+  <div class="chip-scroll" role="list">
+    {% for key, label in chips %}
+      {% set active = when == key %}
+      {% set params = [] %}
+      {% if not active %}{% set _ = params.append('when=' ~ key) %}{% endif %}
+      {% if town and not page_slug %}{% set _ = params.append('town=' ~ town) %}{% endif %}
+      {% if q %}{% set _ = params.append('q=' ~ q) %}{% endif %}
+      <a class="chip {% if active %}on{% endif %}" href="{{ filter_action or '/' }}{% if params %}?{{ params|join('&') }}{% endif %}">{{ label }}</a>
+    {% endfor %}
+  </div>
+  <div class="chip-scroll towns" role="list">
+    <a class="chip {% if not town and not page_slug %}on{% endif %}" href="/{% if when or q %}?{% if when %}when={{ when }}{% endif %}{% if when and q %}&{% endif %}{% if q %}q={{ q }}{% endif %}{% endif %}">All towns</a>
+    {% for chip in landing_towns %}
+      {% set active = town_chip_active(town, chip, page_slug or '') %}
+      <a class="chip {% if active %}on{% endif %}" href="/{{ chip.slug }}{% if when or q %}?{% if when %}when={{ when }}{% endif %}{% if when and q %}&{% endif %}{% if q %}q={{ q }}{% endif %}{% endif %}">{{ chip.label }}</a>
+    {% endfor %}
+  </div>
+  <p class="result-count">{{ filtered_count }} {{ 'event' if filtered_count == 1 else 'events' }} in this view</p>
+</section>
+
+<section class="wrap feed">
+  {% if not grouped %}
+    <p class="empty">No upcoming events match those filters. Try another town or a wider date.</p>
+  {% endif %}
+  {% for date, items in grouped %}
+    <div class="day">
+      <header class="day-rule">
+        <h2 class="day-label">{{ day_rules.get(date, date) }}</h2>
+        <span class="day-count">{{ items|length }} {{ 'event' if items|length == 1 else 'events' }}</span>
+      </header>
+      {% for event in items %}
+        {% set block = date_blocks.get(event.date) or date_block(event.date) %}
+        <article class="card" data-search="{{ (display_title(event) ~ ' ' ~ event.venue ~ ' ' ~ event.area ~ ' ' ~ event.category ~ ' ' ~ town_for(event))|lower }}">
+          <div class="date-block" aria-hidden="true">
+            <span class="db-month">{{ block.month }}</span>
+            <span class="db-day">{{ block.day }}</span>
+            <span class="db-week">{{ block.weekday }}</span>
+          </div>
+          <div class="card-main">
+            <p class="kicker">{{ event.category or 'Event' }}{% if event.featured %} · Featured Pick{% endif %}</p>
+            <h3><a href="/event/{{ event.slug }}">{{ display_title(event) }}</a></h3>
+            <p class="venue-line">
+              <span class="venue-pill">{{ event.venue }}</span>
+              <span class="city-pill">{{ city_for(event) }}</span>
+            </p>
+            <p class="meta-line">
+              <span>{{ event.time or 'Time TBA' }}</span>
+              {% if event.price %}
+                <span class="price-tag {% if is_free(event) %}free{% endif %}">{{ event.price }}</span>
+              {% elif is_free(event) %}
+                <span class="price-tag free">Free</span>
+              {% endif %}
+            </p>
+          </div>
+          <div class="card-actions">
+            <a class="text-link" href="/event/{{ event.slug }}">View details</a>
+            <button class="text-link share-card" type="button" data-url="{{ base_url }}/event/{{ event.slug }}" data-title="{{ display_title(event) }} at {{ event.venue }} — Hill Country Beat">Share</button>
+            <a class="text-link" href="/event/{{ event.slug }}.ics">.ics</a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% endfor %}
+</section>

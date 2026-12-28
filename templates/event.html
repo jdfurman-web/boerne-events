@@ -5,7 +5,7 @@
 {% endblock %}
 {% block content %}
 <article class="wrap event-page">
-  <p class="eyebrow"><a href="/">Calendar</a> · {{ town }}</p>
+  <p class="eyebrow"><a href="/">Calendar</a> · <a href="/{{ town_slug }}">{{ town_label }}</a></p>
   {% if event.featured %}<p class="kicker">Featured Pick</p>{% endif %}
   <div class="event-hero">
     <div class="date-block large" aria-hidden="true">
@@ -46,5 +46,9 @@
   {% if source %}
     <p class="source">Source: <a href="{{ source }}" rel="noopener noreferrer">{{ event.venue }} calendar</a></p>
   {% endif %}
+  <p class="event-backlinks">
+    <a href="/{{ town_slug }}">More in {{ town_label }} →</a>
+    <a href="/venues">All Hill Country venues</a>
+  </p>
 </article>
 {% endblock %}
