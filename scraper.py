@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import datetime as dt
 import html as htmlmod
+import io
 import json
 import pathlib
 import re
@@ -142,6 +143,17 @@ FLYING_L_CFG = {
     "rest_url": FLYING_L_REST,
     "exclude": ["no live music tonight"],
 }
+VISIT_BANDERA_WEEKLY_URL = "https://www.banderacowboycapital.com/p/events/weekly-calendar"
+ARKEY_BLUE_VENUE = "Arkey Blue's Silver Dollar"
+LONGHORN_VENUE = "The Longhorn at Way Back Texas"
+ICE_HAUS_VENUE = "First National Ice Haus"
+WILDHORSE_VENUE = "Wildhorse Saloon"
+VISIT_BANDERA_VENUES = [
+    ARKEY_BLUE_VENUE,
+    LONGHORN_VENUE,
+    ICE_HAUS_VENUE,
+    WILDHORSE_VENUE,
+]
 
 TRACKED_VENUES = [
     "Gruene Hall", "Brauntex Theatre", "The Pearl", "The Bevy Hotel",
@@ -151,6 +163,8 @@ TRACKED_VENUES = [
     "Whitewater Amphitheater", "Tapatio Springs Resort", "Krause's Cafe",
     "Cave Without a Name", "Boerne Market Days",
     "11th Street Cowboy Bar", "Flying L Ranch Resort — Wild West Bar & Grill",
+    "Arkey Blue's Silver Dollar", "The Longhorn at Way Back Texas",
+    "First National Ice Haus", "Wildhorse Saloon",
 ]
 
 
@@ -1348,6 +1362,462 @@ def scrape_flying_l(today=None, getter=None):
     return rows
 
 
+VISIT_BANDERA_VENUE_ALIASES = {
+    "arkey blue's silver dollar": ARKEY_BLUE_VENUE,
+    "arkey blues silver dollar": ARKEY_BLUE_VENUE,
+    "the longhorn at way back texas": LONGHORN_VENUE,
+    "longhorn at way back texas": LONGHORN_VENUE,
+    "the first national ice haus": ICE_HAUS_VENUE,
+    "first national ice haus": ICE_HAUS_VENUE,
+    "first national ice house": ICE_HAUS_VENUE,
+    "wildhorse saloon": WILDHORSE_VENUE,
+    "wild horse saloon": WILDHORSE_VENUE,
+    "11th street cowboy bar": ELEVENTH_STREET_VENUE,
+}
+BANDERA_PDF_MONTHS = {
+    "january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6,
+    "july": 7, "august": 8, "september": 9, "october": 10, "november": 11, "december": 12,
+    "jan": 1, "feb": 2, "mar": 3, "apr": 4, "jun": 6, "jul": 7, "aug": 8,
+    "sep": 9, "sept": 9, "oct": 10, "nov": 11, "dec": 12,
+}
+BANDERA_PDF_WEEK_RE = re.compile(
+    r"(January|February|March|April|May|June|July|August|September|October|November|December)"
+    r"\s+(\d{1,2})\s*[-–]\s*(?:(January|February|March|April|May|June|July|August|September|"
+    r"October|November|December)\s+)?(\d{1,2}),\s*(\d{4})",
+    re.I,
+)
+BANDERA_PDF_DAY_RE = re.compile(
+    r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b",
+    re.I,
+)
+BANDERA_PDF_TIME_RE = re.compile(
+    r"(?P<time>\d{1,2}(?::\d{2})?\s*(?:am|pm)?\s*[-–]\s*\d{1,2}(?::\d{2})?\s*(?:am|pm)"
+    r"|\d{1,2}(?::\d{2})?\s*(?:am|pm))",
+    re.I,
+)
+BANDERA_PDF_EVENT_FILLER_RE = re.compile(
+    r"""
+    \bkaraoke\b
+    | \bpoker\b
+    | \b(?:texas\s+)?hold\s*['’]?\s*em\b
+    | \bbingo\b
+    | \bsingo\b
+    | \bdarts?\b
+    | \bpool\b
+    | \bbilliards?\b
+    | \b(?:3|8|9)[-\s]?ball\b
+    | \btrivia\b
+    | \bwatch\s+part(?:y|ies)\b
+    | \bopen[-\s]?mic\b
+    | \btournament\b
+    | \bapa\s+league\b
+    | \bgame\s+night\b
+    | \bkrazzy\s+kim\b
+    | \bchristmas\s+at\s+11th\b
+    | \bclosed\b
+    """,
+    re.I | re.VERBOSE,
+)
+BANDERA_PDF_LABEL_FILLER_RE = re.compile(
+    r"""
+    \bsteak\s+night\b
+    | \btaco\s+bar\b
+    | \bpotluck(?:\s+dinner)?\b
+    | \bmonday\s+madness\b
+    | \bwestern\s+wednesday\b
+    | \bladies\s+night\b
+    | \bsunday\s+funday\b
+    """,
+    re.I | re.VERBOSE,
+)
+BANDERA_PDF_GENERIC_ACT_RE = re.compile(
+    r"^(?:live\s+)?(?:music\s+)?jam(?:\s+session)?$|^acoustic\s+jam(?:\s+session)?$",
+    re.I,
+)
+BANDERA_PDF_HREF_RE = re.compile(r"""href\s*=\s*["']([^"']+)["']""", re.I)
+BANDERA_ACT_STOPWORDS = {
+    "the", "and", "band", "live", "music", "with", "night", "show", "featuring", "ft",
+}
+
+
+def _bandera_pdf_norm(value):
+    text = htmlmod.unescape(str(value or ""))
+    text = (
+        text.replace("\u2019", "'")
+        .replace("\u2018", "'")
+        .replace("\u201c", '"')
+        .replace("\u201d", '"')
+        .replace("\u00a0", " ")
+    )
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _bandera_pdf_venue_key(value):
+    text = _bandera_pdf_norm(value).lower()
+    text = text.replace("&", " and ")
+    text = re.sub(r"[^a-z0-9]+", " ", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def match_visit_bandera_venue(label):
+    first = _bandera_pdf_norm((label or "").splitlines()[0] if label else "")
+    key = _bandera_pdf_venue_key(first)
+    aliases = {
+        _bandera_pdf_venue_key(alias): venue
+        for alias, venue in VISIT_BANDERA_VENUE_ALIASES.items()
+    }
+    if key in aliases:
+        return aliases[key]
+    for alias, venue in aliases.items():
+        if key.startswith(alias):
+            return venue
+    return ""
+
+
+def discover_visit_bandera_pdf_url(html, base_url=None):
+    """Find the current Weekly Entertainment Guide PDF on the Visit Bandera index page."""
+    base_url = base_url or VISIT_BANDERA_WEEKLY_URL
+    text = htmlmod.unescape(html or "")
+    candidates = []
+    for href in BANDERA_PDF_HREF_RE.findall(text):
+        url = urljoin(base_url, href.strip())
+        low = url.lower()
+        if "files.ashx" in low and (".pdf" in low or "f=" in low):
+            if re.search(r"[?&]f=[^&]+\.pdf\b", low) or low.endswith(".pdf"):
+                candidates.append(url)
+        elif ".pdf" in low:
+            candidates.append(url)
+    if not candidates:
+        raise RuntimeError("Visit Bandera weekly calendar PDF link missing")
+    ranked = []
+    for url in candidates:
+        low = url.lower()
+        score = 0
+        if "files.ashx" in low:
+            score += 4
+        if "weekly" in low or "entertainment" in low or "guide" in low:
+            score += 2
+        if re.search(r"(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[_-]?\d", low):
+            score += 3
+        ranked.append((score, url))
+    ranked.sort(key=lambda item: (-item[0], item[1]))
+    return ranked[0][1]
+
+
+def fetch_bytes(url, ua=None, accept=None, timeout=30):
+    import requests
+    headers = {
+        "User-Agent": ua or UA_CHROME,
+        "Accept": accept or "application/pdf,application/octet-stream,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+        "Connection": "close",
+    }
+    last_error = None
+    try:
+        response = requests.get(url, timeout=timeout, headers=headers)
+        if response.status_code < 400 and response.content:
+            return response.content
+        last_error = RuntimeError("HTTP %s for %s" % (response.status_code, url))
+    except Exception as e:
+        last_error = e
+    try:
+        impersonated = fetch_impersonated(url, accept=accept or "application/pdf,*/*", timeout=timeout)
+        if impersonated.content:
+            return impersonated.content
+    except Exception as e:
+        if last_error:
+            raise RuntimeError("PDF fetch failed (%s); impersonation also failed (%s)" % (last_error, e)) from e
+        raise
+    raise last_error or RuntimeError("PDF fetch failed for %s" % url)
+
+
+def _bandera_pdf_week_year(text, today=None):
+    today = today or today_ct()
+    match = BANDERA_PDF_WEEK_RE.search(text or "")
+    if match:
+        return int(match.group(5)), BANDERA_PDF_MONTHS[match.group(1).lower()]
+    year_m = re.search(r"\b(20\d{2})\b", text or "")
+    if year_m:
+        return int(year_m.group(1)), today.month
+    return today.year, today.month
+
+
+def _bandera_pdf_header_dates(header_row, year, start_month):
+    dates = {}
+    for index, cell in enumerate(header_row or []):
+        text = _bandera_pdf_norm(cell)
+        match = BANDERA_PDF_DAY_RE.search(text)
+        if not match:
+            continue
+        month = BANDERA_PDF_MONTHS[match.group(1).lower()[:3] if match.group(1).lower() != "sept" else "sept"]
+        day = int(match.group(2))
+        cell_year = year
+        if start_month == 12 and month == 1:
+            cell_year = year + 1
+        elif start_month == 1 and month == 12:
+            cell_year = year - 1
+        try:
+            dates[index] = dt.date(cell_year, month, day)
+        except ValueError:
+            continue
+    return dates
+
+
+def _bandera_pdf_is_event_filler(text):
+    return bool(BANDERA_PDF_EVENT_FILLER_RE.search(text or ""))
+
+
+def _bandera_pdf_is_label_filler(text):
+    return bool(BANDERA_PDF_LABEL_FILLER_RE.search(text or ""))
+
+
+def _bandera_pdf_clean_act(act):
+    text = _bandera_pdf_norm(act)
+    text = BANDERA_PDF_LABEL_FILLER_RE.sub(" ", text)
+    text = re.sub(r"\s+", " ", text).strip(" -–:|,")
+    return text
+
+
+def parse_bandera_pdf_cell(text):
+    """Split one weekly-grid cell into live-music acts, dropping bar-night filler."""
+    lines = [_bandera_pdf_norm(line) for line in str(text or "").splitlines()]
+    lines = [line for line in lines if line]
+    events = []
+    buf = []
+    skip_until_time = False
+
+    def flush(time=""):
+        nonlocal buf
+        act = _bandera_pdf_clean_act(" ".join(buf))
+        buf = []
+        if not act:
+            return
+        if _bandera_pdf_is_event_filler(act) or _bandera_pdf_is_label_filler(act):
+            return
+        events.append((act, time))
+
+    for line in lines:
+        time_match = BANDERA_PDF_TIME_RE.search(line)
+        if skip_until_time:
+            if time_match:
+                skip_until_time = False
+                buf = []
+            continue
+        if _bandera_pdf_is_event_filler(line):
+            buf = []
+            if time_match:
+                skip_until_time = False
+            else:
+                skip_until_time = True
+            continue
+        if _bandera_pdf_is_label_filler(line) and not time_match:
+            continue
+        if time_match:
+            before = _bandera_pdf_norm(line[:time_match.start()]).strip(" -–")
+            after = _bandera_pdf_norm(line[time_match.end():]).strip(" -–")
+            if before:
+                if _bandera_pdf_is_event_filler(before):
+                    buf = []
+                    continue
+                if not _bandera_pdf_is_label_filler(before):
+                    buf.append(before)
+            time = _bandera_pdf_norm(time_match.group("time")).lower().replace(" ", "")
+            time = time.replace("-", "–")
+            flush(time)
+            if after and not _bandera_pdf_is_event_filler(after) and not _bandera_pdf_is_label_filler(after):
+                buf.append(after)
+            continue
+        buf.append(line)
+    flush("")
+    return events
+
+
+def _extract_bandera_pdf_tables(pdf_bytes):
+    try:
+        import pdfplumber
+    except ImportError as e:
+        raise RuntimeError("pdfplumber is required to parse the Visit Bandera weekly PDF") from e
+    if not pdf_bytes or not bytes(pdf_bytes).startswith(b"%PDF"):
+        raise RuntimeError("Visit Bandera weekly guide is not a PDF")
+    try:
+        with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
+            if not pdf.pages:
+                raise RuntimeError("Visit Bandera weekly PDF has no pages")
+            page = pdf.pages[0]
+            text = page.extract_text() or ""
+            tables = page.extract_tables() or []
+    except RuntimeError:
+        raise
+    except Exception as e:
+        raise RuntimeError("Visit Bandera weekly PDF could not be read: %s" % e) from e
+    if not tables:
+        raise RuntimeError("Visit Bandera weekly PDF layout changed: no table found")
+    return text, tables[0]
+
+
+def parse_visit_bandera_pdf(pdf_bytes, today=None, source_url=None):
+    """Parse the Visit Bandera Weekly Entertainment Guide PDF into Bandera music rows."""
+    today = today or today_ct()
+    source_url = source_url or VISIT_BANDERA_WEEKLY_URL
+    text, table = _extract_bandera_pdf_tables(pdf_bytes)
+    if not table or len(table) < 2:
+        raise RuntimeError("Visit Bandera weekly PDF layout changed: empty grid")
+    year, start_month = _bandera_pdf_week_year(text, today=today)
+    dates = _bandera_pdf_header_dates(table[0], year, start_month)
+    if len(dates) < 5:
+        raise RuntimeError("Visit Bandera weekly PDF layout changed: missing day headers")
+    rows = []
+    seen = set()
+    found_venues = set()
+    for raw_row in table[1:]:
+        if not raw_row:
+            continue
+        venue = match_visit_bandera_venue(raw_row[0] or "")
+        if not venue:
+            continue
+        found_venues.add(venue)
+        for col, day in dates.items():
+            cell = raw_row[col] if col < len(raw_row) else None
+            if not cell:
+                continue
+            for act, time in parse_bandera_pdf_cell(cell):
+                key = (day.isoformat(), venue, act.lower())
+                if key in seen:
+                    continue
+                seen.add(key)
+                rows.append(event_row(
+                    day.isoformat(), venue, "Bandera", "Music",
+                    act, time, source_url, source_url, "",
+                ))
+    expected = set(VISIT_BANDERA_VENUES) | {ELEVENTH_STREET_VENUE}
+    if not found_venues.intersection(expected):
+        raise RuntimeError("Visit Bandera weekly PDF layout changed: target venues missing")
+    return rows
+
+
+def _bandera_act_tokens(act):
+    text = _bandera_pdf_venue_key(act)
+    return {tok for tok in text.split() if tok and tok not in BANDERA_ACT_STOPWORDS}
+
+
+def eleventh_street_acts_overlap(left, right):
+    a = _bandera_pdf_norm(left).lower()
+    b = _bandera_pdf_norm(right).lower()
+    if not a or not b:
+        return False
+    if a == b or a in b or b in a:
+        return True
+    ta, tb = _bandera_act_tokens(a), _bandera_act_tokens(b)
+    if not ta or not tb:
+        return False
+    return bool(ta & tb) and (ta <= tb or tb <= ta or len(ta & tb) >= 2)
+
+
+def _eleventh_street_direct_row(event):
+    source = (event.get("source") or "").rstrip("/")
+    ticket = (event.get("ticket") or "").lower()
+    if source == ELEVENTH_STREET_URL.rstrip("/"):
+        return True
+    return "outhousetickets.com" in ticket
+
+
+def eleventh_street_pdf_duplicates_direct(pdf_row, direct_rows):
+    """True when a weekly-PDF 11th Street night collides with the direct schedule scraper."""
+    if (pdf_row.get("venue") or "") != ELEVENTH_STREET_VENUE:
+        return False
+    date = pdf_row.get("date") or ""
+    act = pdf_row.get("act") or ""
+    same_day = [
+        row for row in direct_rows
+        if (row.get("venue") or "") == ELEVENTH_STREET_VENUE and (row.get("date") or "") == date
+    ]
+    if not same_day:
+        return False
+    for row in same_day:
+        if eleventh_street_acts_overlap(act, row.get("act") or ""):
+            return True
+        ticketed = (row.get("price") or "").lower().startswith("ticket") or "outhousetickets.com" in (
+            row.get("ticket") or ""
+        ).lower()
+        if ticketed:
+            return True
+    if BANDERA_PDF_GENERIC_ACT_RE.search(_bandera_pdf_norm(act)):
+        return True
+    return False
+
+
+def merge_visit_bandera_pdf_rows(pdf_rows, existing_events):
+    """Keep weekly PDF music rows, preferring direct 11th Street /event-schedule/ listings."""
+    direct = [
+        event for event in existing_events or []
+        if (event.get("venue") or "") == ELEVENTH_STREET_VENUE and _eleventh_street_direct_row(event)
+    ]
+    kept = []
+    skipped = []
+    for row in pdf_rows or []:
+        if (row.get("venue") or "") == ELEVENTH_STREET_VENUE and eleventh_street_pdf_duplicates_direct(row, direct):
+            skipped.append(row)
+            continue
+        kept.append(row)
+    return kept, skipped
+
+
+def scrape_visit_bandera(today=None, html=None, pdf_bytes=None, fetch_html=None, fetch_pdf=None):
+    today = today or today_ct()
+    if html is None:
+        getter = fetch_html or (lambda url: fetch_text(url, ua=UA_CHROME))
+        html = getter(VISIT_BANDERA_WEEKLY_URL)
+    pdf_url = discover_visit_bandera_pdf_url(html)
+    if pdf_bytes is None:
+        getter = fetch_pdf or fetch_bytes
+        pdf_bytes = getter(pdf_url)
+    rows = parse_visit_bandera_pdf(pdf_bytes, today=today, source_url=VISIT_BANDERA_WEEKLY_URL)
+    for row in rows:
+        row["ticket"] = pdf_url
+        row["source"] = VISIT_BANDERA_WEEKLY_URL
+    return rows
+
+
+def collect_visit_bandera_pdf(prev_events, prev_health, lo, hi, now_iso, existing_events, scrape_fn=None):
+    """Scrape the weekly PDF and fail soft so other collect() jobs keep running."""
+    scrape_fn = scrape_fn or scrape_visit_bandera
+    venues = list(VISIT_BANDERA_VENUES)
+    health = {}
+    collected = []
+    try:
+        rows = scrape_fn() or []
+        rows = [row for row in rows if in_window(row, lo, hi)]
+        kept, _skipped = merge_visit_bandera_pdf_rows(rows, existing_events)
+        by_venue = {venue: [] for venue in venues}
+        eleventh = []
+        for row in kept:
+            venue = row.get("venue") or ""
+            if venue == ELEVENTH_STREET_VENUE:
+                eleventh.append(row)
+            else:
+                by_venue.setdefault(venue, []).append(row)
+        for venue in venues:
+            vrows = by_venue.get(venue, [])
+            collected.extend(vrows)
+            health[venue] = health_entry("ok", len(vrows), now_iso, None)
+            log("%s: %d events (live)" % (venue, len(vrows)))
+        collected.extend(eleventh)
+        if eleventh:
+            log("11th Street Cowboy Bar weekly PDF nights: %d kept" % len(eleventh))
+        return collected, health
+    except Exception as e:
+        log("!! Visit Bandera weekly PDF failed (%s)" % e)
+        traceback.print_exc()
+        for venue in venues:
+            fb = [row for row in prev_events.get(venue, []) if in_window(row, lo, hi)]
+            last_ok = (prev_health.get(venue) or {}).get("last_ok")
+            status = "fallback" if fb else "error"
+            health[venue] = health_entry(status, len(fb), last_ok, str(e)[:300])
+            collected.extend(fb)
+            log("   keeping %d cached rows for %s" % (len(fb), venue))
+        return collected, health
+
+
 def in_window(row, lo, hi):
     return lo <= row.get("date", "") <= hi
 
@@ -1459,6 +1929,12 @@ def collect(prev_events=None, prev_health=None):
         rows, health = run_job(venues, fn, prev_events, prev_health, lo, hi, now_iso)
         events.extend(rows)
         venue_health.update(health)
+
+    pdf_rows, pdf_health = collect_visit_bandera_pdf(
+        prev_events, prev_health, lo, hi, now_iso, events
+    )
+    events.extend(pdf_rows)
+    venue_health.update(pdf_health)
 
     events = apply_groups(events)
     events = [e for e in events if in_window(e, lo, hi)]
