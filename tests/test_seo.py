@@ -124,13 +124,13 @@ def test_town_landing_pages_filter_and_copy(client):
         assert _canonical(html) == f"http://testserver/{slug}"
         filtered = catalog.filter_events(store.upcoming_events(), town=slug)
         if filtered:
-            assert filtered[0]["act"] in html
+            assert filtered[0]["act"] in visible
             other = next(
                 (event for event in store.upcoming_events() if catalog.town_for(event) != page["group"]),
                 None,
             )
             if other:
-                assert other["act"] not in html or catalog.town_for(other) == page["group"]
+                assert other["act"] not in visible or catalog.town_for(other) == page["group"]
         weekend = client.get(f"/{slug}?when=weekend")
         assert weekend.status_code == 200
         search = client.get(f"/{slug}?q=Hall")
@@ -145,8 +145,8 @@ def test_town_landing_pages_filter_and_copy(client):
     nb_events = catalog.filter_events(store.upcoming_events(), town="new-braunfels")
     assert {e["slug"] for e in gruene_events} == {e["slug"] for e in nb_events}
     if gruene_events:
-        assert gruene_events[0]["act"] in client.get("/gruene").text
-        assert gruene_events[0]["act"] in client.get("/new-braunfels").text
+        assert gruene_events[0]["act"] in unescape(client.get("/gruene").text)
+        assert gruene_events[0]["act"] in unescape(client.get("/new-braunfels").text)
 
     compat = client.get("/?town=boerne")
     assert compat.status_code == 200
