@@ -22,6 +22,7 @@ import assets
 import catalog
 import db
 import scraper
+import seo
 import store
 
 BASE = pathlib.Path(__file__).parent
@@ -150,7 +151,9 @@ def ctx(request: Request, **extra):
         "issue_date": catalog.format_issue_date(today),
         "upcoming_count": len(upcoming),
         "towns": catalog.TOWNS,
+        "landing_towns": seo.LANDING_TOWNS,
         "chips": catalog.WHEN_CHIPS,
+        "town_chip_active": seo.town_chip_active,
         "base_url": public_base(request),
         "og_image": public_base(request) + "/static/og-image.jpg",
         "year": today.year,
@@ -168,6 +171,44 @@ def render(request: Request, name: str, status_code=200, **extra):
 def query_without(request: Request, *drop):
     params = [(k, v) for k, v in request.query_params.multi_items() if k not in drop and v]
     return urlencode(params)
+
+
+def grouped_listing(events):
+    grouped = []
+    current = None
+    bucket = []
+    for event in events:
+        if event["date"] != current:
+            if bucket:
+                grouped.append((current, bucket))
+            current = event["date"]
+            bucket = [event]
+        else:
+            bucket.append(event)
+    if bucket:
+        grouped.append((current, bucket))
+    pretty_dates = {d: catalog.format_pretty_date(d) for d, _ in grouped}
+    day_rules = {d: catalog.format_day_rule(d) for d, _ in grouped}
+    date_blocks = {e["date"]: catalog.date_block(e["date"]) for e in events}
+    return grouped, pretty_dates, day_rules, date_blocks
+
+
+def listing_payload(upcoming, *, when="", town="", q="", today=None):
+    today = today or catalog.today_ct()
+    filtered = catalog.filter_events(upcoming, when=when, town=town, q=q, today=today)
+    grouped, pretty_dates, day_rules, date_blocks = grouped_listing(filtered)
+    return {
+        "events": filtered,
+        "grouped": grouped,
+        "pretty_dates": pretty_dates,
+        "day_rules": day_rules,
+        "date_blocks": date_blocks,
+        "filtered_count": len(filtered),
+        "when": when,
+        "town": town,
+        "q": q,
+        "filters_active": bool(when or town or q),
+    }
 
 
 def _truthy_env(name: str) -> bool:
@@ -240,48 +281,29 @@ app.mount("/static", StaticFiles(directory=str(BASE / "static")), name="static")
 def home(request: Request, when: str = "", town: str = "", q: str = ""):
     today = catalog.today_ct()
     upcoming = store.upcoming_events(today)
-    filtered = catalog.filter_events(upcoming, when=when, town=town, q=q, today=today)
+    listing = listing_payload(upcoming, when=when, town=town, q=q, today=today)
     featured = store.featured_events(today)
-    grouped = []
-    current = None
-    bucket = []
-    for event in filtered:
-        if event["date"] != current:
-            if bucket:
-                grouped.append((current, bucket))
-            current = event["date"]
-            bucket = [event]
-        else:
-            bucket.append(event)
-    if bucket:
-        grouped.append((current, bucket))
-    pretty_dates = {d: catalog.format_pretty_date(d) for d, _ in grouped}
-    day_rules = {d: catalog.format_day_rule(d) for d, _ in grouped}
-    date_blocks = {e["date"]: catalog.date_block(e["date"]) for e in filtered}
     for event in featured:
-        date_blocks[event["date"]] = catalog.date_block(event["date"])
+        listing["date_blocks"][event["date"]] = catalog.date_block(event["date"])
     spotlight = catalog.weekend_spotlight(upcoming, featured, today=today, limit=3)
     for event in spotlight:
-        date_blocks[event["date"]] = catalog.date_block(event["date"])
-    filters_active = bool(when or town or q)
+        listing["date_blocks"][event["date"]] = catalog.date_block(event["date"])
+    base = public_base(request)
+    listing_events = listing["events"] if listing["filters_active"] else upcoming
     return render(
         request, "home.html",
-        events=filtered,
-        grouped=grouped,
-        pretty_dates=pretty_dates,
-        day_rules=day_rules,
-        date_blocks=date_blocks,
+        **listing,
         featured=featured,
         spotlight=spotlight,
-        filters_active=filters_active,
-        when=when,
-        town=town,
-        q=q,
-        filtered_count=len(filtered),
-        og_title=SITE_NAME,
-        og_description=SITE_TAGLINE,
-        og_url=public_base(request) + "/",
-        canonical=public_base(request) + "/",
+        filter_action="/",
+        page_slug="",
+        home_intro=seo.HOME_INTRO,
+        website_jsonld=json_for_script(seo.website_jsonld(base)),
+        itemlist_jsonld=json_for_script(seo.item_list_jsonld(listing_events, base, name="Upcoming Hill Country events")),
+        og_title=seo.HOME_TITLE,
+        og_description=seo.HOME_DESCRIPTION,
+        og_url=base + "/",
+        canonical=base + "/",
     )
 
 
@@ -325,35 +347,22 @@ def event_page(request: Request, slug: str):
         + f" · {catalog.town_for(event)}"
     )
     place = store.venue_record(event["venue"])
-    jsonld = {
-        "@context": "https://schema.org",
-        "@type": "Event",
-        "name": event["act"],
-        "startDate": event["date"] + (("T" + _iso_time(event.get("time"))) if _iso_time(event.get("time")) else ""),
-        "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
-        "eventStatus": "https://schema.org/EventScheduled",
-        "location": {
-            "@type": "Place",
-            "name": event["venue"],
-            "address": place["address"] or (catalog.town_for(event) + ", Texas"),
-        },
-        "image": [public_base(request) + "/static/og-image.jpg"],
-        "description": description,
-        "url": page,
-        "organizer": {"@type": "Organization", "name": event["venue"], "url": page},
-    }
-    ticket_url = catalog.safe_http_url(event.get("ticket") or "") or page
-    source_url = catalog.safe_http_url(event.get("source") or "") or page
-    jsonld["organizer"]["url"] = source_url
-    if catalog.is_free(event):
-        jsonld["offers"] = {"@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": ticket_url}
-    elif ticket_url:
-        jsonld["offers"] = {"@type": "Offer", "url": ticket_url, "availability": "https://schema.org/InStock"}
+    jsonld = seo.event_jsonld(
+        event,
+        page_url=page,
+        description=description,
+        image_url=public_base(request) + "/static/og-image.jpg",
+        place=place,
+    )
+    town_slug = seo.landing_slug_for(event)
+    town_page = seo.town_page(town_slug) or {}
     return render(
         request, "event.html",
         event=event,
         pretty_date=catalog.format_pretty_date(event["date"]),
         town=catalog.town_for(event),
+        town_slug=town_slug,
+        town_label=town_page.get("label") or catalog.town_for(event),
         city=catalog.city_for(event),
         date_block=catalog.date_block(event["date"]),
         ticket=catalog.safe_http_url(event.get("ticket") or ""),
@@ -368,22 +377,55 @@ def event_page(request: Request, slug: str):
     )
 
 
-def _iso_time(time_s):
-    parsed = catalog.parse_event_time(time_s or "")
-    if not parsed:
-        return ""
-    return f"{parsed[0]:02d}:{parsed[1]:02d}:00"
+def town_page(request: Request, when: str = "", q: str = ""):
+    slug = request.url.path.strip("/")
+    page = seo.town_page(slug)
+    if not page:
+        return render(request, "not_found.html", status_code=404, og_title="Event not found")
+    today = catalog.today_ct()
+    upcoming = store.upcoming_events(today)
+    listing = listing_payload(upcoming, when=when, town=slug, q=q, today=today)
+    base = public_base(request)
+    canonical = base + "/" + slug
+    return render(
+        request, "town.html",
+        **listing,
+        town_page=page,
+        page_slug=slug,
+        filter_action="/" + slug,
+        website_jsonld=json_for_script(seo.website_jsonld(base)),
+        itemlist_jsonld=json_for_script(
+            seo.item_list_jsonld(listing["events"], base, name=f"Upcoming events in {page['label']}")
+        ),
+        og_title=page["title"],
+        og_description=page["description"],
+        og_url=canonical,
+        canonical=canonical,
+    )
+
+
+for _town_slug in seo.LANDING_SLUGS:
+    app.add_api_route(
+        f"/{_town_slug}",
+        town_page,
+        methods=["GET"],
+        response_class=HTMLResponse,
+        name=f"town_{_town_slug}",
+    )
 
 
 @app.get("/venues", response_class=HTMLResponse)
 def venues(request: Request):
+    rows = store.public_venue_rows()
+    base = public_base(request)
     return render(
         request, "venues.html",
-        venues=store.public_venue_rows(),
-        og_title="Venues · Hill Country Beat",
-        og_description="Hill Country rooms, markets, and stages on the calendar, with upcoming shows and official websites.",
-        og_url=public_base(request) + "/venues",
-        canonical=public_base(request) + "/venues",
+        venues=rows,
+        venues_jsonld=json_for_script(seo.venues_jsonld(rows, base)),
+        og_title=seo.VENUES_TITLE,
+        og_description=seo.VENUES_DESCRIPTION,
+        og_url=base + "/venues",
+        canonical=base + "/venues",
     )
 
 
@@ -392,8 +434,8 @@ def submit_form(request: Request):
     return render(
         request, "submit.html",
         towns=[t[0] for t in catalog.TOWNS],
-        og_title="Submit an Event · Hill Country Beat",
-        og_description="Send a Hill Country event for editorial review.",
+        og_title=seo.SUBMIT_TITLE,
+        og_description=seo.SUBMIT_DESCRIPTION,
         og_url=public_base(request) + "/submit",
         canonical=public_base(request) + "/submit",
     )
@@ -444,7 +486,10 @@ def submit_event(
                 "town": town, "category": category, "price": price, "ticket_url": ticket_url,
                 "description": description, "submitter_email": submitter_email,
             },
-            og_title="Submit an Event · Hill Country Beat",
+            og_title=seo.SUBMIT_TITLE,
+            og_description=seo.SUBMIT_DESCRIPTION,
+            canonical=public_base(request) + "/submit",
+            og_url=public_base(request) + "/submit",
         )
     store.add_submission({
         "title": title, "date": date, "start_time": start_time.strip(), "venue": venue,
@@ -650,22 +695,34 @@ def internal_refresh(request: Request):
     return JSONResponse(run_refresh())
 
 
+@app.get("/llms.txt")
+def llms_txt(request: Request):
+    return PlainTextResponse(
+        seo.llms_txt(public_base(request)),
+        media_type="text/plain; charset=utf-8",
+    )
+
+
 @app.get("/robots.txt")
 def robots(request: Request):
-    base = public_base(request)
-    body = f"User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: {base}/sitemap.xml\n"
-    return PlainTextResponse(body)
+    return PlainTextResponse(
+        seo.robots_txt(public_base(request)),
+        media_type="text/plain; charset=utf-8",
+    )
 
 
 @app.get("/sitemap.xml")
 def sitemap(request: Request):
     base = public_base(request)
+    upcoming = store.upcoming_events()
+    lastmod = seo.sitemap_lastmod(db.get_meta("last_refresh"), upcoming)
     urls = ["/", "/venues", "/submit", "/sponsor"]
-    for event in store.upcoming_events():
+    urls.extend("/" + slug for slug in seo.LANDING_SLUGS)
+    for event in upcoming:
         urls.append("/event/" + event["slug"])
     parts = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for path in urls:
-        parts.append(f"<url><loc>{base}{path}</loc></url>")
+        parts.append(f"<url><loc>{base}{path}</loc><lastmod>{lastmod}</lastmod></url>")
     parts.append("</urlset>")
     return Response("\n".join(parts), media_type="application/xml")
 

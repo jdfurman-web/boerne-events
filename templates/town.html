@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block head %}
+<script type="application/ld+json">{{ website_jsonld | safe }}</script>
+<script type="application/ld+json">{{ itemlist_jsonld | safe }}</script>
+{% endblock %}
+{% block content %}
+<section class="hero wrap compact-town">
+  <p class="eyebrow">Town calendar</p>
+  <h1>{{ town_page.h1 }}</h1>
+  <p class="guide-intro">{{ town_page.intro }}</p>
+</section>
+{% include "_calendar.html" %}
+<section class="wrap promo">
+  <div>
+    <p class="eyebrow">Keep exploring</p>
+    <h2>More Hill Country calendars</h2>
+    <p>Browse every tracked room, or return to the full regional calendar.</p>
+  </div>
+  <p class="town-more">
+    <a class="btn" href="/venues">All Hill Country venues</a>
+    <a class="btn ghost" href="/">Full calendar</a>
+  </p>
+</section>
+{% endblock %}

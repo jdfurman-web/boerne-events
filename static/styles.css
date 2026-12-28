@@ -142,6 +142,23 @@ h1 { font-size: clamp(34px, 5.4vw, 58px); line-height: 0.98; margin: 0 0 12px; }
 }
 h2 { font-size: clamp(24px, 3vw, 34px); margin: 0 0 8px; }
 .lede { font-size: 18px; color: var(--muted); max-width: 40rem; margin: 0; }
+.guide-intro {
+  margin: 14px 0 0;
+  max-width: 46rem;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.guide-intro a { font-weight: 700; text-decoration: none; }
+.guide-intro a:hover { text-decoration: underline; }
+.compact-town { padding-bottom: 4px; }
+.event-backlinks, .town-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  margin: 18px 0 0;
+}
+.event-backlinks a { font-weight: 700; text-decoration: none; }
 .flash { margin-top: 16px; padding: 10px 14px; border: 1px solid var(--rule); background: #e7efe8; }
 .flash.err { background: var(--rust-soft); }
 
@@ -454,7 +471,7 @@ h2 { font-size: clamp(24px, 3vw, 34px); margin: 0 0 8px; }
   .spotlight-grid, .picks-band, .foot-grid, .pair { grid-template-columns: 1fr; }
   .filter-bar { grid-template-columns: minmax(0, 1fr) auto; }
   .filter-bar select { display: block; grid-column: 1 / -1; }
-  .chip-scroll.towns { display: none; }
+  .chip-scroll.towns { display: flex; }
   .card { grid-template-columns: 64px minmax(0, 1fr); }
   .card-actions { grid-column: 2; }
   .admin-card, .card.slim, .venue-row { grid-template-columns: 1fr; }

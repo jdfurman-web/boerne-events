@@ -4,9 +4,13 @@
   var town = document.getElementById("town");
   if (form && town) {
     town.addEventListener("change", function () {
-      if (input && !input.value.trim()) input.removeAttribute("name");
-      if (!town.value) town.removeAttribute("name");
-      form.submit();
+      var params = new URLSearchParams(window.location.search);
+      params.delete("town");
+      if (input && input.value.trim()) params.set("q", input.value.trim());
+      else params.delete("q");
+      var path = town.value ? "/" + town.value : "/";
+      var qs = params.toString();
+      window.location = path + (qs ? "?" + qs : "");
     });
   }
   if (form && input) {
@@ -17,7 +21,7 @@
         var params = new URLSearchParams(window.location.search);
         if (input.value.trim()) params.set("q", input.value.trim());
         else params.delete("q");
-        var next = "/" + (params.toString() ? "?" + params.toString() : "");
+        var next = window.location.pathname + (params.toString() ? "?" + params.toString() : "");
         window.history.replaceState({}, "", next);
         var needle = input.value.trim().toLowerCase();
         document.querySelectorAll(".card[data-search]").forEach(function (card) {

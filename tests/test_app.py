@@ -23,9 +23,7 @@ def test_homepage_tagline_and_meta_description(client):
     assert home.status_code == 200
     html = home.text
     assert f"<h1>{tagline}</h1>" in html
-    assert f'<meta name="description" content="{tagline}">' in html
-    assert f'<meta property="og:description" content="{tagline}">' in html
-    assert f'<meta name="twitter:description" content="{tagline}">' in html
+    assert f'<meta name="description" content="{tagline}">' not in html
     lowered = html.lower()
     assert "what's on in the hills" not in lowered
     assert "what’s on in the hills" not in lowered
@@ -67,7 +65,7 @@ def test_event_page_og_jsonld_ics(client):
     assert f'property="og:title" content="{event["act"]} · {event["venue"]}"' in page.text
     assert 'property="og:image"' in page.text
     assert 'name="twitter:card" content="summary_large_image"' in page.text
-    assert '"@type": "Event"' in page.text
+    assert '"@type": "MusicEvent"' in page.text or '"@type": "Event"' in page.text
     assert "</script>" not in page.text.split('application/ld+json">', 1)[1].split("</script>", 1)[0]
     ics = client.get(f"/event/{slug}.ics")
     assert ics.status_code == 200

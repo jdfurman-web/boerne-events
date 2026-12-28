@@ -1,0 +1,316 @@
+import datetime as dt
+import json
+import re
+from zoneinfo import ZoneInfo
+
+from html import unescape
+
+import catalog
+import db
+import seo
+import store
+
+CT = ZoneInfo("America/Chicago")
+TOWN_SLUGS = ("boerne", "comfort", "gruene", "new-braunfels", "helotes", "north-sa")
+
+
+def _jsonld_blocks(html):
+    blocks = []
+    marker = 'application/ld+json">'
+    rest = html
+    while marker in rest:
+        rest = rest.split(marker, 1)[1]
+        raw, rest = rest.split("</script>", 1)
+        blocks.append(json.loads(raw))
+    return blocks
+
+
+def _meta(html, name=None, prop=None):
+    if name:
+        match = re.search(rf'<meta name="{re.escape(name)}" content="([^"]*)"', html)
+    else:
+        match = re.search(rf'<meta property="{re.escape(prop)}" content="([^"]*)"', html)
+    assert match, name or prop
+    return match.group(1)
+
+
+def _title(html):
+    match = re.search(r"<title>(.*?)</title>", html)
+    assert match
+    return unescape(match.group(1))
+
+
+def _canonical(html):
+    match = re.search(r'<link rel="canonical" href="([^"]+)"', html)
+    assert match
+    return match.group(1)
+
+
+def _insert_event(**fields):
+    payload = {
+        "slug": fields["slug"],
+        "date": fields.get("date") or catalog.today_ct().isoformat(),
+        "venue": fields.get("venue") or "Gruene Hall",
+        "area": fields.get("area") or "Gruene",
+        "group_name": fields.get("group_name") or "Gruene / New Braunfels",
+        "category": fields.get("category") or "Music",
+        "act": fields.get("act") or "SEO Test Act",
+        "time": fields.get("time") or "8pm",
+        "ticket": fields.get("ticket") or "https://example.com/tickets",
+        "source": fields.get("source") or "https://example.com/calendar",
+        "price": fields.get("price") or "$25–$40",
+        "description": fields.get("description") or "SEO fixture",
+    }
+    db.execute(
+        """INSERT INTO events(slug, date, venue, area, group_name, category, act, time, ticket, source,
+           price, description, origin, status, featured, created_at)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?, 'scrape', 'live', 0, ?)""",
+        (
+            payload["slug"], payload["date"], payload["venue"], payload["area"], payload["group_name"],
+            payload["category"], payload["act"], payload["time"], payload["ticket"], payload["source"],
+            payload["price"], payload["description"], store.now_iso(),
+        ),
+    )
+    return payload
+
+
+def test_keyword_titles_and_meta_descriptions(client):
+    pages = {
+        "/": (seo.HOME_TITLE, seo.HOME_DESCRIPTION),
+        "/venues": (seo.VENUES_TITLE, seo.VENUES_DESCRIPTION),
+        "/submit": (seo.SUBMIT_TITLE, seo.SUBMIT_DESCRIPTION),
+    }
+    for slug in TOWN_SLUGS:
+        page = seo.town_page(slug)
+        pages[f"/{slug}"] = (page["title"], page["description"])
+
+    for path, (title, description) in pages.items():
+        response = client.get(path)
+        assert response.status_code == 200, path
+        html = response.text
+        assert _title(html) == title, path
+        assert unescape(_meta(html, name="description")) == description, path
+        assert unescape(_meta(html, prop="og:description")) == description, path
+        assert unescape(_meta(html, name="twitter:description")) == description, path
+        assert 130 <= len(description) <= 165, (path, len(description))
+        canonical = _canonical(html)
+        expected = "http://testserver" + (path if path != "/" else "/")
+        assert canonical == expected, (path, canonical)
+
+    home = client.get("/").text
+    for town in ("Boerne", "Comfort", "Gruene", "New Braunfels", "Helotes", "North San Antonio"):
+        assert town in seo.HOME_DESCRIPTION
+        assert town in home
+    assert "Texas Hill Country music venues" in seo.VENUES_TITLE.lower() or "Texas Hill Country Music Venues" in seo.VENUES_TITLE
+    assert "submit a hill country event" in seo.SUBMIT_TITLE.lower()
+    assert "<h1>Your Texas Hill Country live music and events guide, in one place.</h1>" in home
+
+
+def test_town_landing_pages_filter_and_copy(client):
+    titles = set()
+    headings = set()
+    descriptions = set()
+    for slug in TOWN_SLUGS:
+        page = seo.town_page(slug)
+        response = client.get(f"/{slug}")
+        assert response.status_code == 200
+        html = response.text
+        titles.add(page["title"])
+        headings.add(page["h1"])
+        descriptions.add(page["description"])
+        visible = unescape(html)
+        assert f"<h1>{page['h1']}</h1>" in visible
+        assert page["intro"] in visible
+        assert _canonical(html) == f"http://testserver/{slug}"
+        filtered = catalog.filter_events(store.upcoming_events(), town=slug)
+        if filtered:
+            assert filtered[0]["act"] in html
+            other = next(
+                (event for event in store.upcoming_events() if catalog.town_for(event) != page["group"]),
+                None,
+            )
+            if other:
+                assert other["act"] not in html or catalog.town_for(other) == page["group"]
+        weekend = client.get(f"/{slug}?when=weekend")
+        assert weekend.status_code == 200
+        search = client.get(f"/{slug}?q=Hall")
+        assert search.status_code == 200
+        music = client.get(f"/{slug}?when=music")
+        assert music.status_code == 200
+    assert len(titles) == 6
+    assert len(headings) == 6
+    assert len(descriptions) == 6
+
+    gruene_events = catalog.filter_events(store.upcoming_events(), town="gruene")
+    nb_events = catalog.filter_events(store.upcoming_events(), town="new-braunfels")
+    assert {e["slug"] for e in gruene_events} == {e["slug"] for e in nb_events}
+    if gruene_events:
+        assert gruene_events[0]["act"] in client.get("/gruene").text
+        assert gruene_events[0]["act"] in client.get("/new-braunfels").text
+
+    compat = client.get("/?town=boerne")
+    assert compat.status_code == 200
+    boerne = catalog.filter_events(store.upcoming_events(), town="boerne")
+    if boerne:
+        assert boerne[0]["act"] in compat.text
+    home = client.get("/").text
+    for slug in TOWN_SLUGS:
+        assert f'href="/{slug}' in home
+
+
+def test_homepage_intro_and_event_internal_links(client):
+    home = client.get("/")
+    assert home.status_code == 200
+    html = home.text
+    intro = re.search(r'<p class="guide-intro">(.*?)</p>', html, re.S)
+    assert intro
+    text = re.sub(r"<[^>]+>", "", intro.group(1))
+    words = text.split()
+    assert 60 <= len(words) <= 90
+    for href in ("/boerne", "/comfort", "/gruene", "/new-braunfels", "/helotes", "/north-sa"):
+        assert f'href="{href}"' in intro.group(1)
+    for stage in (
+        "Gruene Hall",
+        "John T. Floore's Country Store",
+        "Krause's Cafe",
+        "Singing Water Vineyards",
+        "Free Roam Brewing",
+        "Sam's Burger Joint",
+    ):
+        assert stage in text
+
+    event = next(e for e in store.upcoming_events() if e["venue"] == "Gruene Hall")
+    page = client.get(f"/event/{event['slug']}")
+    assert page.status_code == 200
+    slug = seo.landing_slug_for(event)
+    label = seo.town_page(slug)["label"]
+    assert f'href="/{slug}"' in page.text
+    assert f"More in {label}" in page.text
+    assert 'href="/venues"' in page.text
+    assert "All Hill Country venues" in page.text
+
+
+def test_sitemap_towns_and_lastmod(client):
+    sitemap = client.get("/sitemap.xml")
+    assert sitemap.status_code == 200
+    xml = sitemap.text
+    for slug in TOWN_SLUGS:
+        assert f"/{{slug}}".replace("{slug}", slug) in xml or f"/{slug}</loc>" in xml
+        assert f"/{slug}</loc>" in xml
+    assert "<lastmod>" in xml
+    stamps = re.findall(r"<lastmod>([^<]+)</lastmod>", xml)
+    assert stamps
+    assert all(re.fullmatch(r"\d{4}-\d{2}-\d{2}", stamp) for stamp in stamps)
+    db.set_meta("last_refresh", "2026-12-27T08:37:22-06:00")
+    refreshed = client.get("/sitemap.xml").text
+    assert "<lastmod>2026-12-27</lastmod>" in refreshed
+
+
+def test_llms_txt_and_robots(client):
+    llms = client.get("/llms.txt")
+    assert llms.status_code == 200
+    assert "text/plain" in llms.headers.get("content-type", "")
+    assert "charset=utf-8" in llms.headers.get("content-type", "").lower()
+    body = llms.text
+    for path in ("/events.json", "/venues", "/submit", "/subscribe", *("/" + slug for slug in TOWN_SLUGS)):
+        assert path in body
+    assert "Boerne" in body and "North San Antonio" in body
+
+    robots = client.get("/robots.txt")
+    assert robots.status_code == 200
+    text = robots.text
+    for agent in ("OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Claude-SearchBot", "Googlebot"):
+        assert f"User-agent: {agent}" in text
+    assert "User-agent: *" in text
+    assert "Disallow: /admin" in text
+    assert "Allow: /" in text
+    assert "Sitemap:" in text
+    assert "/sitemap.xml" in text
+    blocks = text.split("User-agent:")
+    for agent in ("OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Claude-SearchBot", "Googlebot", "*"):
+        block = next(part for part in blocks if part.strip().startswith(agent))
+        assert "Allow: /" in block
+        assert "Disallow: /admin" in block
+
+
+def test_jsonld_home_towns_venues_and_events(client):
+    home_blocks = _jsonld_blocks(client.get("/").text)
+    website = next(block for block in home_blocks if block.get("@type") == "WebSite")
+    assert website["potentialAction"]["@type"] == "SearchAction"
+    assert "/?q={search_term_string}" in website["potentialAction"]["target"]
+    item_list = next(block for block in home_blocks if block.get("@type") == "ItemList")
+    assert item_list["itemListElement"]
+    first = item_list["itemListElement"][0]
+    assert first["@type"] == "ListItem"
+    assert first["position"] == 1
+    assert "/event/" in first["url"]
+    assert first["name"]
+
+    for slug in TOWN_SLUGS:
+        blocks = _jsonld_blocks(client.get(f"/{slug}").text)
+        assert any(block.get("@type") == "WebSite" for block in blocks)
+        town_list = next(block for block in blocks if block.get("@type") == "ItemList")
+        assert "itemListElement" in town_list
+
+    venue_blocks = _jsonld_blocks(client.get("/venues").text)
+    venues = next(block for block in venue_blocks if block.get("@type") == "ItemList")
+    items = venues["itemListElement"]
+    assert len(items) == 17
+    types = set()
+    for entry in items:
+        item = entry["item"]
+        raw_type = item["@type"]
+        if isinstance(raw_type, list):
+            types.update(raw_type)
+        else:
+            types.add(raw_type)
+        assert item["name"]
+        assert item["url"]
+        address = item["address"]
+        assert address["@type"] == "PostalAddress"
+        assert address["addressRegion"] == "TX"
+        assert address["addressCountry"] == "US"
+        assert address["streetAddress"]
+        assert address["postalCode"]
+        assert address["addressLocality"]
+    assert "MusicVenue" in types or "LocalBusiness" in types
+    assert "LocalBusiness" in types or "MusicVenue" in types
+
+    music = _insert_event(slug="seo-music-price", price="$25–$40", category="Music", venue="Gruene Hall")
+    music_page = client.get("/event/seo-music-price")
+    music_ld = next(block for block in _jsonld_blocks(music_page.text) if block.get("@type") in {"MusicEvent", "Event"})
+    assert music_ld["@type"] == "MusicEvent"
+    start = music_ld["startDate"]
+    expected_offset = dt.datetime.fromisoformat(music["date"]).replace(hour=20, tzinfo=CT).isoformat(timespec="seconds")[-6:]
+    assert start.endswith(expected_offset)
+    assert start.startswith(music["date"] + "T20:00:00")
+    assert music_ld["performer"]["name"] == music["act"]
+    assert music_ld["performer"]["@type"] in {"MusicGroup", "PerformingGroup"}
+    assert music_ld["location"]["@type"] == "MusicVenue"
+    address = music_ld["location"]["address"]
+    assert address["@type"] == "PostalAddress"
+    assert address["streetAddress"] == "1281 Gruene Rd"
+    assert address["addressLocality"] == "New Braunfels"
+    assert address["postalCode"] == "78130"
+    assert music_ld["offers"]["price"] == 25
+    assert music_ld["offers"]["priceCurrency"] == "USD"
+    assert music_ld["offers"]["url"] == "https://example.com/tickets"
+
+    market = _insert_event(
+        slug="seo-market",
+        category="Festival/Market",
+        venue="Boerne Market Days",
+        area="Boerne",
+        group_name="Boerne",
+        act="Market Day",
+        price="Free",
+        time="9am",
+    )
+    market_ld = next(
+        block for block in _jsonld_blocks(client.get("/event/seo-market").text)
+        if block.get("@type") in {"MusicEvent", "Event"}
+    )
+    assert market_ld["@type"] == "Event"
+    assert market_ld["location"]["@type"] == "Place"
+    assert market_ld["offers"]["price"] == 0
+    assert market["act"]
