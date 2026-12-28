@@ -26,6 +26,7 @@ import store
 
 BASE = pathlib.Path(__file__).parent
 SITE_NAME = "Hill Country Beat"
+SITE_TAGLINE = "Your Texas Hill Country live music and events guide, in one place."
 SITE_DOMAIN = "hillcountrybeat.com"
 CONTACT_EMAIL = "info@hillcountrybeat.com"
 SOCIAL = {
@@ -278,7 +279,7 @@ def home(request: Request, when: str = "", town: str = "", q: str = ""):
         q=q,
         filtered_count=len(filtered),
         og_title=SITE_NAME,
-        og_description="Upcoming live music, markets, and weekends across the Texas Hill Country.",
+        og_description=SITE_TAGLINE,
         og_url=public_base(request) + "/",
         canonical=public_base(request) + "/",
     )
