@@ -17,6 +17,21 @@ def _first_slug(client):
     return events[0]["slug"], events[0]
 
 
+def test_homepage_tagline_and_meta_description(client):
+    tagline = "Your Texas Hill Country live music and events guide, in one place."
+    home = client.get("/")
+    assert home.status_code == 200
+    html = home.text
+    assert f"<h1>{tagline}</h1>" in html
+    assert f'<meta name="description" content="{tagline}">' in html
+    assert f'<meta property="og:description" content="{tagline}">' in html
+    assert f'<meta name="twitter:description" content="{tagline}">' in html
+    lowered = html.lower()
+    assert "what's on in the hills" not in lowered
+    assert "what’s on in the hills" not in lowered
+    assert "upcoming live music, markets, and weekends across the texas hill country." not in lowered
+
+
 def test_home_count_excludes_yesterday(client):
     yesterday = (catalog.today_ct() - dt.timedelta(days=1)).isoformat()
     db.execute(
