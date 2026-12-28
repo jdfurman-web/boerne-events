@@ -121,6 +121,18 @@ VENUE_META = {
         "website": "https://boernemarketdays.com/",
         "address": "100 N Main St, Boerne, TX 78006",
     },
+    "11th Street Cowboy Bar": {
+        "town": "Bandera",
+        "source_url": "https://11thstreetcowboybar.com/event-schedule/",
+        "website": "https://11thstreetcowboybar.com/event-schedule/",
+        "address": "307 11th St, Bandera, TX 78003",
+    },
+    "Flying L Ranch Resort — Wild West Bar & Grill": {
+        "town": "Bandera",
+        "source_url": "https://flyingl.com/events-calendar/",
+        "website": "https://flyingl.com/",
+        "address": "566 Flying L Drive, Bandera, TX 78003",
+    },
 }
 
 
