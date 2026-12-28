@@ -133,6 +133,30 @@ VENUE_META = {
         "website": "https://flyingl.com/",
         "address": "566 Flying L Drive, Bandera, TX 78003",
     },
+    "Arkey Blue's Silver Dollar": {
+        "town": "Bandera",
+        "source_url": "https://www.banderacowboycapital.com/p/events/weekly-calendar",
+        "website": "https://www.banderacowboycapital.com/business/arkey-blues-silver-dollar",
+        "address": "308 Main St, Bandera, TX 78003",
+    },
+    "The Longhorn at Way Back Texas": {
+        "town": "Bandera",
+        "source_url": "https://www.banderacowboycapital.com/p/events/weekly-calendar",
+        "website": "https://thelonghornatwaybacktexas.com/",
+        "address": "1307 Main St, Bandera, TX 78003",
+    },
+    "First National Ice Haus": {
+        "town": "Bandera",
+        "source_url": "https://www.banderacowboycapital.com/p/events/weekly-calendar",
+        "website": "https://fnicehaus.com/",
+        "address": "317 Main St, Bandera, TX 78003",
+    },
+    "Wildhorse Saloon": {
+        "town": "Bandera",
+        "source_url": "https://www.banderacowboycapital.com/p/events/weekly-calendar",
+        "website": "https://www.banderacowboycapital.com/location/wild-horse-saloon",
+        "address": "134 River Bend Rd, Bandera, TX 78003",
+    },
 }
 
 

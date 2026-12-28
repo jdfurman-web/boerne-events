@@ -132,9 +132,10 @@ LANDING_TOWNS = [
         "h1": "Bandera live music and events",
         "intro": (
             "Bandera is the Cowboy Capital of the World, a Hill Country town built around "
-            "honky-tonks, dance halls, and weekend country music. 11th Street Cowboy Bar and "
-            "Flying L Ranch Resort's Wild West Bar & Grill anchor the local listings. Check "
-            "tonight, this weekend, or free shows before you head west."
+            "honky-tonks, dance halls, and weekend country music. 11th Street Cowboy Bar, "
+            "Arkey Blue's Silver Dollar, Flying L Ranch Resort's Wild West Bar & Grill, and "
+            "the Main Street honky-tonks anchor the local listings. Check tonight, this "
+            "weekend, or free shows before you head west."
         ),
     },
     {
@@ -437,4 +438,8 @@ Hill Country Beat is a local Texas Hill Country events calendar. Listings come f
 ## Town calendars
 
 {town_lines}
+
+## Bandera honky-tonks
+
+Bandera listings include 11th Street Cowboy Bar, Arkey Blue's Silver Dollar, The Longhorn at Way Back Texas, First National Ice Haus, Wildhorse Saloon, and Flying L Ranch.
 """
