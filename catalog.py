@@ -147,6 +147,18 @@ def weekend_bounds(today: dt.date) -> tuple[dt.date, dt.date]:
     return saturday, sunday
 
 
+def spotlight_weekend_bounds(today: dt.date) -> tuple[dt.date, dt.date]:
+    """Upcoming Friday–Saturday window used only by homepage spotlight picks."""
+    weekday = today.weekday()
+    if weekday == 5:
+        return today, today
+    if weekday == 4:
+        return today, today + dt.timedelta(days=1)
+    days_until_friday = (4 - weekday) % 7
+    friday = today + dt.timedelta(days=days_until_friday)
+    return friday, friday + dt.timedelta(days=1)
+
+
 def matches_when(event: dict, when: str, today: dt.date | None = None) -> bool:
     today = today or today_ct()
     date = event.get("date") or ""
@@ -327,18 +339,73 @@ GENERIC_ACT = re.compile(
     re.I,
 )
 
+# Bar-night / filler titles that should not auto-fill homepage spotlight slots.
+# Word boundaries keep benign band names from matching on substrings.
+SPOTLIGHT_FILLER_RE = re.compile(
+    r"""
+    \bwatch\s+part(?:y|ies)\b
+    | \bdarts?\b
+    | \bpoker\b
+    | \b(?:texas\s+)?hold\s*['’]?\s*em\b
+    | \bkaraoke\b
+    | \btrivia\b
+    | \bbingo\b
+    | \bopen[-\s]?mic\b
+    | \bpool\s+tournament\b
+    | \b(?:8|9)[-\s]?ball\b
+    | \bbilliards?\s+tournament\b
+    | \bcornhole(?:\s+tournaments?)?\b
+    """,
+    re.I | re.VERBOSE,
+)
 
-def _spotlight_score(event: dict) -> tuple:
+FLAGSHIP_VENUES = {
+    "Gruene Hall",
+    "John T. Floore's Country Store",
+    "Krause's Cafe",
+    "Sam's Burger Joint",
+    "Singing Water Vineyards",
+}
+
+FREE_ROAM_VENUE_RE = re.compile(r"^free\s+roam\s+brewing(?:\s+company)?$", re.I)
+
+
+def _spotlight_text(event: dict) -> str:
+    return " ".join(
+        part for part in ((event.get("act") or "").strip(), (event.get("title") or "").strip()) if part
+    )
+
+
+def _is_spotlight_filler(event: dict) -> bool:
+    """True when an event looks like bar-night filler rather than a standout show."""
+    return bool(SPOTLIGHT_FILLER_RE.search(_spotlight_text(event)))
+
+
+def _is_free_roam_venue(venue: str) -> bool:
+    return bool(FREE_ROAM_VENUE_RE.search((venue or "").strip()))
+
+
+def _spotlight_score(event: dict) -> int:
     act = (event.get("act") or "").strip()
     named = 1 if act and not GENERIC_ACT.search(act) else 0
     ticketed = 1 if (event.get("ticket") or "").strip() else 0
     music = 1 if is_music(event) else 0
     featured = 1 if event.get("featured") else 0
-    return (featured, named, ticketed, music, len(act))
+    flagship = 1 if (event.get("venue") or "") in FLAGSHIP_VENUES else 0
+    return featured * 32 + named * 16 + music * 8 + ticketed * 4 + flagship * 2
+
+
+def _spotlight_sort_key(event: dict):
+    return (-_spotlight_score(event), event.get("date") or "9999-99-99", event.get("slug") or "")
+
+
+def _event_is_upcoming(event: dict, today: dt.date) -> bool:
+    date = event.get("date") or ""
+    return bool(date) and date >= today.isoformat()
 
 
 def weekend_spotlight(upcoming, featured=None, today=None, limit=3):
-    """Pick a balanced editorial row: Featured Picks first, then weekend/top events."""
+    """Pick a balanced editorial row: Featured Picks, Free Roam, then Fri–Sat/top events."""
     today = today or today_ct()
     featured = list(featured or [])
     upcoming = list(upcoming or [])
@@ -364,10 +431,37 @@ def weekend_spotlight(upcoming, featured=None, today=None, limit=3):
         if len(picked) >= limit:
             return picked[:limit]
 
-    weekend = [e for e in upcoming if matches_when(e, "weekend", today)]
-    pools = [weekend, upcoming]
+    non_filler = [
+        event for event in upcoming
+        if _event_is_upcoming(event, today) and not _is_spotlight_filler(event)
+    ]
+
+    already_free_roam = any(_is_free_roam_venue(event.get("venue") or "") for event in picked)
+    if not already_free_roam and len(picked) < limit:
+        free_roam = [event for event in non_filler if _is_free_roam_venue(event.get("venue") or "")]
+        if free_roam:
+            soonest = min(event.get("date") or "9999-99-99" for event in free_roam)
+            same_day = [event for event in free_roam if (event.get("date") or "") == soonest]
+            same_day.sort(
+                key=lambda event: (
+                    0 if is_music(event) else 1,
+                    -_spotlight_score(event),
+                    event.get("date") or "9999-99-99",
+                    event.get("slug") or "",
+                )
+            )
+            add(same_day[0])
+            if len(picked) >= limit:
+                return picked[:limit]
+
+    start, end = spotlight_weekend_bounds(today)
+    fri_sat = [
+        event for event in non_filler
+        if start.isoformat() <= (event.get("date") or "") <= end.isoformat()
+    ]
+    pools = [fri_sat, non_filler]
     for pool in pools:
-        ranked = sorted(pool, key=_spotlight_score, reverse=True)
+        ranked = sorted(pool, key=_spotlight_sort_key)
         for event in ranked:
             add(event)
             if len(picked) >= limit:
