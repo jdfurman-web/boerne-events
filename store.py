@@ -39,7 +39,7 @@ VENUE_META = {
     },
     "The Bevy Hotel": {
         "town": "Boerne",
-        "source_url": "https://theboernelife.com/venue/the-bevy-hotel-boerne/",
+        "source_url": "https://events.timely.fun/e6hnx1k2",
         "website": "https://www.thebevyhotel.com/",
         "address": "101 Herff Rd, Boerne, TX 78006",
     },

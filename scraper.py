@@ -126,6 +126,14 @@ COMFORT_SKIP_TITLE = [
 FLOORES_URL = "https://www.prekindle.com/events/john-t-floores-country-store"
 GRUENE_PREKINDLE_URL = "https://www.prekindle.com/events/gruene-hall-presents"
 GRUENE_IMPERSONATE = ("chrome", "safari", "firefox")
+# Visit Boerne publishes The Bevy's Friday/Saturday music nights on Timely.
+VISIT_BOERNE_CALENDAR = "https://events.timely.fun/e6hnx1k2"
+VISIT_BOERNE_TIMELY_CALENDAR_ID = "54730033"
+VISIT_BOERNE_TIMELY_API = (
+    "https://timelyapp.time.ly/api/calendars/%s/events" % VISIT_BOERNE_TIMELY_CALENDAR_ID
+)
+# Public client key shipped in the Visit Boerne Timely calendar frontend.
+VISIT_BOERNE_TIMELY_API_KEY = "c6e5e0363b5925b28552de8805464c66f25ba0ce"
 SAMS_URL = "https://samsburgerjoint.com/wp-json/wp/v2/pages?slug=calendar"
 FREEROAM_URL = "https://www.freeroambrewing.com/events"
 SIOBHAIN_URL = "https://shoppingwithsiobhain.com/events"
@@ -619,6 +627,154 @@ def parse_boernelife_jsonld(html, cfg):
                 name, time, item.get("url") or source, source, price,
             ))
     return rows
+
+
+def _bevy_cfg():
+    return next(c for c in ICAL_VENUES if c["venue"] == "The Bevy Hotel")
+
+
+def _timely_venue_name(item):
+    tax = item.get("taxonomies") or {}
+    names = []
+    for venue in tax.get("taxonomy_venue") or []:
+        if isinstance(venue, dict):
+            names.append(unescape(venue.get("title") or ""))
+        else:
+            names.append(unescape(venue))
+    return " ".join(n for n in names if n)
+
+
+def _is_bevy_timely_item(item):
+    title = unescape(item.get("title") or "")
+    venue = _timely_venue_name(item)
+    return "bevy" in ("%s %s" % (title, venue)).lower()
+
+
+def parse_timely_bevy(payload, cfg=None, today=None):
+    """Parse Visit Boerne Timely JSON into Bevy Hotel rows."""
+    cfg = cfg or _bevy_cfg()
+    today = today or today_ct()
+    if isinstance(payload, str):
+        payload = json.loads(payload)
+    data = payload.get("data") if isinstance(payload, dict) and "data" in payload else payload
+    items = data.get("items") if isinstance(data, dict) else data
+    if not isinstance(items, list):
+        raise RuntimeError("Timely payload missing items")
+    rows = []
+    source = VISIT_BOERNE_CALENDAR
+    for item in items:
+        if not isinstance(item, dict) or not _is_bevy_timely_item(item):
+            continue
+        name = unescape(item.get("title") or "")
+        if not name:
+            continue
+        location = _timely_venue_name(item)
+        fake = {"summary": name, "location": location, "categories": []}
+        if not keep(fake, cfg):
+            continue
+        start_s = item.get("start_datetime") or ""
+        try:
+            start = to_ct(dt.datetime.fromisoformat(start_s.replace(" ", "T")))
+        except Exception:
+            continue
+        if start.date() < today:
+            continue
+        cat = _category_for(cfg, name, location)
+        time = "All day" if item.get("allday") else start.strftime("%-I:%M%p").lower().replace(":00", "")
+        cost_display = str(item.get("cost_display") or "").strip()
+        ticket_type = str(item.get("ticket_type") or "").lower()
+        price = ""
+        if cost_display.lower() in ("0", "0.0", "0.00", "free") or ticket_type in ("no_ticket", "free"):
+            price = "Free"
+        elif cost_display:
+            price = cost_display
+        ticket = item.get("canonical_url") or item.get("url") or source
+        rows.append(event_row(
+            start.strftime("%Y-%m-%d"), cfg["venue"], cfg["area"], cat,
+            name, time, ticket, source, price,
+        ))
+    return rows
+
+
+def _timely_headers():
+    return {
+        "User-Agent": UA_HCB,
+        "Accept": "application/json,*/*",
+        "X-Api-Key": VISIT_BOERNE_TIMELY_API_KEY,
+    }
+
+
+def fetch_timely(url, timeout=30):
+    import requests
+    r = requests.get(url, timeout=timeout, headers=_timely_headers())
+    if looks_like_challenge(r.status_code, r.text):
+        raise RuntimeError("blocked by bot challenge (%s) for %s" % (r.status_code, url))
+    r.raise_for_status()
+    return r
+
+
+def scrape_bevy_timely(cfg=None, today=None, getter=None):
+    cfg = cfg or _bevy_cfg()
+    today = today or today_ct()
+    end = today + dt.timedelta(days=HORIZON_DAYS)
+    getter = getter or fetch_timely
+    rows = []
+    page = 1
+    while page <= 12:
+        url = (
+            "%s?per_page=50&page=%d&start_date=%s&end_date=%s"
+            % (VISIT_BOERNE_TIMELY_API, page, today.isoformat(), end.isoformat())
+        )
+        payload = getter(url).json()
+        rows.extend(parse_timely_bevy(payload, cfg, today=today))
+        data = payload.get("data") if isinstance(payload, dict) else {}
+        if not isinstance(data, dict) or not data.get("has_next"):
+            break
+        page += 1
+    # Recurring instances share a title; keep one row per date/time.
+    deduped = []
+    seen = set()
+    for row in rows:
+        key = (row["date"], row["time"], row["act"])
+        if key in seen:
+            continue
+        seen.add(key)
+        deduped.append(row)
+    return deduped
+
+
+def scrape_bevy(today=None, getter=None):
+    """Live Bevy scrape: Visit Boerne Timely JSON, then The Boerne Life iCal/HTML."""
+    cfg = _bevy_cfg()
+    errors = []
+    timely_ok = False
+    try:
+        rows = scrape_bevy_timely(cfg, today=today, getter=getter)
+        timely_ok = True
+        if rows:
+            log("The Bevy Hotel live source timely: %d events" % len(rows))
+            scrape_bevy.last_source = "timely"
+            return rows
+        errors.append("Visit Boerne Timely returned 0 Bevy events")
+    except Exception as e:
+        errors.append("timely: %s" % e)
+        log("The Bevy Hotel timely failed (%s)" % e)
+    try:
+        rows = scrape_ical_venue(cfg)
+        scrape_bevy.last_source = "boernelife"
+        if rows:
+            log("The Bevy Hotel live source boernelife: %d events" % len(rows))
+        return rows
+    except Exception as e:
+        errors.append("boernelife: %s" % e)
+        log("The Bevy Hotel Boerne Life fallback failed (%s)" % e)
+    scrape_bevy.last_source = None
+    if timely_ok:
+        return []
+    raise RuntimeError("The Bevy Hotel live sources failed: %s" % "; ".join(errors)[:280])
+
+
+scrape_bevy.last_source = None
 
 
 def comfort_venue_for(location, summary):
@@ -2428,6 +2584,9 @@ def collect(prev_events=None, prev_health=None):
     jobs = [(["Gruene Hall"], scrape_gruene_hall)]
     for cfg in ICAL_VENUES:
         if cfg["venue"] == "Gruene Hall":
+            continue
+        if cfg["venue"] == "The Bevy Hotel":
+            jobs.append((["The Bevy Hotel"], scrape_bevy))
             continue
         jobs.append(([cfg["venue"]], lambda c=cfg: scrape_ical_venue(c)))
     jobs.extend([

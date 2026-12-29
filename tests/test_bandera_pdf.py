@@ -297,6 +297,7 @@ def test_collect_records_pdf_error_without_dropping_other_jobs(monkeypatch):
 
     monkeypatch.setattr(scraper, "scrape_gruene_hall", lambda: kept)
     monkeypatch.setattr(scraper, "scrape_ical_venue", lambda cfg: [])
+    monkeypatch.setattr(scraper, "scrape_bevy", lambda: [])
     monkeypatch.setattr(scraper, "scrape_comfort", lambda: [])
     monkeypatch.setattr(scraper, "scrape_floores", lambda: [])
     monkeypatch.setattr(scraper, "scrape_sams", lambda: [])

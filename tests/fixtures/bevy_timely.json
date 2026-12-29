@@ -1,0 +1,185 @@
+{
+  "data": {
+    "total": 7,
+    "has_next": false,
+    "items": [
+      {
+        "id": 76856362,
+        "title": "Live Music at The Bevy Hotel",
+        "start_datetime": "2027-01-02 19:00:00",
+        "end_datetime": "2027-01-02 23:00:00",
+        "allday": false,
+        "canonical_url": "https://events.timely.fun/e6hnx1k2/event/live-music-at-the-bevy-hotel-2?instance_id=20270102190000",
+        "url": "https://events.timely.fun/e6hnx1k2/event/live-music-at-the-bevy-hotel-2?instance_id=20270102190000",
+        "custom_url": "live-music-at-the-bevy-hotel-2",
+        "cost": null,
+        "cost_display": "0",
+        "ticket_type": "no_ticket",
+        "instance": "20270102190000",
+        "taxonomies": {
+          "taxonomy_venue": [
+            {
+              "id": 678273384,
+              "title": "The Bevy Hotel",
+              "address": "101 Herff Road",
+              "city": "Boerne"
+            }
+          ],
+          "taxonomy_category": [
+            {
+              "id": 677605052,
+              "title": "Live Music & Concerts"
+            }
+          ]
+        },
+        "timezone": "CST6CDT"
+      },
+      {
+        "id": 76856362,
+        "title": "Live Music at The Bevy Hotel",
+        "start_datetime": "2027-01-08 19:00:00",
+        "end_datetime": "2027-01-08 23:00:00",
+        "allday": false,
+        "canonical_url": "https://events.timely.fun/e6hnx1k2/event/live-music-at-the-bevy-hotel-2?instance_id=20270108190000",
+        "url": "https://events.timely.fun/e6hnx1k2/event/live-music-at-the-bevy-hotel-2?instance_id=20270108190000",
+        "custom_url": "live-music-at-the-bevy-hotel-2",
+        "cost": null,
+        "cost_display": "0",
+        "ticket_type": "no_ticket",
+        "instance": "20270108190000",
+        "taxonomies": {
+          "taxonomy_venue": [
+            {
+              "id": 678273384,
+              "title": "The Bevy Hotel",
+              "address": "101 Herff Road",
+              "city": "Boerne"
+            }
+          ],
+          "taxonomy_category": [
+            {
+              "id": 677605052,
+              "title": "Live Music & Concerts"
+            }
+          ]
+        },
+        "timezone": "CST6CDT"
+      },
+      {
+        "id": 90000001,
+        "title": "Trivia Night at The Bevy Hotel",
+        "start_datetime": "2027-01-07 19:00:00",
+        "end_datetime": "2027-01-07 21:00:00",
+        "allday": false,
+        "canonical_url": "https://events.timely.fun/e6hnx1k2/event/trivia-night-at-the-bevy-hotel",
+        "url": "https://events.timely.fun/e6hnx1k2/event/trivia-night-at-the-bevy-hotel",
+        "cost_display": "0",
+        "ticket_type": "no_ticket",
+        "taxonomies": {
+          "taxonomy_venue": [
+            {
+              "id": 678273384,
+              "title": "The Bevy Hotel",
+              "address": "101 Herff Road",
+              "city": "Boerne"
+            }
+          ]
+        }
+      },
+      {
+        "id": 90000002,
+        "title": "Chamber Luncheon at The Bevy Hotel",
+        "start_datetime": "2027-01-14 11:30:00",
+        "end_datetime": "2027-01-14 13:00:00",
+        "allday": false,
+        "canonical_url": "https://events.timely.fun/e6hnx1k2/event/chamber-luncheon-at-the-bevy-hotel",
+        "url": "https://events.timely.fun/e6hnx1k2/event/chamber-luncheon-at-the-bevy-hotel",
+        "cost_display": "0",
+        "ticket_type": "no_ticket",
+        "taxonomies": {
+          "taxonomy_venue": [
+            {
+              "id": 678273384,
+              "title": "The Bevy Hotel",
+              "address": "101 Herff Road",
+              "city": "Boerne"
+            }
+          ]
+        }
+      },
+      {
+        "id": 90000003,
+        "title": "Holiday Brunch at The Bevy Hotel",
+        "start_datetime": "2027-01-10 11:00:00",
+        "end_datetime": "2027-01-10 14:00:00",
+        "allday": false,
+        "canonical_url": "https://events.timely.fun/e6hnx1k2/event/holiday-brunch-at-the-bevy-hotel",
+        "url": "https://events.timely.fun/e6hnx1k2/event/holiday-brunch-at-the-bevy-hotel",
+        "cost_display": "0",
+        "ticket_type": "no_ticket",
+        "taxonomies": {
+          "taxonomy_venue": [
+            {
+              "id": 678273384,
+              "title": "The Bevy Hotel",
+              "address": "101 Herff Road",
+              "city": "Boerne"
+            }
+          ]
+        }
+      },
+      {
+        "id": 78180597,
+        "title": "Live Music at Valeria",
+        "start_datetime": "2026-12-29 18:00:00",
+        "end_datetime": "2026-12-29 21:00:00",
+        "allday": false,
+        "canonical_url": "https://events.timely.fun/e6hnx1k2/event/live-music-at-valeria?instance_id=20261229180000",
+        "url": "https://events.timely.fun/e6hnx1k2/event/live-music-at-valeria?instance_id=20261229180000",
+        "custom_url": "live-music-at-valeria",
+        "cost": null,
+        "cost_display": "0",
+        "ticket_type": "no_ticket",
+        "instance": "20261229180000",
+        "taxonomies": {
+          "taxonomy_venue": [
+            {
+              "id": 678367529,
+              "title": "Valeria Restaurant",
+              "address": "Waterview Parkway",
+              "city": "Boerne"
+            }
+          ],
+          "taxonomy_category": [
+            {
+              "id": 677605052,
+              "title": "Live Music & Concerts"
+            }
+          ]
+        },
+        "timezone": "CST6CDT"
+      },
+      {
+        "id": 76856362,
+        "title": "Live Music at The Bevy Hotel",
+        "start_datetime": "2026-12-26 19:00:00",
+        "end_datetime": "2026-12-26 23:00:00",
+        "allday": false,
+        "canonical_url": "https://events.timely.fun/e6hnx1k2/event/live-music-at-the-bevy-hotel-2?instance_id=20261226190000",
+        "url": "https://events.timely.fun/e6hnx1k2/event/live-music-at-the-bevy-hotel-2?instance_id=20261226190000",
+        "cost_display": "0",
+        "ticket_type": "no_ticket",
+        "taxonomies": {
+          "taxonomy_venue": [
+            {
+              "id": 678273384,
+              "title": "The Bevy Hotel",
+              "address": "101 Herff Road",
+              "city": "Boerne"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
