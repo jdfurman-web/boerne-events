@@ -232,3 +232,104 @@ def test_gruene_raises_when_every_live_source_fails(monkeypatch):
     assert health["Gruene Hall"]["status"] == "fallback"
     assert rows[0]["act"] == "Cached Show"
 
+
+def test_bevy_timely_parser_keeps_music_and_applies_filters():
+    cfg = next(c for c in scraper.ICAL_VENUES if c["venue"] == "The Bevy Hotel")
+    payload = json.loads((FIX / "bevy_timely.json").read_text(encoding="utf-8"))
+    rows = scraper.parse_timely_bevy(payload, cfg, today=dt.date(2026, 12, 29))
+    titles = [r["act"] for r in rows]
+    assert titles == [
+        "Live Music at The Bevy Hotel",
+        "Live Music at The Bevy Hotel",
+        "Holiday Brunch at The Bevy Hotel",
+    ]
+    assert "Trivia Night at The Bevy Hotel" not in titles
+    assert "Chamber Luncheon at The Bevy Hotel" not in titles
+    assert "Live Music at Valeria" not in titles
+    assert rows[0]["date"] == "2027-01-02"
+    assert rows[0]["time"] == "7pm"
+    assert rows[0]["price"] == "Free"
+    assert rows[0]["venue"] == "The Bevy Hotel"
+    assert rows[0]["category"] == "Music"
+    assert rows[0]["ticket"].startswith(
+        "https://events.timely.fun/e6hnx1k2/event/live-music-at-the-bevy-hotel-2"
+    )
+    assert rows[0]["source"] == scraper.VISIT_BOERNE_CALENDAR
+    assert rows[1]["date"] == "2027-01-08"
+    assert rows[2]["category"] == "Festival/Market"
+    assert all(r["date"] >= "2026-12-29" for r in rows)
+
+
+def test_bevy_timely_scraper_pages_without_network():
+    payload = json.loads((FIX / "bevy_timely.json").read_text(encoding="utf-8"))
+    fetched = []
+
+    class FakeResponse:
+        def json(self_inner):
+            return payload
+
+    def getter(url):
+        fetched.append(url)
+        return FakeResponse()
+
+    rows = scraper.scrape_bevy_timely(today=dt.date(2026, 12, 29), getter=getter)
+    assert len(fetched) == 1
+    assert "calendars/54730033/events" in fetched[0]
+    assert "start_date=2026-12-29" in fetched[0]
+    assert [r["date"] for r in rows] == ["2027-01-02", "2027-01-08", "2027-01-10"]
+
+
+def test_bevy_falls_back_to_boernelife_when_timely_fails(monkeypatch):
+    fallback = [{
+        "date": "2027-01-03",
+        "venue": "The Bevy Hotel",
+        "area": "Boerne",
+        "category": "Music",
+        "act": "Live Music at The Bevy Hotel",
+        "time": "7pm",
+        "ticket": "https://theboernelife.com/venue/the-bevy-hotel-boerne/",
+        "source": "https://theboernelife.com/venue/the-bevy-hotel-boerne/",
+        "price": "Free",
+    }]
+
+    def timely_down(*_a, **_k):
+        raise RuntimeError("Visit Boerne Timely unavailable")
+
+    monkeypatch.setattr(scraper, "scrape_bevy_timely", timely_down)
+    monkeypatch.setattr(scraper, "scrape_ical_venue", lambda cfg: fallback)
+    rows = scraper.scrape_bevy()
+    assert scraper.scrape_bevy.last_source == "boernelife"
+    assert rows[0]["act"] == "Live Music at The Bevy Hotel"
+
+
+def test_bevy_raises_when_every_live_source_fails(monkeypatch):
+    def blocked(*_a, **_k):
+        raise RuntimeError("source unavailable")
+
+    monkeypatch.setattr(scraper, "scrape_bevy_timely", blocked)
+    monkeypatch.setattr(scraper, "scrape_ical_venue", blocked)
+    try:
+        scraper.scrape_bevy()
+        assert False, "expected Bevy live sources to fail"
+    except RuntimeError as e:
+        assert "live sources failed" in str(e)
+
+    prev = {
+        "The Bevy Hotel": [{
+            "date": "2027-01-02", "venue": "The Bevy Hotel", "act": "Cached Bevy Show",
+            "area": "Boerne", "category": "Music", "time": "7pm",
+            "ticket": "", "source": "", "price": "Free",
+        }]
+    }
+    rows, health = scraper.run_job(
+        ["The Bevy Hotel"],
+        scraper.scrape_bevy,
+        prev,
+        {"The Bevy Hotel": {"last_ok": "2026-12-20T06:00:00-06:00"}},
+        "2026-12-29",
+        "2027-02-17",
+        "2026-12-29T07:00:00-06:00",
+    )
+    assert health["The Bevy Hotel"]["status"] == "fallback"
+    assert rows[0]["act"] == "Cached Bevy Show"
+
