@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block head %}
+<script type="application/ld+json">{{ itemlist_jsonld | safe }}</script>
+{% endblock %}
+{% block content %}
+<section class="wrap hero compact">
+  <p class="eyebrow"><a href="/artists">Artists</a></p>
+  <h1>{{ artist.name }}{% if artist.local %} <span class="local-badge">Local</span>{% endif %}</h1>
+  {% if artist.hometown %}<p class="lede">{{ artist.hometown }}</p>{% endif %}
+  {% set event = none %}
+  {% set matched_artists = [artist] %}
+  {% include "_artist_links.html" %}
+</section>
+<section class="wrap feed">
+  <p class="result-count">{{ filtered_count }} upcoming {{ 'event' if filtered_count == 1 else 'events' }}</p>
+  {% if not grouped %}
+    <p class="empty">No upcoming shows match this artist. <a href="/artists">Back to the artist directory</a>.</p>
+  {% endif %}
+  {% for date, items in grouped %}
+    <div class="day">
+      <header class="day-rule">
+        <h2 class="day-label">{{ day_rules.get(date, date) }}</h2>
+        <span class="day-count">{{ items|length }} {{ 'event' if items|length == 1 else 'events' }}</span>
+      </header>
+      {% for event in items %}
+        {% set block = date_blocks.get(event.date) or date_block(event.date) %}
+        <article class="card">
+          <div class="date-block" aria-hidden="true">
+            <span class="db-month">{{ block.month }}</span>
+            <span class="db-day">{{ block.day }}</span>
+            <span class="db-week">{{ block.weekday }}</span>
+          </div>
+          <div class="card-main">
+            <p class="kicker">{{ event.category or 'Event' }}{% if event.featured %} · Featured Pick{% endif %}</p>
+            <h3><a href="/event/{{ event.slug }}">{{ display_title(event) }}</a></h3>
+            <p class="venue-line">
+              <span class="venue-pill">{{ event.venue }}</span>
+              <span class="city-pill">{{ city_for(event) }}</span>
+            </p>
+            <p class="meta-line">
+              <span>{{ event.time or 'Time TBA' }}</span>
+              {% if event.price %}
+                <span class="price-tag {% if is_free(event) %}free{% endif %}">{{ event.price }}</span>
+              {% elif is_free(event) %}
+                <span class="price-tag free">Free</span>
+              {% endif %}
+            </p>
+            {% include "_artist_links.html" %}
+          </div>
+          <div class="card-actions">
+            <a class="text-link" href="/event/{{ event.slug }}">View details</a>
+            <a class="text-link" href="/event/{{ event.slug }}.ics">.ics</a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% endfor %}
+</section>
+{% endblock %}

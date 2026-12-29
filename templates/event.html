@@ -17,6 +17,7 @@
       <p class="kicker">{{ event.category or 'Event' }}</p>
       <h1>{{ display_title(event) }}</h1>
       <p class="lede">{{ pretty_date }}{% if event.time %} · {{ event.time }}{% endif %}</p>
+      {% include "_artist_links.html" %}
     </div>
   </div>
   <dl class="facts">
