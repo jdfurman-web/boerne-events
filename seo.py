@@ -153,17 +153,18 @@ LANDING_TOWNS = [
         "slug": "helotes",
         "label": "Helotes",
         "group": "Helotes",
-        "title": "Helotes Live Music & Floore's Events | Hill Country Beat",
+        "title": "Helotes Live Music, Floore's & Josabi's | Hill Country Beat",
         "description": (
-            "Helotes live music and events at John T. Floore's Country Store, with upcoming "
-            "concerts, dance-hall nights, and weekend listings on Old Bandera Road."
+            "Helotes live music at John T. Floore's Country Store and Josabi's, with upcoming "
+            "concerts, dance-hall nights, and weekend listings."
         ),
         "h1": "Helotes live music and events",
         "intro": (
             "Helotes is the west-side Hill Country stop best known for John T. Floore's Country "
-            "Store, a historic dance hall on Old Bandera Road. This page tracks Floore's upcoming "
-            "concerts and other Helotes listings in one place. Check tonight, this weekend, or "
-            "search the calendar before you drive out from San Antonio."
+            "Store, a historic dance hall on Old Bandera Road, and Josabi's, an outdoor concert "
+            "venue on TX-16. This page tracks upcoming Helotes concerts and other local listings "
+            "in one place. Check tonight, this weekend, or search the calendar before you drive "
+            "out from San Antonio."
         ),
     },
     {

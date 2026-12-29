@@ -1,0 +1,144 @@
+{
+  "venue": "Josabi's",
+  "source": "https://www.josabis.com",
+  "note": "2027 Concert Series poster dates. Times omitted unless a live scrape supplies one.",
+  "events": [
+    {
+      "date": "2027-01-09",
+      "title": "Pop Punk Night",
+      "acts": [
+        "Anthem 182 (Blink-182 tribute)",
+        "Take This To Our Grave (Fall Out Boy tribute)"
+      ],
+      "category": "Music"
+    },
+    {
+      "date": "2027-01-16",
+      "title": "Rock Revolution Night",
+      "acts": [
+        "War Within a Breath (Rage Against the Machine tribute)",
+        "Everlong (Foo Fighters tribute)",
+        "Generation Strange (Limp Bizkit tribute)"
+      ],
+      "category": "Music"
+    },
+    {
+      "date": "2027-01-30",
+      "title": "Another Night Outside Old Town, Helotes",
+      "acts": [
+        "George Devore",
+        "Ryan Shields",
+        "Clifton Simmons",
+        "Lee Prophitt",
+        "Rosie Martinez",
+        "Big C's BBQ Rescue"
+      ],
+      "category": "Community",
+      "description": "Comedy, music, food and bingo in Old Town Helotes."
+    },
+    {
+      "date": "2027-02-06",
+      "title": "Desert Highway",
+      "acts": [
+        "Desert Highway (Eagles tribute)"
+      ],
+      "category": "Music"
+    },
+    {
+      "date": "2027-02-13",
+      "title": "Tristan Roberson",
+      "acts": [
+        "Tristan Roberson (country)"
+      ],
+      "category": "Music"
+    },
+    {
+      "date": "2027-03-13",
+      "title": "Dreams",
+      "acts": [
+        "Dreams (Fleetwood Mac tribute)"
+      ],
+      "category": "Music"
+    },
+    {
+      "date": "2027-03-20",
+      "title": "KnifePrty and Neverland",
+      "acts": [
+        "KnifePrty (Deftones tribute)",
+        "Neverland (Metallica experience)"
+      ],
+      "category": "Music"
+    },
+    {
+      "date": "2027-03-27",
+      "title": "The Damn Torpedoes and The Crux",
+      "acts": [
+        "The Damn Torpedoes (Tom Petty tribute)",
+        "The Crux (Dave Matthews tribute)"
+      ],
+      "category": "Music"
+    },
+    {
+      "date": "2027-04-10",
+      "title": "Learn to Swim, Creedickel Back, and San & Tone Pilots",
+      "acts": [
+        "Learn to Swim (Tool tribute)",
+        "Creedickel Back (Creed/Nickelback tribute)",
+        "San & Tone Pilots (STP tribute)"
+      ],
+      "category": "Music"
+    },
+    {
+      "date": "2027-06-04",
+      "title": "Rock Lobster Fest — The Original Music Night",
+      "acts": [
+        "Rock Lobster Fest — The Original Music Night"
+      ],
+      "category": "Music"
+    },
+    {
+      "date": "2027-06-05",
+      "title": "Rock Lobster Fest — The Tribute Music Night",
+      "acts": [
+        "Rock Lobster Fest — The Tribute Music Night"
+      ],
+      "category": "Music"
+    },
+    {
+      "date": "2027-06-19",
+      "title": "Los Rangerz Presents Urban Cowboy Night",
+      "acts": [
+        "Los Rangerz Presents Urban Cowboy Night"
+      ],
+      "category": "Music"
+    },
+    {
+      "date": "2027-07-03",
+      "title": "Dankeshon, At the Wrist, and 4th of July Fireworks",
+      "acts": [
+        "Dankeshon (Nirvana tribute)",
+        "At the Wrist (Smashing Pumpkins tribute)",
+        "4th of July Fireworks Show"
+      ],
+      "category": "Music"
+    },
+    {
+      "date": "2027-09-11",
+      "title": "Blood Red Sky and The Arrogant Bastards",
+      "acts": [
+        "Blood Red Sky (U2 tribute)",
+        "The Arrogant Bastards (Oasis tribute)"
+      ],
+      "category": "Music"
+    },
+    {
+      "date": "2027-09-18",
+      "title": "Ozz and First Sting",
+      "acts": [
+        "Ozz (Ozzy Osbourne tribute)",
+        "First Sting (Scorpions tribute)"
+      ],
+      "category": "Music"
+    }
+  ]
+}

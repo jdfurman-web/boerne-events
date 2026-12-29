@@ -215,6 +215,30 @@ HILLTOP_AREA = "Fredericksburg"
 HILLTOP_CALENDAR = "https://www.hilltopcafe.com/events"
 ALBERT_VENUE = "Albert Dance Hall"
 ALBERT_AREA = "Albert · near Fredericksburg"
+JOSABIS_VENUE = "Josabi's"
+JOSABIS_AREA = "Helotes"
+JOSABIS_URL = "https://www.josabis.com/"
+JOSABIS_SEED_PATH = BASE / "data" / "josabis_2027.json"
+JOSABIS_MONTHS = {
+    "january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6,
+    "july": 7, "august": 8, "september": 9, "october": 10, "november": 11, "december": 12,
+    "jan": 1, "feb": 2, "mar": 3, "apr": 4, "jun": 6, "jul": 7, "aug": 8,
+    "sep": 9, "sept": 9, "oct": 10, "nov": 11, "dec": 12,
+}
+JOSABIS_DATE_RE = re.compile(
+    r"\b(?:MON(?:DAY)?|TUE(?:S(?:DAY)?)?|WED(?:NESDAY)?|THU(?:RS(?:DAY)?)?|"
+    r"FRI(?:DAY)?|SAT(?:URDAY)?|SUN(?:DAY)?)\s+"
+    r"(JAN(?:UARY)?|FEB(?:RUARY)?|MAR(?:CH)?|APR(?:IL)?|MAY|JUNE?|JULY?|"
+    r"AUG(?:UST)?|SEP(?:T(?:EMBER)?)?|OCT(?:OBER)?|NOV(?:EMBER)?|DEC(?:EMBER)?)"
+    r"\s+(\d{1,2})"
+    r"(?:\s*(?:AT|[-\u2013\u2014])\s*(\d{1,2})(?::(\d{2}))?\s*(AM|PM))?",
+    re.I,
+)
+JOSABIS_COMMUNITY_RE = re.compile(
+    r"\b(?:comedy|bingo|old\s+town|community)\b",
+    re.I,
+)
+
 ALBERT_CALENDAR = "https://alberttexas.com/pages/live-music"
 ALBERT_MONTHS = {
     "january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6,
@@ -227,7 +251,7 @@ TRACKED_VENUES = [
     "Gruene Hall", "Brauntex Theatre", "The Pearl", "The Bevy Hotel",
     "The Dodging Duck Brewhaus",
     "Singing Water Vineyards", "Cocky Rooster Bar", "8th Street Market",
-    "Bending Branch Winery", "John T. Floore's Country Store",
+    "Bending Branch Winery", "John T. Floore's Country Store", "Josabi's",
     "Sam's Burger Joint", "Free Roam Brewing Company", "Shopping with Siobhain",
     "Whitewater Amphitheater", "Tapatio Springs Resort", "Krause's Cafe",
     "Cave Without a Name", "Boerne Market Days",
@@ -2580,6 +2604,269 @@ def scrape_albert(today=None, html=None):
     return parse_albert(html, today=today)
 
 
+def infer_josabis_date(month, day, today=None):
+    """Return the next occurrence of month/day on or after today in America/Chicago."""
+    today = today or today_ct()
+    try:
+        candidate = dt.date(today.year, int(month), int(day))
+    except ValueError:
+        return None
+    if candidate < today:
+        try:
+            candidate = dt.date(today.year + 1, int(month), int(day))
+        except ValueError:
+            return None
+    return candidate
+
+
+def _josabis_clock(hour, minute, ampm):
+    if hour is None or not ampm:
+        return ""
+    hour = int(hour)
+    minute = int(minute or 0)
+    stamp = "%d:%02d%s" % (hour, minute, ampm.lower())
+    return stamp.replace(":00", "")
+
+
+def _josabis_month(token):
+    return JOSABIS_MONTHS.get((token or "").strip().lower())
+
+
+def _josabis_category(title, description=""):
+    blob = "%s %s" % (title or "", description or "")
+    if JOSABIS_COMMUNITY_RE.search(blob):
+        return "Community"
+    return "Music"
+
+
+def _josabis_looks_like_act(line):
+    text = (line or "").strip()
+    if not text:
+        return False
+    if "(" in text or ")" in text:
+        return True
+    words = text.split()
+    return len(words) >= 2 and len(text) > 12
+
+
+def _josabis_is_card_line(text):
+    letters = [ch for ch in (text or "") if ch.isalpha()]
+    if not letters:
+        return False
+    upper_ratio = sum(ch.isupper() for ch in letters) / len(letters)
+    return upper_ratio >= 0.8
+
+
+def _josabis_card_lines(pending):
+    lines = []
+    for text in pending or []:
+        if JOSABIS_DATE_RE.search(text) or re.search(r"\bdoors\b", text, re.I):
+            continue
+        if not _josabis_is_card_line(text):
+            lines = []
+            continue
+        lines.append(text)
+    return lines
+
+
+def _josabis_split_card(lines):
+    cleaned = [unescape(line) for line in lines if unescape(line)]
+    if not cleaned:
+        return "", ""
+    title = cleaned[0]
+    rest = cleaned[1:]
+    if rest and not any(_josabis_looks_like_act(line) for line in rest):
+        title = " ".join(cleaned)
+        rest = []
+    return title, "; ".join(rest)
+
+
+def _josabis_event_url(href):
+    url = _https_url(href)
+    if url.startswith("https://") or url.startswith("http://"):
+        return url
+    return JOSABIS_URL.rstrip("/")
+
+
+def _josabis_row(date, title, description, time, ticket, category=None):
+    category = category or _josabis_category(title, description)
+    row = event_row(
+        date, JOSABIS_VENUE, JOSABIS_AREA, category,
+        title, time or "", ticket or JOSABIS_URL.rstrip("/"), JOSABIS_URL, "",
+    )
+    if description:
+        row["description"] = description
+    return row
+
+
+def parse_josabis_homepage(html, today=None):
+    """Parse Josabi's Pixieset homepage show cards into calendar rows."""
+    today = today or today_ct()
+    raw = html or ""
+    if looks_like_challenge(200, raw):
+        raise RuntimeError("Josabi's homepage blocked by bot challenge")
+    if "josabi" not in raw.lower():
+        raise RuntimeError("Josabi's homepage missing venue markup")
+    try:
+        from bs4 import BeautifulSoup
+    except ImportError as e:
+        raise RuntimeError("beautifulsoup4 is required to parse Josabi's homepage") from e
+
+    soup = BeautifulSoup(raw, "html.parser")
+    items = []
+    for el in soup.find_all(["p", "h2", "h3", "h4", "a"]):
+        if el.name == "a":
+            href = (el.get("href") or "").strip()
+            label = unescape(el.get_text(" ", strip=True))
+            low_href = href.lower()
+            if href and (
+                "ticket" in label.lower()
+                or "stubtree" in low_href
+                or "showdetail" in low_href
+            ):
+                items.append(("link", href))
+            continue
+        if el.find_parent("a"):
+            continue
+        text = unescape(el.get_text(" ", strip=True))
+        if text:
+            items.append(("text", text))
+
+    cards = []
+    pending = []
+    current = None
+    for kind, value in items:
+        if kind == "text" and JOSABIS_DATE_RE.search(value):
+            current = {"lines": _josabis_card_lines(pending), "date_line": value, "link": ""}
+            cards.append(current)
+            pending = []
+            continue
+        if kind == "text" and current and re.search(r"\bdoors\b", value, re.I):
+            continue
+        if kind == "link" and current and not current.get("link"):
+            current["link"] = value
+            current = None
+            pending = []
+            continue
+        if kind == "text":
+            pending.append(value)
+            if current:
+                current = None
+
+    rows = []
+    seen = set()
+    for card in cards:
+        match = JOSABIS_DATE_RE.search(card["date_line"])
+        if not match:
+            continue
+        month = _josabis_month(match.group(1))
+        day = int(match.group(2))
+        if not month:
+            continue
+        when = infer_josabis_date(month, day, today=today)
+        if not when or when < today:
+            continue
+        title, description = _josabis_split_card(card.get("lines") or [])
+        if not title:
+            continue
+        time = _josabis_clock(match.group(3), match.group(4), match.group(5))
+        ticket = _josabis_event_url(card.get("link") or "")
+        key = when.isoformat()
+        if key in seen:
+            continue
+        seen.add(key)
+        rows.append(_josabis_row(when.isoformat(), title, description, time, ticket))
+    return rows
+
+
+def load_josabis_seed(today=None, path=None):
+    """Load the committed 2027 Josabi's series. Times stay blank unless present."""
+    today = today or today_ct()
+    seed_path = pathlib.Path(path) if path else JOSABIS_SEED_PATH
+    if not seed_path.exists():
+        return []
+    payload = json.loads(seed_path.read_text(encoding="utf-8"))
+    rows = []
+    for item in payload.get("events") or []:
+        date = (item.get("date") or "")[:10]
+        if not date or date < today.isoformat():
+            continue
+        title = unescape(item.get("title") or "")
+        if not title:
+            continue
+        acts = [unescape(act) for act in (item.get("acts") or []) if unescape(act)]
+        description = unescape(item.get("description") or "")
+        if acts:
+            act_text = "; ".join(acts)
+            description = ("%s %s" % (description, act_text)).strip() if description else act_text
+        # Poster has no showtimes. Never invent a clock from the seed file.
+        time = ""
+        ticket = item.get("ticket") or item.get("event_url") or JOSABIS_URL.rstrip("/")
+        category = item.get("category") or _josabis_category(title, description)
+        rows.append(_josabis_row(date, title, description, time, ticket, category=category))
+    return rows
+
+
+def _josabis_description_has_acts(description, seed_description):
+    scrape_desc = (description or "").lower()
+    seed_desc = (seed_description or "").lower()
+    if not seed_desc:
+        return True
+    if not scrape_desc:
+        return False
+    tokens = [part.strip() for part in re.split(r"[;/,]| and ", seed_desc) if part.strip()]
+    hits = 0
+    for token in tokens:
+        key = re.sub(r"\([^)]*\)", "", token).strip()
+        if key and key in scrape_desc:
+            hits += 1
+    return hits >= max(1, (len(tokens) + 1) // 2)
+
+
+def merge_josabis(scraped, seed, today=None):
+    """Dedupe seed vs scrape by date. Scrape wins title/time/link; keep seed acts if needed."""
+    today = today or today_ct()
+    by_date = {}
+    for row in seed or []:
+        date = row.get("date") or ""
+        if date and date >= today.isoformat():
+            by_date[date] = dict(row)
+    for row in scraped or []:
+        date = row.get("date") or ""
+        if not date or date < today.isoformat():
+            continue
+        winner = dict(row)
+        prior = by_date.get(date)
+        if prior:
+            seed_desc = prior.get("description") or ""
+            scrape_desc = winner.get("description") or ""
+            if seed_desc and not _josabis_description_has_acts(scrape_desc, seed_desc):
+                winner["description"] = (
+                    ("%s %s" % (scrape_desc, seed_desc)).strip() if scrape_desc else seed_desc
+                )
+            if not winner.get("category") and prior.get("category"):
+                winner["category"] = prior["category"]
+            if prior.get("category") == "Community":
+                winner["category"] = "Community"
+        by_date[date] = winner
+    return [by_date[date] for date in sorted(by_date)]
+
+
+def fetch_josabis_homepage():
+    try:
+        return fetch_text(JOSABIS_URL, ua=UA_CHROME)
+    except Exception:
+        return fetch_impersonated(JOSABIS_URL).text
+
+
+def scrape_josabis(today=None, html=None):
+    today = today or today_ct()
+    page = html if html is not None else fetch_josabis_homepage()
+    scraped = parse_josabis_homepage(page, today=today)
+    seed = load_josabis_seed(today=today)
+    return merge_josabis(scraped, seed, today=today)
+
+
 def in_window(row, lo, hi):
     return lo <= row.get("date", "") <= hi
 
@@ -2682,6 +2969,7 @@ def collect(prev_events=None, prev_health=None):
     jobs.extend([
         (["Cocky Rooster Bar", "8th Street Market", "Bending Branch Winery"], scrape_comfort),
         (["John T. Floore's Country Store"], scrape_floores),
+        ([JOSABIS_VENUE], scrape_josabis),
         (["Sam's Burger Joint"], scrape_sams),
         (["Free Roam Brewing Company"], scrape_freeroam),
         (["Shopping with Siobhain"], scrape_siobhain),
