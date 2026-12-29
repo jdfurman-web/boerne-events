@@ -1,6 +1,6 @@
 # Hill Country Beat
 
-Public local events calendar for the Texas Hill Country: Boerne, Comfort, Gruene / New Braunfels, Helotes, Bandera, and North San Antonio.
+Public local events calendar for the Texas Hill Country: Boerne, Comfort, Luckenbach, Fredericksburg, Gruene / New Braunfels, Helotes, Bandera, and North San Antonio.
 
 Site: [hillcountrybeat.com](https://hillcountrybeat.com) · [X](https://x.com/HillCountryBeat) (`@HillCountryBeat`) · [Facebook](https://www.facebook.com/HillCountryBeat) · [Instagram](https://www.instagram.com/hillcountrybeat) (`@hillcountrybeat`)
 

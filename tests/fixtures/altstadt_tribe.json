@@ -1,0 +1,48 @@
+{
+  "events": [
+    {
+      "title": "Dan Radin",
+      "start_date": "2026-12-31 12:00:00",
+      "end_date": "2026-12-31 15:00:00",
+      "all_day": false,
+      "url": "https://altstadtbeer.com/happening/dan-radin/",
+      "website": "https://www.facebook.com/events/995863743183480/",
+      "cost": "",
+      "categories": [],
+      "venue": {
+        "venue": "Altstadt Brewery"
+      },
+      "description": ""
+    },
+    {
+      "title": "Des&#8217; Electric Eclectics",
+      "start_date": "2026-12-31 16:00:00",
+      "end_date": "2026-12-31 19:00:00",
+      "all_day": false,
+      "url": "https://altstadtbeer.com/happening/des-electric-eclectics/",
+      "website": "https://www.facebook.com/events/1878664880140953/",
+      "cost": "",
+      "categories": [],
+      "venue": {
+        "venue": "6120 East U.S. 290, Fredericksburg, TX, United States, Texas 78624"
+      },
+      "description": ""
+    },
+    {
+      "title": "Dave Kemp and Jeff Hogan",
+      "start_date": "2027-01-01 17:00:00",
+      "end_date": "2027-01-01 20:00:00",
+      "all_day": false,
+      "url": "https://altstadtbeer.com/happening/dave-kemp-and-jeff-hogan/",
+      "website": "https://www.facebook.com/events/1824542592085494/",
+      "cost": "",
+      "categories": [],
+      "venue": {
+        "venue": "6120 East U.S. 290, Fredericksburg, TX, United States, Texas 78624"
+      },
+      "description": ""
+    }
+  ],
+  "next_rest_url": null,
+  "total": 3
+}

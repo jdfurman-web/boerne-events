@@ -26,6 +26,7 @@
       <article class="venue-row">
         <div class="venue-copy">
           <h3>{{ v.venue }}</h3>
+          {% if v.area_label %}<p class="venue-area">{{ v.area_label }}</p>{% endif %}
           {% set place = v %}
           {% include "_directions.html" %}
           <p class="venue-count">

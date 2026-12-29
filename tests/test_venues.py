@@ -171,8 +171,8 @@ def test_venues_jsonld_matches_page_order(client):
     item_list = next(block for block in blocks if block.get("@type") == "ItemList")
     jsonld_names = [entry["item"]["name"] for entry in item_list["itemListElement"]]
     assert page_names == jsonld_names
-    assert len(page_names) == 23
-    assert item_list["numberOfItems"] == 23
+    assert len(page_names) == 30
+    assert item_list["numberOfItems"] == 30
     description = seo.VENUES_DESCRIPTION.lower()
     assert "by town" in description
     assert 130 <= len(seo.VENUES_DESCRIPTION) <= 165

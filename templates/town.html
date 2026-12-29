@@ -8,6 +8,9 @@
   <p class="eyebrow">Town calendar</p>
   <h1>{{ town_page.h1 }}</h1>
   <p class="guide-intro">{{ town_page.intro }}</p>
+  {% if town_page.nearby %}
+    <p class="town-nearby">Also nearby: <a href="/{{ town_page.nearby.slug }}">{{ town_page.nearby.label }}</a></p>
+  {% endif %}
 </section>
 {% include "_calendar.html" %}
 <section class="wrap promo">
