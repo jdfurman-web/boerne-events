@@ -73,6 +73,15 @@ def test_event_page_og_jsonld_ics(client):
     assert event["act"] in ics.text
 
 
+def test_get_subscribe_redirects_to_signup_form(client):
+    r = client.get("/subscribe", follow_redirects=False)
+    assert r.status_code == 302
+    assert r.headers["location"] == "/#thursday-picks"
+    head = client.head("/subscribe", follow_redirects=False)
+    assert head.status_code == 302
+    assert head.headers["location"] == "/#thursday-picks"
+
+
 def test_email_signup_dedupe_and_csv(client):
     r = client.post("/subscribe", data={"email": "Picks@Example.com"}, follow_redirects=True)
     assert r.status_code == 200

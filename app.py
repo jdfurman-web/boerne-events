@@ -688,6 +688,11 @@ def submit_event(
     return RedirectResponse("/submit?flash=Thanks.+Your+event+is+in+review.&kind=ok", status_code=303)
 
 
+@app.get("/subscribe")
+def subscribe_page():
+    return RedirectResponse("/#thursday-picks", status_code=302)
+
+
 @app.post("/subscribe")
 def subscribe(
     request: Request,
