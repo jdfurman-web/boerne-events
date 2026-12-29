@@ -330,6 +330,32 @@ def test_brand_icons_and_share_card(client):
     assert event_page.status_code == 200
     assert "/static/og-image.jpg" in event_page.text
     assert "/static/og.png" not in event_page.text
+    assert "/favicon.ico?v=20261228" in html
+    assert "/static/favicon-32x32.png?v=20261228" in html
+    assert "/static/apple-touch-icon.png?v=20261228" in html
+    assert "/static/icon-512.png?v=20261228" in html
+
+
+def test_favicon_and_icon_routes_content_types(client):
+    expected = {
+        "/favicon.ico": "image/x-icon",
+        "/apple-touch-icon.png": "image/png",
+        "/static/favicon-32x32.png": "image/png",
+        "/static/apple-touch-icon.png": "image/png",
+        "/static/icon-96.png": "image/png",
+        "/static/icon-96.webp": "image/webp",
+        "/static/icon-512.png": "image/png",
+        "/og.png": "image/png",
+        "/og.jpg": "image/jpeg",
+        "/static/og-image.jpg": "image/jpeg",
+    }
+    for path, content_type in expected.items():
+        response = client.get(path)
+        assert response.status_code == 200, path
+        assert content_type in response.headers.get("content-type", ""), path
+        assert response.content, path
+    favicon = client.get("/favicon.ico")
+    assert favicon.content[:4] == b"\x00\x00\x01\x00"
 
 
 def test_public_venues_directory_hides_scraper_health(client):
