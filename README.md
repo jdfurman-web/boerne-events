@@ -55,6 +55,7 @@ Open http://127.0.0.1:8765. `/admin` stays locked (HTTP 503) until `ADMIN_TOKEN`
 ## Refresh
 
 A background job inside the web service runs the scraper once a day at 6:00 AM America/Chicago. It is skipped during `pytest` and when `DISABLE_SCHEDULER=1`. A scrape error is logged and does not stop the site; if a venue feed fails, unexpired rows from the last good scrape are kept.
+After each deploy the scrapers also run about 20 seconds after startup, unless `last_refresh` is less than `STARTUP_REFRESH_MIN_AGE_MIN` minutes old (default 60) or `DISABLE_STARTUP_REFRESH=1`.
 
 Manual refresh:
 
