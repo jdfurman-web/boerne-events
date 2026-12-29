@@ -418,11 +418,10 @@ SPOTLIGHT_FILLER_RE = re.compile(
     re.I | re.VERBOSE,
 )
 
-# Luckenbach posts a daily pickers' circle. Keep those rows on the calendar,
-# but never auto-pick them as homepage standouts. Match typos such as
-# "Picckers" / "Acostic" from the HoldMyTicket feed.
-LUCKENBACH_PICKERS_RE = re.compile(
-    r"\b(?:acoustic\s+)?pic+k+ers?(?:['’]s)?\s+circle\b|\bpickers?\s+circle\b",
+# Pickers' circles stay on the calendar, but never auto-fill homepage
+# standout/spotlight slots. Match typos such as "Picckers" from venue feeds.
+PICKERS_CIRCLE_RE = re.compile(
+    r"\b(?:open\s+|acoustic\s+)?pic+k+ers?(?:['’]s)?\s+circle\b|\bpickers?\s+circle\b",
     re.I,
 )
 
@@ -439,6 +438,12 @@ FREE_ROAM_VENUE_RE = re.compile(r"^free\s+roam\s+brewing(?:\s+company)?$", re.I)
 
 def _spotlight_text(event: dict) -> str:
     return " ".join(
+        part for part in ((event.get("act") or "").strip(), (event.get("title") or "").strip()) if part
+    )
+
+
+def _pickers_circle_text(event: dict) -> str:
+    return " ".join(
         part for part in (
             (event.get("act") or "").strip(),
             (event.get("title") or "").strip(),
@@ -447,16 +452,13 @@ def _spotlight_text(event: dict) -> str:
     )
 
 
-def _is_luckenbach_pickers(event: dict) -> bool:
-    venue = (event.get("venue") or "").strip().lower()
-    if "luckenbach" not in venue:
-        return False
-    return bool(LUCKENBACH_PICKERS_RE.search(_spotlight_text(event)))
+def _is_pickers_circle(event: dict) -> bool:
+    return bool(PICKERS_CIRCLE_RE.search(_pickers_circle_text(event)))
 
 
 def _is_spotlight_filler(event: dict) -> bool:
     """True when an event looks like bar-night filler rather than a standout show."""
-    if _is_luckenbach_pickers(event):
+    if _is_pickers_circle(event):
         return True
     return bool(SPOTLIGHT_FILLER_RE.search(_spotlight_text(event)))
 
