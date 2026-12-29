@@ -16,8 +16,8 @@ HOME_DESCRIPTION = (
 )
 VENUES_TITLE = "Texas Hill Country Music Venues & Stages | Hill Country Beat"
 VENUES_DESCRIPTION = (
-    "Browse Texas Hill Country music venues and stages in Boerne, Comfort, Gruene, "
-    "New Braunfels, Helotes, Bandera, and North San Antonio, with addresses and show lists."
+    "Browse Texas Hill Country music venues by town in Boerne, Comfort, Gruene, "
+    "New Braunfels, Helotes, Bandera, and North San Antonio, with addresses and shows."
 )
 SUBMIT_TITLE = "Submit a Hill Country Event | Hill Country Beat"
 SUBMIT_DESCRIPTION = (

@@ -6,20 +6,40 @@
 <section class="wrap hero compact">
   <p class="eyebrow">Directory</p>
   <h1>Texas Hill Country music venues</h1>
-  <p class="lede">Hill Country rooms, markets, and stages on the calendar. Open a venue to see its upcoming shows, get directions, or visit the official website. Coverage notes: <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+  <p class="lede">Hill Country rooms, markets, and stages on the calendar, grouped by town. Open a venue to see its upcoming shows, get directions, or visit the official website. Coverage notes: <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
 </section>
-<section class="wrap">
+<nav class="venue-town-nav" aria-label="Venue towns">
+  <div class="wrap">
+    <div class="chip-scroll towns" role="list">
+      {% for section in venue_sections %}
+        <a class="chip" role="listitem" href="#{{ section.anchor }}">{{ section.town }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</nav>
+{% for section in venue_sections %}
+<section class="wrap venue-town-section" id="{{ section.anchor }}">
+  <h2><a href="/{{ section.page_slug }}">{{ section.town }}</a></h2>
+  <p class="venue-town-count">{{ section.venue_count }} {{ 'venue' if section.venue_count == 1 else 'venues' }} · {{ section.show_count }} upcoming {{ 'show' if section.show_count == 1 else 'shows' }}</p>
   <div class="venue-table">
-    {% for v in venues %}
+    {% for v in section.music %}
       <article class="venue-row">
         <div class="venue-copy">
-          <p class="kicker">{{ v.town }}</p>
-          <h2>{{ v.venue }}</h2>
+          <h3>{{ v.venue }}</h3>
           {% set place = v %}
           {% include "_directions.html" %}
           <p class="venue-count">
             <a href="/?q={{ v.venue|urlencode }}">{{ v.count }} upcoming {{ 'show' if v.count == 1 else 'shows' }}</a>
           </p>
+          {% if v.next_show %}
+            <p class="venue-next">
+              Next:
+              <a href="{{ v.next_show.href }}"{% if v.next_show.href.startswith('http') %} target="_blank" rel="noopener"{% endif %}>{{ v.next_show.title }}</a>
+              · {{ v.next_show.pretty_date }}
+            </p>
+          {% else %}
+            <p class="venue-next">No upcoming shows listed</p>
+          {% endif %}
         </div>
         <div class="venue-meta">
           {% if v.website %}
@@ -28,6 +48,36 @@
         </div>
       </article>
     {% endfor %}
+    {% if section.markets %}
+      <p class="kicker venue-markets-head">Markets & shopping</p>
+      {% for v in section.markets %}
+        <article class="venue-row">
+          <div class="venue-copy">
+            <h3>{{ v.venue }}</h3>
+            {% set place = v %}
+            {% include "_directions.html" %}
+            <p class="venue-count">
+              <a href="/?q={{ v.venue|urlencode }}">{{ v.count }} upcoming {{ 'show' if v.count == 1 else 'shows' }}</a>
+            </p>
+            {% if v.next_show %}
+              <p class="venue-next">
+                Next:
+                <a href="{{ v.next_show.href }}"{% if v.next_show.href.startswith('http') %} target="_blank" rel="noopener"{% endif %}>{{ v.next_show.title }}</a>
+                · {{ v.next_show.pretty_date }}
+              </p>
+            {% else %}
+              <p class="venue-next">No upcoming shows listed</p>
+            {% endif %}
+          </div>
+          <div class="venue-meta">
+            {% if v.website %}
+              <a class="text-link" href="{{ v.website }}" target="_blank" rel="noopener">Website</a>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    {% endif %}
   </div>
 </section>
+{% endfor %}
 {% endblock %}

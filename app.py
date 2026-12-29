@@ -416,11 +416,13 @@ for _town_slug in seo.LANDING_SLUGS:
 
 @app.get("/venues", response_class=HTMLResponse)
 def venues(request: Request):
-    rows = store.public_venue_rows()
+    sections = store.public_venue_directory()
+    rows = [venue for section in sections for venue in section["venues"]]
     base = public_base(request)
     return render(
         request, "venues.html",
         venues=rows,
+        venue_sections=sections,
         venues_jsonld=json_for_script(seo.venues_jsonld(rows, base)),
         og_title=seo.VENUES_TITLE,
         og_description=seo.VENUES_DESCRIPTION,
