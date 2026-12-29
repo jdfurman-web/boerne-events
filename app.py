@@ -50,6 +50,11 @@ ORG_JSONLD = {
     ],
 }
 
+
+def cf_beacon_token() -> str:
+    return (os.environ.get("CF_BEACON_TOKEN") or "").strip()
+
+
 templates = Jinja2Templates(directory=str(BASE / "templates"))
 templates.env.filters["urlencode"] = lambda value: quote(str(value or ""), safe="")
 templates.env.globals["display_title"] = catalog.display_title
@@ -58,6 +63,7 @@ templates.env.globals["town_for"] = catalog.town_for
 templates.env.globals["is_free"] = catalog.is_free
 templates.env.globals["date_block"] = catalog.date_block
 templates.env.globals["artists_for"] = artists.match_event
+templates.env.globals["cf_beacon_token"] = cf_beacon_token()
 _refresh_lock = threading.Lock()
 _scheduler = None
 log = logging.getLogger("hillcountrybeat")
@@ -375,6 +381,7 @@ def run_refresh():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    templates.env.globals["cf_beacon_token"] = cf_beacon_token()
     assets.ensure_assets()
     db.init_db()
     store.seed_if_empty()

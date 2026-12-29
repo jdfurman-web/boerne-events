@@ -23,6 +23,7 @@ def client(tmp_path, monkeypatch):
     monkeypatch.delenv("DATABASE_URL", raising=False)
     monkeypatch.delenv("BEEHIIV_API_KEY", raising=False)
     monkeypatch.delenv("BEEHIIV_PUBLICATION_ID", raising=False)
+    monkeypatch.delenv("CF_BEACON_TOKEN", raising=False)
 
     import db
     import store

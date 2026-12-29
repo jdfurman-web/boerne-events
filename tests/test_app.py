@@ -55,14 +55,14 @@ def test_url_filters_persist(client):
     assert music.status_code == 200
     events = catalog.filter_events(store.upcoming_events(), when="free")
     if events:
-        assert events[0]["act"] in music.text
+        assert events[0]["act"] in unescape(music.text)
 
 
 def test_event_page_og_jsonld_ics(client):
     slug, event = _first_slug(client)
     page = client.get(f"/event/{slug}")
     assert page.status_code == 200
-    assert f'property="og:title" content="{event["act"]} · {event["venue"]}"' in page.text
+    assert f'property="og:title" content="{event["act"]} · {event["venue"]}"' in unescape(page.text)
     assert 'property="og:image"' in page.text
     assert 'name="twitter:card" content="summary_large_image"' in page.text
     assert '"@type": "MusicEvent"' in page.text or '"@type": "Event"' in page.text
