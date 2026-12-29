@@ -299,15 +299,16 @@ def test_jsonld_home_towns_venues_and_events(client):
     expected_offset = dt.datetime.fromisoformat(music["date"]).replace(hour=20, tzinfo=CT).isoformat(timespec="seconds")[-6:]
     assert start.endswith(expected_offset)
     assert start.startswith(music["date"] + "T20:00:00")
-    assert music_ld["performer"]["name"] == music["act"]
-    assert music_ld["performer"]["@type"] in {"MusicGroup", "PerformingGroup"}
+    assert "performer" not in music_ld
+    assert music_ld["endDate"] == music_ld["startDate"]
+    assert music_ld["offers"]["validFrom"]
     assert music_ld["location"]["@type"] == "MusicVenue"
     address = music_ld["location"]["address"]
     assert address["@type"] == "PostalAddress"
     assert address["streetAddress"] == "1281 Gruene Rd"
     assert address["addressLocality"] == "New Braunfels"
     assert address["postalCode"] == "78130"
-    assert music_ld["offers"]["price"] == 25
+    assert music_ld["offers"]["price"] == "25"
     assert music_ld["offers"]["priceCurrency"] == "USD"
     assert music_ld["offers"]["url"] == "https://example.com/tickets"
 
@@ -327,5 +328,120 @@ def test_jsonld_home_towns_venues_and_events(client):
     )
     assert market_ld["@type"] == "Event"
     assert market_ld["location"]["@type"] == "Place"
-    assert market_ld["offers"]["price"] == 0
+    assert market_ld["offers"]["price"] == "0"
+    assert market_ld["offers"]["priceCurrency"] == "USD"
+    assert market_ld["endDate"] == market_ld["startDate"]
     assert market["act"]
+
+
+def _event_ld(**fields):
+    event = {
+        "slug": fields.get("slug") or "jsonld-fixture",
+        "date": fields.get("date") or "2026-12-31",
+        "venue": fields.get("venue") or "Gruene Hall",
+        "area": fields.get("area") or "Gruene",
+        "group_name": fields.get("group_name") or "Gruene / New Braunfels",
+        "category": fields.get("category") or "Music",
+        "act": fields.get("act") or "JSON-LD Fixture",
+        "time": fields.get("time") or "8pm",
+        "ticket": fields.get("ticket") if "ticket" in fields else "https://example.com/tickets",
+        "source": fields.get("source") or "https://example.com/calendar",
+        "price": fields.get("price") if "price" in fields else "$15",
+        "description": fields.get("description") or "JSON-LD fixture",
+    }
+    if "created_at" in fields:
+        event["created_at"] = fields["created_at"]
+    if "end_time" in fields:
+        event["end_time"] = fields["end_time"]
+    return seo.event_jsonld(
+        event,
+        page_url="https://hillcountrybeat.com/event/jsonld-fixture",
+        description=event["description"],
+        image_url="https://hillcountrybeat.com/static/og-image.jpg",
+        place={"address": "1281 Gruene Rd, New Braunfels, TX 78130"},
+    )
+
+
+def test_offer_price_rules_never_invent_amounts():
+    free = _event_ld(price="Free")
+    assert free["offers"]["price"] == "0"
+    assert free["offers"]["priceCurrency"] == "USD"
+
+    flagged_free = _event_ld(price="free admission")
+    assert flagged_free["offers"]["price"] == "0"
+
+    single = _event_ld(price="$15")
+    assert single["offers"]["price"] == "15"
+
+    ranged = _event_ld(price="$10-$25")
+    assert ranged["offers"]["price"] == "10"
+
+    cents_range = _event_ld(price="$10.00-$70.00")
+    assert cents_range["offers"]["price"] == "10"
+
+    door = _event_ld(price="$20 adv / $25 door")
+    assert door["offers"]["price"] == "20"
+
+    unparseable = _event_ld(price="Ticketed")
+    assert "price" not in unparseable["offers"]
+    assert unparseable["offers"]["priceCurrency"] == "USD"
+    assert unparseable["offers"]["url"] == "https://example.com/tickets"
+    assert unparseable["offers"]["availability"] == "https://schema.org/InStock"
+
+    empty = _event_ld(price="", ticket="")
+    assert "price" not in empty["offers"]
+    assert empty["offers"]["priceCurrency"] == "USD"
+    assert empty["offers"]["url"] == "https://hillcountrybeat.com/event/jsonld-fixture"
+
+
+def test_end_date_fallback_and_stored_end_time():
+    fallback = _event_ld(time="8pm")
+    assert fallback["endDate"] == fallback["startDate"]
+    assert fallback["startDate"].startswith("2026-12-31T20:00:00")
+
+    ranged = _event_ld(time="6pm–9pm")
+    assert ranged["startDate"].startswith("2026-12-31T18:00:00")
+    assert ranged["endDate"].startswith("2026-12-31T21:00:00")
+    assert ranged["endDate"] != ranged["startDate"]
+
+    stored = _event_ld(time="8pm", end_time="11pm")
+    assert stored["endDate"].startswith("2026-12-31T23:00:00")
+
+
+def test_valid_from_uses_created_at_and_omits_when_missing():
+    missing = _event_ld()
+    assert "validFrom" not in missing["offers"]
+
+    winter = _event_ld(created_at="2026-12-01T08:15:00-06:00")
+    assert winter["offers"]["validFrom"] == "2026-12-01T08:15:00-06:00"
+
+    utc = _event_ld(created_at="2026-07-01T13:00:00+00:00")
+    assert utc["offers"]["validFrom"] == "2026-07-01T08:00:00-05:00"
+
+    naive = _event_ld(created_at="2026-12-15T09:30:00")
+    assert naive["offers"]["validFrom"] == "2026-12-15T09:30:00-06:00"
+
+
+def test_scrape_upsert_keeps_first_seen_created_at(client):
+    event = next(e for e in store.upcoming_events() if e.get("created_at"))
+    original = event["created_at"]
+    prev_events, prev_health = store.previous_from_db()
+    payload_events = [row for rows in prev_events.values() for row in rows]
+    store.upsert_scraped({"events": payload_events, "venue_health": prev_health})
+    refreshed = store.event_by_slug(event["slug"])
+    assert refreshed["created_at"] == original
+
+
+def test_performer_only_when_artist_directory_matches():
+    unmatched = _event_ld(act="Unlisted Porch Trio")
+    assert "performer" not in unmatched
+    assert unmatched["name"] == "Unlisted Porch Trio"
+    assert unmatched["organizer"]["name"] == "Gruene Hall"
+
+    matched = _event_ld(act="Two Ton Tuesday Holiday Show")
+    performer = matched["performer"]
+    assert performer["@type"] == "MusicGroup"
+    assert performer["name"] == "Two Tons of Steel"
+    assert performer["url"] == "https://hillcountrybeat.com/artists/two-tons-of-steel"
+    assert performer["url"].startswith("https://")
+    assert "https://www.twotons.com/" in performer["sameAs"]

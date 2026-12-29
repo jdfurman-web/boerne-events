@@ -444,9 +444,9 @@ def upsert_scraped(payload: dict):
                     db._adapt(
                         """UPDATE events SET slug=?, date=?, venue=?, area=?, group_name=?, category=?,
                            act=?, time=?, ticket=?, source=?, price=?, description=?, origin=?, status=?,
-                           featured=?, created_at=? WHERE id=?"""
+                           featured=? WHERE id=?"""
                     ),
-                    values + (prev["id"],),
+                    values[:-1] + (prev["id"],),
                 )
             else:
                 conn.execute(

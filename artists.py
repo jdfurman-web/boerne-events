@@ -271,16 +271,25 @@ def events_for_artist(events, slug: str) -> list[dict]:
     return [event for event in events or [] if any(artist["slug"] == wanted for artist in match_event(event))]
 
 
-def performer_jsonld(matched) -> dict | list | None:
+def performer_jsonld(matched, *, base_url: str = "") -> dict | list | None:
     items = []
+    base = (base_url or "").rstrip("/")
     for artist in matched or []:
         item = {
             "@type": artist.get("schema_type") or "MusicGroup",
             "name": artist.get("name") or "",
         }
-        if artist.get("website"):
-            item["url"] = artist["website"]
-        same_as = [url for url in (artist.get("same_as") or []) if url]
+        slug = str(artist.get("slug") or "").strip()
+        if slug:
+            path = f"/artists/{slug}"
+            item["url"] = f"{base}{path}" if base else path
+        same_as = []
+        website = (artist.get("website") or "").strip()
+        if website:
+            same_as.append(website)
+        for url in artist.get("same_as") or []:
+            if url and url not in same_as:
+                same_as.append(url)
         if same_as:
             item["sameAs"] = same_as
         items.append(item)
