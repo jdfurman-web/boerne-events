@@ -102,6 +102,46 @@ def town_slug(town: str) -> str:
     return slugify(town)
 
 
+# Preferred public landing slug for each directory town. Gruene and New Braunfels
+# share a group; /gruene is the first existing route for that section.
+TOWN_PAGE_SLUGS = {
+    "Boerne": "boerne",
+    "Comfort": "comfort",
+    "Gruene / New Braunfels": "gruene",
+    "Helotes": "helotes",
+    "Bandera": "bandera",
+    "North SA": "north-sa",
+}
+
+MARKET_VENUE_KINDS = {"market", "shop", "shopping"}
+
+
+def town_page_slug(town: str) -> str:
+    """Return the existing town-page slug for a directory section."""
+    return TOWN_PAGE_SLUGS.get(town) or town_slug(town)
+
+
+def venue_directory_town(town: str = "", area: str = "") -> str:
+    """Map a venue's stored town/area onto a nav town via town_for()."""
+    return town_for({"group": town or "", "area": area or town or ""})
+
+
+def venue_sort_name(name: str) -> str:
+    """Alphabetical key that ignores a leading 'The '."""
+    text = (name or "").strip()
+    if text.lower().startswith("the "):
+        text = text[4:].strip()
+    return text.casefold()
+
+
+def is_market_or_shop_venue(venue: str = "", kind: str = "", category: str = "") -> bool:
+    """True when a venue is a market or shop rather than a music room."""
+    for value in (kind, category):
+        if (value or "").strip().lower() in MARKET_VENUE_KINDS:
+            return True
+    return False
+
+
 def is_free(event: dict) -> bool:
     price = (event.get("price") or "").strip().lower()
     return price == "free" or price.startswith("free")

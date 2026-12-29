@@ -57,6 +57,7 @@ VENUE_META = {
     },
     "8th Street Market": {
         "town": "Comfort",
+        "kind": "market",
         "source_url": "https://www.comfortchamber.com/events",
         "website": "https://the8thstreetmarket.com/",
         "address": "523 8th St, Comfort, TX 78013",
@@ -87,6 +88,7 @@ VENUE_META = {
     },
     "Shopping with Siobhain": {
         "town": "Comfort",
+        "kind": "shop",
         "source_url": "https://shoppingwithsiobhain.com/events",
         "website": "https://shoppingwithsiobhain.com/",
         "address": "205 TX-27, Comfort, TX 78013",
@@ -117,6 +119,7 @@ VENUE_META = {
     },
     "Boerne Market Days": {
         "town": "Boerne",
+        "kind": "market",
         "source_url": "https://boernemarketdays.com/",
         "website": "https://boernemarketdays.com/",
         "address": "100 N Main St, Boerne, TX 78006",
@@ -170,6 +173,7 @@ def venue_record(venue: str) -> dict:
     place = {
         "venue": venue,
         "town": town,
+        "kind": (meta.get("kind") or "").strip(),
         "source_url": source_url,
         "website": website,
         "address": address,
@@ -254,22 +258,107 @@ def venue_health_rows():
     return rows
 
 
+def _next_show_payload(event: dict | None) -> dict | None:
+    if not event:
+        return None
+    slug = event.get("slug") or ""
+    ticket = catalog.safe_http_url(event.get("ticket") or "")
+    source = catalog.safe_http_url(event.get("source") or "")
+    href = f"/event/{slug}" if slug else (ticket or source)
+    return {
+        "title": catalog.display_title(event),
+        "date": event.get("date") or "",
+        "pretty_date": catalog.format_pretty_date(event.get("date") or ""),
+        "slug": slug,
+        "href": href,
+        "ticket": ticket,
+        "source": source,
+    }
+
+
 def public_venue_rows():
     """Reader-facing venue directory fields only — no scraper status or errors."""
+    upcoming = upcoming_events()
+    next_by_venue = {}
+    for event in upcoming:
+        venue = event.get("venue") or ""
+        if venue and venue not in next_by_venue:
+            next_by_venue[venue] = event
     rows = []
     for row in venue_health_rows():
         place = venue_record(row["venue"])
+        town = catalog.venue_directory_town(row["town"] or place["town"], place["town"])
+        kind = place.get("kind") or ""
         rows.append({
             "venue": row["venue"],
-            "town": row["town"] or place["town"],
+            "town": town or row["town"] or place["town"],
+            "kind": kind,
+            "is_market": catalog.is_market_or_shop_venue(row["venue"], kind=kind),
             "count": row["count"],
             "address": place["address"],
             "website": place["website"],
             "google_maps": place["google_maps"],
             "apple_maps": place["apple_maps"],
             "waze": place["waze"],
+            "next_show": _next_show_payload(next_by_venue.get(row["venue"])),
         })
     return rows
+
+
+def public_venue_directory(today=None):
+    """Venues grouped by nav town, A–Z, with markets after music rooms."""
+    today = today or catalog.today_ct()
+    rows = public_venue_rows()
+    upcoming = upcoming_events(today)
+    counts = {}
+    next_by_venue = {}
+    for event in upcoming:
+        venue = event.get("venue") or ""
+        if not venue:
+            continue
+        counts[venue] = counts.get(venue, 0) + 1
+        if venue not in next_by_venue:
+            next_by_venue[venue] = event
+    for row in rows:
+        row["count"] = counts.get(row["venue"], 0)
+        row["next_show"] = _next_show_payload(next_by_venue.get(row["venue"]))
+
+    sections = []
+    for town, _label in catalog.TOWNS:
+        town_rows = [row for row in rows if row["town"] == town]
+        music = sorted(
+            [row for row in town_rows if not row["is_market"]],
+            key=lambda row: catalog.venue_sort_name(row["venue"]),
+        )
+        markets = sorted(
+            [row for row in town_rows if row["is_market"]],
+            key=lambda row: catalog.venue_sort_name(row["venue"]),
+        )
+        ordered = music + markets
+        sections.append({
+            "town": town,
+            "anchor": catalog.town_slug(town),
+            "page_slug": catalog.town_page_slug(town),
+            "venue_count": len(ordered),
+            "show_count": sum(row["count"] for row in ordered),
+            "music": music,
+            "markets": markets,
+            "venues": ordered,
+        })
+    leftover = [row for row in rows if row["town"] not in {t[0] for t in catalog.TOWNS}]
+    if leftover:
+        leftover.sort(key=lambda row: catalog.venue_sort_name(row["venue"]))
+        sections.append({
+            "town": leftover[0]["town"] or "Hill Country",
+            "anchor": catalog.town_slug(leftover[0]["town"] or "hill-country"),
+            "page_slug": catalog.town_page_slug(leftover[0]["town"] or ""),
+            "venue_count": len(leftover),
+            "show_count": sum(row["count"] for row in leftover),
+            "music": leftover,
+            "markets": [],
+            "venues": leftover,
+        })
+    return sections
 
 
 def _used_slugs():
