@@ -54,6 +54,54 @@ def test_spotlight_filler_matches_bar_night_titles():
         assert catalog._is_spotlight_filler(_event(act=act)), act
 
 
+def test_luckenbach_pickers_circle_is_spotlight_filler():
+    pickers = _event(
+        act="Hayden Whittington",
+        venue="Luckenbach Texas",
+        area="Luckenbach",
+        group="Luckenbach",
+        description="Acoustic Pickers Circle",
+    )
+    typo = _event(
+        act="Sally Cowan",
+        venue="Luckenbach Texas",
+        description="Acoustic Picckers Circle",
+    )
+    dancehall = _event(
+        act="Quincy Harper",
+        venue="Luckenbach Texas",
+        description="Live In the Luckenbach Dancehall (In Door Show)",
+    )
+    albert = _event(
+        act="Rawlyn Richter Open Pickers Circle",
+        venue="Albert Dance Hall",
+        area="Albert · near Fredericksburg",
+        group="Fredericksburg",
+    )
+    assert catalog._is_spotlight_filler(pickers)
+    assert catalog._is_spotlight_filler(typo)
+    assert not catalog._is_spotlight_filler(dancehall)
+    assert not catalog._is_spotlight_filler(albert)
+
+    today = MONDAY
+    upcoming = [
+        _event(
+            slug="pickers",
+            date=FRIDAY.isoformat(),
+            act="Hayden Whittington",
+            venue="Luckenbach Texas",
+            description="Acoustic Pickers Circle",
+        ),
+        _event(slug="music-a", date=FRIDAY.isoformat(), act="Hank Billings", venue="Free Roam Brewing Company"),
+        _event(slug="music-b", date=SATURDAY.isoformat(), act="Pat Green", venue="Gruene Hall", ticket="https://example.com/pat"),
+        _event(slug="music-c", date=SATURDAY.isoformat(), act="Jamie Lin", venue="Krause's Cafe"),
+    ]
+    picks = catalog.weekend_spotlight(upcoming, [], today=today, limit=3)
+    slugs = {event["slug"] for event in picks}
+    assert "pickers" not in slugs
+    assert slugs == {"music-a", "music-b", "music-c"}
+
+
 def test_spotlight_filler_keeps_benign_band_names():
     keep_acts = [
         "The Dartmouth Brothers",

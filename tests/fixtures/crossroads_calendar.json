@@ -1,0 +1,47 @@
+[
+  {
+    "id": 697279,
+    "title": "Friends & Family",
+    "start": "2026-12-30T23:00:00Z",
+    "end": "2026-12-31T01:00:00Z",
+    "description": "<p><span style=\"white-space: pre-wrap;\">  </span></p>",
+    "location_name": "Crossroads Saloon",
+    "url": null
+  },
+  {
+    "id": 697992,
+    "title": "Rebecca Creek Songwriters Series",
+    "start": "2026-12-31T00:30:00Z",
+    "end": "2026-12-31T03:30:00Z",
+    "description": "<p dir=\"ltr\"><span style=\"white-space: pre-wrap;\">LIVE MUSIC!</span></p>",
+    "location_name": "Crossroads Saloon",
+    "url": ""
+  },
+  {
+    "id": 704814,
+    "title": "New Year's Eve Celebration!",
+    "start": "2027-01-01T03:00:00Z",
+    "end": "2027-01-01T06:30:00Z",
+    "description": "<p dir=\"ltr\"><span style=\"white-space: pre-wrap;\">Live music by RNS at 9 p.m. Complimentary champagne toast, tamales &amp; black eyed peas at Midnight! Call the restaurant for more details!</span></p>",
+    "location_name": "Crossroads Saloon",
+    "url": null
+  },
+  {
+    "id": 704815,
+    "title": "Corey Weaver",
+    "start": "2027-01-02T03:00:00Z",
+    "end": "2027-01-02T06:30:00Z",
+    "description": "<p dir=\"ltr\"><span style=\"white-space: pre-wrap;\">LIVE MUSIC</span></p>",
+    "location_name": "Crossroads Saloon",
+    "url": null
+  },
+  {
+    "id": 704715,
+    "title": "CLOSED FOR MAINTENANCE",
+    "start": "2027-01-20T19:00:00Z",
+    "end": "2027-01-25T05:59:00Z",
+    "description": "<p dir=\"ltr\"><span style=\"white-space: pre-wrap;\">CLOSED FOR MAINTENANCE. WILL REOPEN NORMAL BUSINESS HOURS ON JANUARY 27TH. CHEERS!</span></p>",
+    "location_name": "Crossroads Saloon",
+    "url": null
+  }
+]

@@ -38,6 +38,9 @@ AREA_GROUP = {
     "New Braunfels": "Gruene / New Braunfels",
     "Helotes": "Helotes",
     "Bandera": "Bandera",
+    "Luckenbach": "Luckenbach",
+    "Fredericksburg": "Fredericksburg",
+    "Albert · near Fredericksburg": "Fredericksburg",
     "San Antonio - Pearl": "North SA",
     "San Antonio – Pearl": "North SA",
     "San Antonio – near Pearl": "North SA",
@@ -154,6 +157,54 @@ VISIT_BANDERA_VENUES = [
     ICE_HAUS_VENUE,
     WILDHORSE_VENUE,
 ]
+LUCKENBACH_VENUE = "Luckenbach Texas"
+LUCKENBACH_AREA = "Luckenbach"
+LUCKENBACH_CALENDAR = "https://www.luckenbachtexas.com/calendar"
+LUCKENBACH_FEED = (
+    "https://holdmyticket.com/feeds/feed.php?hide_wrapper=true"
+    "&apikey=cad069c20e95be17f98c71505c33ed95&venues=513"
+    "&tplFile=luckenbach_list_month&getAllEvents=true"
+)
+LUCKENBACH_MONTHS = {
+    "january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6,
+    "july": 7, "august": 8, "september": 9, "october": 10, "november": 11, "december": 12,
+}
+HONDOS_VENUE = "Hondo's on Main"
+HONDOS_AREA = "Fredericksburg"
+HONDOS_CALENDAR = "https://www.hondosonmain.com/livemusic"
+HONDOS_COLLECTION = "51f2987ee4b0426c72347b75"
+HONDOS_FEED = "https://www.hondosonmain.com/api/open/GetItemsByMonth"
+CROSSROADS_VENUE = "Crossroads Saloon"
+CROSSROADS_AREA = "Fredericksburg"
+CROSSROADS_CALENDAR = "https://crossroads-texas.com/calendar"
+CROSSROADS_FEED = "https://rails-admin.spillover.com/esites-api/v1/crossroads-texas/calendar_events"
+ROCKBOX_VENUE = "Rockbox Theater"
+ROCKBOX_AREA = "Fredericksburg"
+ROCKBOX_CALENDAR = "https://www.rockboxtheater.com/"
+ALTSTADT_VENUE = "Altstadt Brewery"
+ALTSTADT_AREA = "Fredericksburg"
+ALTSTADT_CALENDAR = "https://altstadtbeer.com/happenings"
+ALTSTADT_REST = "https://altstadtbeer.com/wp-json/tribe/events/v1/events"
+ALTSTADT_CFG = {
+    "venue": ALTSTADT_VENUE,
+    "area": ALTSTADT_AREA,
+    "category": "Music",
+    "url": ALTSTADT_CALENDAR,
+    "rest_url": ALTSTADT_REST,
+    "exclude": ["closed", "private"],
+}
+HILLTOP_VENUE = "Hill Top Cafe"
+HILLTOP_AREA = "Fredericksburg"
+HILLTOP_CALENDAR = "https://www.hilltopcafe.com/events"
+ALBERT_VENUE = "Albert Dance Hall"
+ALBERT_AREA = "Albert · near Fredericksburg"
+ALBERT_CALENDAR = "https://alberttexas.com/pages/live-music"
+ALBERT_MONTHS = {
+    "january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6,
+    "july": 7, "august": 8, "september": 9, "october": 10, "november": 11, "december": 12,
+    "jan": 1, "feb": 2, "mar": 3, "apr": 4, "jun": 6, "jul": 7, "aug": 8,
+    "sep": 9, "sept": 9, "oct": 10, "nov": 11, "dec": 12,
+}
 
 TRACKED_VENUES = [
     "Gruene Hall", "Brauntex Theatre", "The Pearl", "The Bevy Hotel",
@@ -165,6 +216,9 @@ TRACKED_VENUES = [
     "11th Street Cowboy Bar", "Flying L Ranch Resort — Wild West Bar & Grill",
     "Arkey Blue's Silver Dollar", "The Longhorn at Way Back Texas",
     "First National Ice Haus", "Wildhorse Saloon",
+    "Luckenbach Texas", "Hondo's on Main", "Crossroads Saloon",
+    "Rockbox Theater", "Altstadt Brewery", "Hill Top Cafe",
+    "Albert Dance Hall",
 ]
 
 
@@ -1818,6 +1872,471 @@ def collect_visit_bandera_pdf(prev_events, prev_health, lo, hi, now_iso, existin
         return collected, health
 
 
+def _month_starts(today, count):
+    year, month = today.year, today.month
+    out = []
+    for _ in range(count):
+        out.append((year, month))
+        month += 1
+        if month == 13:
+            month = 1
+            year += 1
+    return out
+
+
+def _clock_label(value):
+    text = unescape(value or "").lower().replace(" ", "")
+    if not text:
+        return ""
+    match = re.search(r"(\d{1,2})(?::(\d{2}))?(am|pm)", text)
+    if not match:
+        return unescape(value or "")
+    hour = int(match.group(1))
+    minute = int(match.group(2) or 0)
+    suffix = match.group(3)
+    if minute:
+        return "%d:%02d%s" % (hour, minute, suffix)
+    return "%d%s" % (hour, suffix)
+
+
+def _https_url(url):
+    href = unescape(url or "").strip()
+    if href.startswith("http://"):
+        return "https://" + href[len("http://"):]
+    return href
+
+
+def decode_holdmyticket_feed(text):
+    raw = text or ""
+    match = re.search(r'(?:var textdoc=|innerHTML\s*=\s*)"(.*)";', raw, re.S)
+    html = match.group(1) if match else raw
+    return (
+        html.replace('\\"', '"')
+        .replace("\\'", "'")
+        .replace("\\/", "/")
+        .replace("\\n", "\n")
+    )
+
+
+def _luckenbach_skip(title, subtitle=""):
+    blob = ("%s %s" % (title or "", subtitle or "")).strip().lower()
+    if not blob:
+        return True
+    if "cowboy service" in blob:
+        return True
+    if re.search(r"\bclosed\b", blob) or "closed for" in blob or "closing early" in blob:
+        return True
+    if "bar is open" in blob and "closed" in blob:
+        return True
+    return False
+
+
+def _luckenbach_price(price_text, sold_out):
+    if sold_out:
+        return "Sold out"
+    raw = unescape(price_text or "")
+    if not raw:
+        return "Free"
+    low = raw.lower()
+    if low == "free" or low.startswith("free"):
+        return "Free"
+    return raw
+
+
+def parse_luckenbach_month(text, today=None):
+    """Parse one HoldMyTicket Luckenbach month feed into calendar rows."""
+    today = today or today_ct()
+    html = decode_holdmyticket_feed(text)
+    title_m = re.search(r"class=['\"]calTitle['\"][^>]*>([^<]+)", html, re.I)
+    if not title_m:
+        raise RuntimeError("Luckenbach HoldMyTicket feed missing month title")
+    parts = unescape(title_m.group(1)).split()
+    if len(parts) < 2 or parts[0].lower() not in LUCKENBACH_MONTHS:
+        raise RuntimeError("Luckenbach HoldMyTicket feed month title unreadable")
+    month = LUCKENBACH_MONTHS[parts[0].lower()]
+    year = int(parts[1])
+    rows = []
+    seen = set()
+    cells = re.findall(r"<td\b[^>]*>([\s\S]*?)</td>", html, re.I)
+    for cell in cells:
+        if "daysBlank" in cell or "dayNum" not in cell:
+            continue
+        day_m = re.search(r"class=['\"]dayNum['\"][^>]*>(\d{1,2})", cell, re.I)
+        if not day_m:
+            continue
+        try:
+            day = dt.date(year, month, int(day_m.group(1)))
+        except ValueError:
+            continue
+        for block in re.split(r"<div class=['\"]eventTitle['\"]>", cell, flags=re.I)[1:]:
+            name_m = re.search(r"class=['\"]event_name['\"][^>]*>([\s\S]*?)</div>", block, re.I)
+            if not name_m:
+                continue
+            title = unescape(re.sub(r"<[^>]+>", " ", name_m.group(1)))
+            sub_m = re.search(r"class=['\"]event_name_sec['\"][^>]*>([\s\S]*?)</div>", block, re.I)
+            subtitle = unescape(re.sub(r"<[^>]+>", " ", sub_m.group(1))) if sub_m else ""
+            if _luckenbach_skip(title, subtitle):
+                continue
+            time_m = re.search(r"class=['\"]event-time['\"][^>]*>([\s\S]*?)</div>", block, re.I)
+            price_m = re.search(r"class=['\"]price['\"][^>]*>([\s\S]*?)</div>", block, re.I)
+            href_m = re.search(r"class=['\"]more-btn['\"][^>]*href=['\"]([^'\"]+)", block, re.I)
+            sold_out = bool(re.search(r"sold\s*out", block, re.I))
+            ticket = _https_url(href_m.group(1) if href_m else "") or LUCKENBACH_CALENDAR
+            event_id = ticket.rstrip("/").rsplit("/", 1)[-1]
+            key = event_id or (day.isoformat(), title.lower())
+            if key in seen:
+                continue
+            seen.add(key)
+            act = title
+            description = subtitle
+            rows.append(event_row(
+                day.isoformat(), LUCKENBACH_VENUE, LUCKENBACH_AREA, "Music",
+                act, _clock_label(time_m.group(1) if time_m else ""),
+                ticket, LUCKENBACH_CALENDAR, _luckenbach_price(price_m.group(1) if price_m else "", sold_out),
+            ))
+            rows[-1]["description"] = description
+            rows[-1]["source_id"] = event_id
+    return rows
+
+
+def scrape_luckenbach(today=None, getter=None):
+    today = today or today_ct()
+    getter = getter or (lambda url, **kw: fetch_text(url, ua=UA_CHROME, **kw))
+    rows = []
+    seen = set()
+    errors = []
+    fetched = 0
+    for year, month in _month_starts(today, 4):
+        url = "%s&currM=%d&currY=%d" % (LUCKENBACH_FEED, month, year)
+        try:
+            text = getter(url)
+            fetched += 1
+        except Exception as e:
+            errors.append("%s-%s: %s" % (year, month, e))
+            log("Luckenbach month %s-%s failed (%s)" % (year, month, e))
+            continue
+        for row in parse_luckenbach_month(text, today=today):
+            key = row.get("source_id") or (row["date"], row["act"].lower(), row.get("time") or "")
+            if key in seen:
+                continue
+            seen.add(key)
+            row.pop("source_id", None)
+            rows.append(row)
+    if not fetched:
+        raise RuntimeError("Luckenbach HoldMyTicket feed failed: %s" % "; ".join(errors)[:280])
+    return rows
+
+
+def parse_hondos_month(payload, today=None):
+    today = today or today_ct()
+    if isinstance(payload, str):
+        payload = json.loads(payload)
+    if not isinstance(payload, list):
+        raise RuntimeError("Hondo's on Main feed was not a JSON list")
+    rows = []
+    seen = set()
+    for item in payload:
+        if not isinstance(item, dict):
+            continue
+        title = unescape(item.get("title") or "")
+        if not title or re.search(r"\bclosed\b", title, re.I):
+            continue
+        start_ms = ((item.get("structuredContent") or {}).get("startDate"))
+        try:
+            start = dt.datetime.fromtimestamp(int(start_ms) / 1000, CT)
+        except Exception:
+            continue
+        if start.date() < today:
+            continue
+        path = item.get("fullUrl") or ""
+        ticket = urljoin("https://www.hondosonmain.com/", path) if path else HONDOS_CALENDAR
+        key = (start.date().isoformat(), title.lower())
+        if key in seen:
+            continue
+        seen.add(key)
+        rows.append(event_row(
+            start.strftime("%Y-%m-%d"), HONDOS_VENUE, HONDOS_AREA, "Music",
+            title, start.strftime("%-I:%M%p").lower().replace(":00", ""),
+            ticket, HONDOS_CALENDAR, "",
+        ))
+    return rows
+
+
+def scrape_hondos(today=None, getter=None):
+    today = today or today_ct()
+    getter = getter or (lambda url, **kw: fetch(url, ua=UA_CHROME, accept="application/json,*/*", **kw))
+    rows = []
+    seen = set()
+    fetched = 0
+    errors = []
+    for year, month in _month_starts(today, 3):
+        url = "%s?month=%d-%d&collectionId=%s" % (HONDOS_FEED, month, year, HONDOS_COLLECTION)
+        try:
+            response = getter(url)
+            payload = response.json() if hasattr(response, "json") else response
+            fetched += 1
+        except Exception as e:
+            errors.append("%s-%s: %s" % (year, month, e))
+            log("Hondo's month %s-%s failed (%s)" % (year, month, e))
+            continue
+        for row in parse_hondos_month(payload, today=today):
+            key = (row["date"], row["act"].lower())
+            if key in seen:
+                continue
+            seen.add(key)
+            rows.append(row)
+    if not fetched:
+        raise RuntimeError("Hondo's on Main feed failed: %s" % "; ".join(errors)[:280])
+    return rows
+
+
+def _crossroads_skip(title):
+    low = (title or "").strip().lower()
+    if not low:
+        return True
+    if "friends" in low and "family" in low:
+        return True
+    if "closed" in low:
+        return True
+    return False
+
+
+def parse_crossroads(payload, today=None):
+    today = today or today_ct()
+    if isinstance(payload, str):
+        payload = json.loads(payload)
+    if not isinstance(payload, list):
+        raise RuntimeError("Crossroads Saloon feed was not a JSON list")
+    rows = []
+    seen = set()
+    for item in payload:
+        if not isinstance(item, dict):
+            continue
+        title = unescape(item.get("title") or "")
+        if _crossroads_skip(title):
+            continue
+        start_s = item.get("start") or ""
+        try:
+            start = to_ct(dt.datetime.fromisoformat(start_s.replace("Z", "+00:00")))
+        except Exception:
+            continue
+        if start.date() < today:
+            continue
+        ticket = _https_url(item.get("url") or "") or CROSSROADS_CALENDAR
+        key = (start.date().isoformat(), title.lower(), start.strftime("%H:%M"))
+        if key in seen:
+            continue
+        seen.add(key)
+        rows.append(event_row(
+            start.strftime("%Y-%m-%d"), CROSSROADS_VENUE, CROSSROADS_AREA, "Music",
+            title, start.strftime("%-I:%M%p").lower().replace(":00", ""),
+            ticket, CROSSROADS_CALENDAR, "",
+        ))
+    return rows
+
+
+def scrape_crossroads(today=None, getter=None):
+    today = today or today_ct()
+    end = today + dt.timedelta(days=HORIZON_DAYS)
+    url = (
+        "%s?start=%sT00:00:00Z&end=%sT00:00:00-01Z&include_recurrences=true"
+        % (CROSSROADS_FEED, today.isoformat(), end.isoformat())
+    )
+    getter = getter or (lambda u, **kw: fetch(u, ua=UA_CHROME, accept="application/json,*/*", **kw))
+    response = getter(url)
+    payload = response.json() if hasattr(response, "json") else response
+    return parse_crossroads(payload, today=today)
+
+
+def _walk_wix_events(node, out):
+    if isinstance(node, dict):
+        scheduling = node.get("scheduling")
+        if isinstance(scheduling, dict) and node.get("title") and isinstance(scheduling.get("config"), dict):
+            out.append(node)
+        for value in node.values():
+            _walk_wix_events(value, out)
+    elif isinstance(node, list):
+        for value in node:
+            _walk_wix_events(value, out)
+
+
+def parse_wix_events(html, *, venue, area, source, today=None, ticket_for=None, category_for=None):
+    today = today or today_ct()
+    found = []
+    for block in re.findall(r'<script[^>]*type=["\']application/json["\'][^>]*>([\s\S]*?)</script>', html or "", re.I):
+        try:
+            data = json.loads(block)
+        except Exception:
+            continue
+        _walk_wix_events(data, found)
+    if not found:
+        raise RuntimeError("%s page missing Wix event JSON" % venue)
+    rows = []
+    seen = set()
+    for item in found:
+        title = unescape(item.get("title") or "")
+        if not title:
+            continue
+        start_s = (((item.get("scheduling") or {}).get("config") or {}).get("startDate")) or ""
+        try:
+            start = to_ct(dt.datetime.fromisoformat(start_s.replace("Z", "+00:00")))
+        except Exception:
+            continue
+        if start.date() < today:
+            continue
+        slug = item.get("slug") or item.get("id") or title
+        if slug in seen:
+            continue
+        seen.add(slug)
+        ticket = ""
+        if ticket_for:
+            ticket = ticket_for(item) or ""
+        if not ticket:
+            registration = item.get("registration") or {}
+            external = registration.get("external") if isinstance(registration, dict) else None
+            if isinstance(external, dict):
+                ticket = _https_url(external.get("registration") or "")
+        ticket = ticket or source
+        category = category_for(title) if category_for else "Music"
+        rows.append(event_row(
+            start.strftime("%Y-%m-%d"), venue, area, category,
+            title, start.strftime("%-I:%M%p").lower().replace(":00", ""),
+            ticket, source, "Ticketed" if ticket and ticket != source else "",
+        ))
+    rows.sort(key=lambda row: (row["date"], row["time"], row["act"]))
+    return rows
+
+
+def _rockbox_ticket(item):
+    registration = item.get("registration") or {}
+    external = registration.get("external") if isinstance(registration, dict) else None
+    if isinstance(external, dict):
+        return _https_url(external.get("registration") or "")
+    return ""
+
+
+def _rockbox_category(title):
+    return "Theater/Arts" if "comedy" in (title or "").lower() else "Music"
+
+
+def parse_rockbox(html, today=None):
+    return parse_wix_events(
+        html, venue=ROCKBOX_VENUE, area=ROCKBOX_AREA, source=ROCKBOX_CALENDAR,
+        today=today, ticket_for=_rockbox_ticket, category_for=_rockbox_category,
+    )
+
+
+def scrape_rockbox(today=None, html=None):
+    html = html if html is not None else fetch_text(ROCKBOX_CALENDAR, ua=UA_CHROME)
+    return parse_rockbox(html, today=today)
+
+
+def _hilltop_ticket(item):
+    slug = (item.get("slug") or "").strip()
+    if slug:
+        return "https://www.hilltopcafe.com/event-details/%s" % slug
+    return HILLTOP_CALENDAR
+
+
+def parse_hilltop(html, today=None):
+    return parse_wix_events(
+        html, venue=HILLTOP_VENUE, area=HILLTOP_AREA, source=HILLTOP_CALENDAR,
+        today=today, ticket_for=_hilltop_ticket,
+    )
+
+
+def scrape_hilltop(today=None, html=None):
+    html = html if html is not None else fetch_text(HILLTOP_CALENDAR, ua=UA_CHROME)
+    return parse_hilltop(html, today=today)
+
+
+def scrape_altstadt(today=None, getter=None):
+    return scrape_tribe_rest(ALTSTADT_CFG, getter=getter, today=today)
+
+
+def _albert_year(month, day, today):
+    try:
+        candidate = dt.date(today.year, month, day)
+    except ValueError:
+        return None
+    if candidate < today - dt.timedelta(days=60):
+        try:
+            return dt.date(today.year + 1, month, day)
+        except ValueError:
+            return None
+    return candidate
+
+
+def _albert_time(label):
+    text = unescape(label or "")
+    match = re.search(r"(\d{1,2}(?::\d{2})?\s*(?:am|pm))", text, re.I)
+    if not match:
+        return ""
+    return _clock_label(match.group(1))
+
+
+def parse_albert(html, today=None):
+    today = today or today_ct()
+    rows = []
+    seen = set()
+    items = re.findall(r'<li[^>]*class="[^"]*grid__item[^"]*"[^>]*>([\s\S]*?)</li>', html or "", re.I)
+    if not items:
+        items = re.split(r'<li[^>]*grid__item', html or "", flags=re.I)[1:]
+    for item in items:
+        head = item[:500].lower()
+        if "past-event" in head or "past-event" in item[:800].lower():
+            continue
+        month_m = re.search(r'OL_custom_date_month">\s*([^<]+)', item, re.I)
+        day_m = re.search(r'OL_custom_date_day">\s*([^<]+)', item, re.I)
+        info_m = re.search(r'OL_custom_date_info">([^<]+)', item, re.I)
+        link_m = re.search(
+            r'card__heading[\s\S]*?<a[^>]*href="(/products/[^"]+)"[^>]*>([\s\S]*?)</a>',
+            item, re.I,
+        )
+        if not month_m or not day_m or not link_m:
+            continue
+        month = ALBERT_MONTHS.get(month_m.group(1).strip().lower())
+        try:
+            day = int(re.sub(r"\D+", "", day_m.group(1)))
+        except ValueError:
+            continue
+        if not month:
+            continue
+        date = _albert_year(month, day, today)
+        if not date or date < today:
+            continue
+        title = unescape(re.sub(r"<[^>]+>", " ", link_m.group(2)))
+        if not title or re.search(r"\bclosed\b", title, re.I):
+            continue
+        href = urljoin("https://alberttexas.com/", link_m.group(1))
+        btn_m = re.search(r'custom_plist_buy_button[^"]*"[^>]*>([^<]+)', item, re.I)
+        label = unescape(btn_m.group(1) if btn_m else "")
+        price = ""
+        if re.search(r"sold\s*out", item, re.I):
+            price = "Sold out"
+        elif label.lower().startswith("free"):
+            price = "Free"
+        elif "buy ticket" in label.lower():
+            price = "Ticketed"
+        key = (date.isoformat(), title.lower())
+        if key in seen:
+            continue
+        seen.add(key)
+        rows.append(event_row(
+            date.isoformat(), ALBERT_VENUE, ALBERT_AREA, "Music",
+            title, _albert_time(info_m.group(1) if info_m else ""),
+            href, ALBERT_CALENDAR, price,
+        ))
+    return rows
+
+
+def scrape_albert(today=None, html=None):
+    html = html if html is not None else fetch_text(ALBERT_CALENDAR, ua=UA_CHROME)
+    if "product-grid" not in (html or "") and "grid__item" not in (html or ""):
+        raise RuntimeError("Albert Dance Hall live-music page missing event cards")
+    return parse_albert(html, today=today)
+
+
 def in_window(row, lo, hi):
     return lo <= row.get("date", "") <= hi
 
@@ -1923,6 +2442,13 @@ def collect(prev_events=None, prev_health=None):
         (["Boerne Market Days"], scrape_market_days),
         (["11th Street Cowboy Bar"], scrape_11th_street),
         (["Flying L Ranch Resort — Wild West Bar & Grill"], scrape_flying_l),
+        ([LUCKENBACH_VENUE], scrape_luckenbach),
+        ([HONDOS_VENUE], scrape_hondos),
+        ([CROSSROADS_VENUE], scrape_crossroads),
+        ([ROCKBOX_VENUE], scrape_rockbox),
+        ([ALTSTADT_VENUE], scrape_altstadt),
+        ([HILLTOP_VENUE], scrape_hilltop),
+        ([ALBERT_VENUE], scrape_albert),
     ])
 
     for venues, fn in jobs:

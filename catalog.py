@@ -13,6 +13,8 @@ CT = ZoneInfo("America/Chicago")
 TOWNS = [
     ("Boerne", "Boerne"),
     ("Comfort", "Comfort"),
+    ("Luckenbach", "Luckenbach"),
+    ("Fredericksburg", "Fredericksburg"),
     ("Gruene / New Braunfels", "Gruene / New Braunfels"),
     ("Helotes", "Helotes"),
     ("Bandera", "Bandera"),
@@ -22,6 +24,8 @@ TOWNS = [
 TOWN_SLUGS = {
     "boerne": "Boerne",
     "comfort": "Comfort",
+    "luckenbach": "Luckenbach",
+    "fredericksburg": "Fredericksburg",
     "gruene": "Gruene / New Braunfels",
     "new-braunfels": "Gruene / New Braunfels",
     "gruene-new-braunfels": "Gruene / New Braunfels",
@@ -52,6 +56,7 @@ WINE_VENUES = {
     "Bending Branch Winery",
     "Free Roam Brewing Company",
     "Krause's Cafe",
+    "Altstadt Brewery",
 }
 
 
@@ -87,6 +92,14 @@ def town_for(event: dict) -> str:
         return "Helotes"
     if area == "Bandera" or group == "Bandera":
         return "Bandera"
+    if area == "Luckenbach" or group == "Luckenbach":
+        return "Luckenbach"
+    if (
+        area == "Fredericksburg"
+        or group == "Fredericksburg"
+        or (area or "").startswith("Albert")
+    ):
+        return "Fredericksburg"
     if area == "Boerne":
         return "Boerne"
     if area == "Comfort":
@@ -107,6 +120,8 @@ def town_slug(town: str) -> str:
 TOWN_PAGE_SLUGS = {
     "Boerne": "boerne",
     "Comfort": "comfort",
+    "Luckenbach": "luckenbach",
+    "Fredericksburg": "fredericksburg",
     "Gruene / New Braunfels": "gruene",
     "Helotes": "helotes",
     "Bandera": "bandera",
@@ -403,6 +418,14 @@ SPOTLIGHT_FILLER_RE = re.compile(
     re.I | re.VERBOSE,
 )
 
+# Luckenbach posts a daily pickers' circle. Keep those rows on the calendar,
+# but never auto-pick them as homepage standouts. Match typos such as
+# "Picckers" / "Acostic" from the HoldMyTicket feed.
+LUCKENBACH_PICKERS_RE = re.compile(
+    r"\b(?:acoustic\s+)?pic+k+ers?(?:['’]s)?\s+circle\b|\bpickers?\s+circle\b",
+    re.I,
+)
+
 FLAGSHIP_VENUES = {
     "Gruene Hall",
     "John T. Floore's Country Store",
@@ -416,12 +439,25 @@ FREE_ROAM_VENUE_RE = re.compile(r"^free\s+roam\s+brewing(?:\s+company)?$", re.I)
 
 def _spotlight_text(event: dict) -> str:
     return " ".join(
-        part for part in ((event.get("act") or "").strip(), (event.get("title") or "").strip()) if part
+        part for part in (
+            (event.get("act") or "").strip(),
+            (event.get("title") or "").strip(),
+            (event.get("description") or "").strip(),
+        ) if part
     )
+
+
+def _is_luckenbach_pickers(event: dict) -> bool:
+    venue = (event.get("venue") or "").strip().lower()
+    if "luckenbach" not in venue:
+        return False
+    return bool(LUCKENBACH_PICKERS_RE.search(_spotlight_text(event)))
 
 
 def _is_spotlight_filler(event: dict) -> bool:
     """True when an event looks like bar-night filler rather than a standout show."""
+    if _is_luckenbach_pickers(event):
+        return True
     return bool(SPOTLIGHT_FILLER_RE.search(_spotlight_text(event)))
 
 

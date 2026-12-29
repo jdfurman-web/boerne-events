@@ -160,6 +160,49 @@ VENUE_META = {
         "website": "https://www.banderacowboycapital.com/location/wild-horse-saloon",
         "address": "134 River Bend Rd, Bandera, TX 78003",
     },
+    "Luckenbach Texas": {
+        "town": "Luckenbach",
+        "source_url": "https://www.luckenbachtexas.com/calendar",
+        "website": "https://www.luckenbachtexas.com/",
+        "address": "412 Luckenbach Town Loop, Fredericksburg, TX 78624",
+    },
+    "Hondo's on Main": {
+        "town": "Fredericksburg",
+        "source_url": "https://www.hondosonmain.com/livemusic",
+        "website": "https://www.hondosonmain.com/",
+        "address": "312 W Main St, Fredericksburg, TX 78624",
+    },
+    "Crossroads Saloon": {
+        "town": "Fredericksburg",
+        "source_url": "https://crossroads-texas.com/calendar",
+        "website": "https://crossroads-texas.com/",
+        "address": "305 W Main St, Fredericksburg, TX 78624",
+    },
+    "Rockbox Theater": {
+        "town": "Fredericksburg",
+        "source_url": "https://www.rockboxtheater.com/",
+        "website": "https://www.rockboxtheater.com/",
+        "address": "109 N Llano St, Fredericksburg, TX 78624",
+    },
+    "Altstadt Brewery": {
+        "town": "Fredericksburg",
+        "source_url": "https://altstadtbeer.com/happenings",
+        "website": "https://altstadtbeer.com/",
+        "address": "6120 E US Hwy 290, Fredericksburg, TX 78624",
+    },
+    "Hill Top Cafe": {
+        "town": "Fredericksburg",
+        "source_url": "https://www.hilltopcafe.com/events",
+        "website": "https://www.hilltopcafe.com/",
+        "address": "10661 US-87, Fredericksburg, TX 78624",
+    },
+    "Albert Dance Hall": {
+        "town": "Fredericksburg",
+        "area_label": "Albert · near Fredericksburg",
+        "source_url": "https://alberttexas.com/pages/live-music",
+        "website": "https://alberttexas.com/",
+        "address": "5435 S RR 1623, Albert-Stonewall, TX 78671",
+    },
 }
 
 
@@ -174,6 +217,7 @@ def venue_record(venue: str) -> dict:
         "venue": venue,
         "town": town,
         "kind": (meta.get("kind") or "").strip(),
+        "area_label": (meta.get("area_label") or "").strip(),
         "source_url": source_url,
         "website": website,
         "address": address,
@@ -297,6 +341,7 @@ def public_venue_rows():
         rows.append({
             "venue": row["venue"],
             "town": town or row["town"] or place["town"],
+            "area_label": place.get("area_label") or "",
             "kind": kind,
             "is_market": catalog.is_market_or_shop_venue(row["venue"], kind=kind),
             "count": row["count"],

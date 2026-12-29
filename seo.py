@@ -11,27 +11,27 @@ CT = ZoneInfo("America/Chicago")
 
 HOME_TITLE = "Texas Hill Country Live Music & Events Calendar | Hill Country Beat"
 HOME_DESCRIPTION = (
-    "Upcoming live music, concerts, festivals, and markets in Boerne, Comfort, "
+    "Upcoming live music and events in Boerne, Comfort, Luckenbach, Fredericksburg, "
     "Gruene, New Braunfels, Helotes, Bandera, and North San Antonio, updated daily."
 )
 VENUES_TITLE = "Texas Hill Country Music Venues & Stages | Hill Country Beat"
 VENUES_DESCRIPTION = (
-    "Browse Texas Hill Country music venues by town in Boerne, Comfort, Gruene, "
-    "New Braunfels, Helotes, Bandera, and North San Antonio, with addresses and shows."
+    "Browse Texas Hill Country music venues by town in Boerne, Comfort, Luckenbach, "
+    "Fredericksburg, Gruene, Helotes, Bandera, and North San Antonio, with addresses."
 )
 SUBMIT_TITLE = "Submit a Hill Country Event | Hill Country Beat"
 SUBMIT_DESCRIPTION = (
     "Submit a Hill Country event for editorial review: live music, markets, theater, "
-    "and community listings from Boerne, Comfort, Gruene, Helotes, and Bandera."
+    "and community listings from Boerne, Comfort, Luckenbach, Fredericksburg, and Bandera."
 )
 
 HOME_INTRO = (
     "Hill Country Beat is the daily calendar for live music, concerts, festivals, "
-    "markets, and theater across Boerne, Comfort, Gruene, New Braunfels, Helotes, "
-    "Bandera, and North San Antonio. Flagship stages include Gruene Hall, John T. "
-    "Floore's Country Store, Krause's Cafe, Singing Water Vineyards, Free Roam "
-    "Brewing, and Sam's Burger Joint. Open a town page for local listings, weekend "
-    "shows, and free events worth the drive."
+    "markets, and theater across Boerne, Comfort, Luckenbach, Fredericksburg, Gruene, "
+    "New Braunfels, Helotes, Bandera, and North San Antonio. Flagship stages include "
+    "Gruene Hall, John T. Floore's Country Store, Krause's Cafe, Singing Water "
+    "Vineyards, Free Roam Brewing, and Sam's Burger Joint. Open a town page for local "
+    "listings, weekend shows, and free events worth the drive."
 )
 
 LANDING_TOWNS = [
@@ -68,6 +68,44 @@ LANDING_TOWNS = [
             "Bar, 8th Street Market, and Shopping with Siobhain fill the local calendar. Use "
             "this page for Comfort shows, markets, and free afternoon sets."
         ),
+    },
+    {
+        "slug": "luckenbach",
+        "label": "Luckenbach",
+        "group": "Luckenbach",
+        "title": "Luckenbach TX Live Music & Events Calendar | Hill Country Beat",
+        "description": (
+            "Luckenbach live music and events: dance-hall shows, biergarten sets, "
+            "pickers' circles, and weekend listings from Luckenbach Texas, updated daily."
+        ),
+        "h1": "Luckenbach live music and events",
+        "intro": (
+            "Luckenbach is the dance-hall town southeast of Fredericksburg, built around "
+            "a general store, biergarten, and daily pickers' circles. Luckenbach Texas "
+            "posts dance-hall nights, weekend festivals, and free afternoon sets on one "
+            "calendar. Check tonight, this weekend, or ticketed concerts before you head "
+            "out the Town Loop."
+        ),
+        "nearby": {"slug": "fredericksburg", "label": "Fredericksburg"},
+    },
+    {
+        "slug": "fredericksburg",
+        "label": "Fredericksburg",
+        "group": "Fredericksburg",
+        "title": "Fredericksburg TX Live Music & Events | Hill Country Beat",
+        "description": (
+            "Fredericksburg live music and events at Hondo's on Main, Crossroads Saloon, "
+            "Rockbox Theater, Altstadt Brewery, Hill Top Cafe, and Albert Dance Hall."
+        ),
+        "h1": "Fredericksburg live music and events",
+        "intro": (
+            "Fredericksburg keeps a Main Street calendar of songwriter rooms, dance halls, "
+            "and brewery sets. Hondo's on Main, Crossroads Saloon, Rockbox Theater, "
+            "Altstadt Brewery, Hill Top Cafe, and Albert Dance Hall near town fill the "
+            "local listings. Check tonight, this weekend, or free shows before you drive "
+            "into Gillespie County."
+        ),
+        "nearby": {"slug": "luckenbach", "label": "Luckenbach"},
     },
     {
         "slug": "gruene",
@@ -183,6 +221,10 @@ def town_page(slug: str) -> dict | None:
 def landing_slug_for(event: dict) -> str:
     area = (event.get("area") or "").strip()
     town = catalog.town_for(event)
+    if area == "Luckenbach" or town == "Luckenbach":
+        return "luckenbach"
+    if area == "Fredericksburg" or town == "Fredericksburg" or area.startswith("Albert"):
+        return "fredericksburg"
     if area == "Gruene" or area.startswith("Gruene"):
         return "gruene"
     if area == "New Braunfels" or "New Braunfels" in area:
@@ -192,6 +234,8 @@ def landing_slug_for(event: dict) -> str:
         "Comfort": "comfort",
         "Helotes": "helotes",
         "Bandera": "bandera",
+        "Luckenbach": "luckenbach",
+        "Fredericksburg": "fredericksburg",
         "North SA": "north-sa",
         "Gruene / New Braunfels": "gruene",
     }
@@ -423,7 +467,7 @@ def llms_txt(base_url: str) -> str:
     )
     return f"""# Hill Country Beat
 
-> Daily-updated live music, concerts, festivals, markets, and theater across Boerne, Comfort, Gruene, New Braunfels, Helotes, Bandera, and North San Antonio.
+> Daily-updated live music, concerts, festivals, markets, and theater across Boerne, Comfort, Luckenbach, Fredericksburg, Gruene, New Braunfels, Helotes, Bandera, and North San Antonio.
 
 Hill Country Beat is a local Texas Hill Country events calendar. Listings come from official venue calendars and editorial review.
 
@@ -442,4 +486,8 @@ Hill Country Beat is a local Texas Hill Country events calendar. Listings come f
 ## Bandera honky-tonks
 
 Bandera listings include 11th Street Cowboy Bar, Arkey Blue's Silver Dollar, The Longhorn at Way Back Texas, First National Ice Haus, Wildhorse Saloon, and Flying L Ranch.
+
+## Luckenbach and Fredericksburg
+
+Luckenbach listings come from Luckenbach Texas. Fredericksburg listings include Hondo's on Main, Crossroads Saloon, Rockbox Theater, Altstadt Brewery, Hill Top Cafe, and Albert Dance Hall.
 """

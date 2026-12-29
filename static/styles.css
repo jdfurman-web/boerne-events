@@ -152,6 +152,10 @@ h2 { font-size: clamp(24px, 3vw, 34px); margin: 0 0 8px; }
 .guide-intro a { font-weight: 700; text-decoration: none; }
 .guide-intro a:hover { text-decoration: underline; }
 .compact-town { padding-bottom: 4px; }
+.town-nearby { margin: 10px 0 0; }
+.town-nearby a { font-weight: 700; text-decoration: none; }
+.town-nearby a:hover { text-decoration: underline; }
+.venue-area { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
 .event-backlinks, .town-more {
   display: flex;
   flex-wrap: wrap;

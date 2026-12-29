@@ -11,7 +11,10 @@ import seo
 import store
 
 CT = ZoneInfo("America/Chicago")
-TOWN_SLUGS = ("boerne", "comfort", "gruene", "new-braunfels", "helotes", "bandera", "north-sa")
+TOWN_SLUGS = (
+    "boerne", "comfort", "luckenbach", "fredericksburg", "gruene",
+    "new-braunfels", "helotes", "bandera", "north-sa",
+)
 
 
 def _jsonld_blocks(html):
@@ -104,7 +107,10 @@ def test_keyword_titles_and_meta_descriptions(client):
         assert canonical == expected, (path, canonical)
 
     home = client.get("/").text
-    for town in ("Boerne", "Comfort", "Gruene", "New Braunfels", "Helotes", "Bandera", "North San Antonio"):
+    for town in (
+        "Boerne", "Comfort", "Luckenbach", "Fredericksburg", "Gruene",
+        "New Braunfels", "Helotes", "Bandera", "North San Antonio",
+    ):
         assert town in seo.HOME_DESCRIPTION
         assert town in home
     assert "Texas Hill Country music venues" in seo.VENUES_TITLE.lower() or "Texas Hill Country Music Venues" in seo.VENUES_TITLE
@@ -143,9 +149,9 @@ def test_town_landing_pages_filter_and_copy(client):
         assert search.status_code == 200
         music = client.get(f"/{slug}?when=music")
         assert music.status_code == 200
-    assert len(titles) == 7
-    assert len(headings) == 7
-    assert len(descriptions) == 7
+    assert len(titles) == 9
+    assert len(headings) == 9
+    assert len(descriptions) == 9
 
     gruene_events = catalog.filter_events(store.upcoming_events(), town="gruene")
     nb_events = catalog.filter_events(store.upcoming_events(), town="new-braunfels")
@@ -173,7 +179,10 @@ def test_homepage_intro_and_event_internal_links(client):
     text = re.sub(r"<[^>]+>", "", intro.group(1))
     words = text.split()
     assert 60 <= len(words) <= 90
-    for href in ("/boerne", "/comfort", "/gruene", "/new-braunfels", "/helotes", "/bandera", "/north-sa"):
+    for href in (
+        "/boerne", "/comfort", "/luckenbach", "/fredericksburg", "/gruene",
+        "/new-braunfels", "/helotes", "/bandera", "/north-sa",
+    ):
         assert f'href="{href}"' in intro.group(1)
     for stage in (
         "Gruene Hall",
@@ -261,7 +270,7 @@ def test_jsonld_home_towns_venues_and_events(client):
     venue_blocks = _jsonld_blocks(client.get("/venues").text)
     venues = next(block for block in venue_blocks if block.get("@type") == "ItemList")
     items = venues["itemListElement"]
-    assert len(items) == 23
+    assert len(items) == 30
     types = set()
     for entry in items:
         item = entry["item"]
