@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block head %}
+<script type="application/ld+json">{{ artists_jsonld | safe }}</script>
+{% endblock %}
+{% block content %}
+<section class="wrap hero compact">
+  <p class="eyebrow">Directory</p>
+  <h1>Texas Hill Country artists and headliners</h1>
+  <p class="lede">Local multi-venue artists first, then touring and ticketed headliners. Show counts come from the current calendar, not a saved snapshot.</p>
+</section>
+
+{% macro artist_block(rows) %}
+  <div class="artist-table">
+    {% for artist in rows %}
+      <article class="artist-row">
+        <div class="artist-copy">
+          <h3>
+            <a href="{{ artist.href }}">{{ artist.name }}</a>
+            {% if artist.local %}<span class="local-badge">Local</span>{% endif %}
+          </h3>
+          {% if artist.hometown %}<p class="artist-hometown">{{ artist.hometown }}</p>{% endif %}
+          <p class="artist-count">
+            <a href="{{ artist.href }}">{{ artist.show_count }} upcoming {{ 'show' if artist.show_count == 1 else 'shows' }}</a>
+          </p>
+          {% if artist.next_show %}
+            <p class="artist-next">
+              Next:
+              <a href="{{ artist.next_show.href }}">{{ artist.next_show.title }}</a>
+              · {{ artist.next_show.pretty_date }}
+            </p>
+          {% else %}
+            <p class="artist-next">No upcoming shows listed</p>
+          {% endif %}
+        </div>
+        <div class="artist-meta">
+          {% if artist.ui_links %}
+            <span class="artist-icons">
+              {% for link in artist.ui_links %}
+                <a class="artist-icon" href="{{ link.url }}" target="_blank" rel="noopener" aria-label="{{ link.label }}">
+                  {% if link.kind == "website" %}
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.6 2.8 3.9 5.8 3.9 9s-1.3 6.2-3.9 9c-2.6-2.8-3.9-5.8-3.9-9S9.4 5.8 12 3z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                  {% elif link.kind == "instagram" %}
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16.6" cy="7.4" r="1" fill="currentColor"/></svg>
+                  {% elif link.kind == "facebook" %}
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H8v3h2v7h3v-7h2.6L16 12h-3V10c0-.6.4-1 1-1z" fill="currentColor"/></svg>
+                  {% elif link.kind == "spotify" %}
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7.4 9.6c3.3-1 6.9-.7 9.8 1.1M7.8 12.4c2.7-.8 5.6-.5 8 .9M8.3 15c2.1-.6 4.3-.4 6.2.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                  {% endif %}
+                </a>
+              {% endfor %}
+            </span>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% endmacro %}
+
+<section class="wrap artist-section">
+  <h2>Local artists</h2>
+  <p class="artist-section-count">{{ artist_sections.locals|length }} multi-venue locals on the directory</p>
+  {{ artist_block(artist_sections.locals) }}
+</section>
+
+<section class="wrap artist-section">
+  <h2>Headliners</h2>
+  <p class="artist-section-count">{{ artist_sections.headliners|length }} headliners, A to Z</p>
+  {{ artist_block(artist_sections.headliners) }}
+</section>
+{% endblock %}

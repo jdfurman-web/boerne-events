@@ -18,6 +18,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Red
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+import artists
 import assets
 import catalog
 import db
@@ -56,6 +57,7 @@ templates.env.globals["city_for"] = catalog.city_for
 templates.env.globals["town_for"] = catalog.town_for
 templates.env.globals["is_free"] = catalog.is_free
 templates.env.globals["date_block"] = catalog.date_block
+templates.env.globals["artists_for"] = artists.match_event
 _refresh_lock = threading.Lock()
 _scheduler = None
 log = logging.getLogger("hillcountrybeat")
@@ -477,6 +479,7 @@ def event_page(request: Request, slug: str):
         date_block=catalog.date_block(event["date"]),
         ticket=catalog.safe_http_url(event.get("ticket") or ""),
         source=catalog.safe_http_url(event.get("source") or ""),
+        matched_artists=artists.match_event(event),
         place=place,
         jsonld=json_for_script(jsonld),
         og_title=f"{event['act']} · {event['venue']}",
@@ -521,6 +524,72 @@ for _town_slug in seo.LANDING_SLUGS:
         methods=["GET"],
         response_class=HTMLResponse,
         name=f"town_{_town_slug}",
+    )
+
+
+def _artist_listing(upcoming, slug: str, today=None):
+    today = today or catalog.today_ct()
+    filtered = artists.events_for_artist(upcoming, slug)
+    grouped, pretty_dates, day_rules, date_blocks = grouped_listing(filtered)
+    return {
+        "events": filtered,
+        "grouped": grouped,
+        "pretty_dates": pretty_dates,
+        "day_rules": day_rules,
+        "date_blocks": date_blocks,
+        "filtered_count": len(filtered),
+        "when": "",
+        "town": "",
+        "q": "",
+        "filters_active": True,
+    }
+
+
+@app.get("/artists", response_class=HTMLResponse)
+def artists_page(request: Request):
+    today = catalog.today_ct()
+    upcoming = store.upcoming_events(today)
+    sections = artists.directory_sections(upcoming)
+    base = public_base(request)
+    return render(
+        request, "artists.html",
+        artist_sections=sections,
+        artists_jsonld=json_for_script(seo.artists_jsonld(sections["artists"], base)),
+        og_title=seo.ARTISTS_TITLE,
+        og_description=seo.ARTISTS_DESCRIPTION,
+        og_url=base + "/artists",
+        canonical=base + "/artists",
+    )
+
+
+@app.get("/artists/{slug}", response_class=HTMLResponse)
+def artist_shows(request: Request, slug: str):
+    artist = artists.artist_by_slug(slug)
+    if not artist:
+        return render(request, "not_found.html", status_code=404, og_title="Artist not found")
+    today = catalog.today_ct()
+    upcoming = store.upcoming_events(today)
+    listing = _artist_listing(upcoming, artist["slug"], today=today)
+    base = public_base(request)
+    page = f"{base}/artists/{artist['slug']}"
+    description = (
+        f"Upcoming {artist['name']} shows on the Hill Country Beat calendar"
+        + (f" from {artist['hometown']}" if artist.get("hometown") else "")
+        + "."
+    )
+    return render(
+        request, "artist.html",
+        **listing,
+        artist=artist,
+        page_slug="",
+        filter_action="/artists/" + artist["slug"],
+        itemlist_jsonld=json_for_script(
+            seo.item_list_jsonld(listing["events"], base, name=f"Upcoming {artist['name']} shows")
+        ),
+        og_title=f"{artist['name']} · Hill Country Beat",
+        og_description=description,
+        og_url=page,
+        canonical=page,
     )
 
 
@@ -828,8 +897,9 @@ def sitemap(request: Request):
     base = public_base(request)
     upcoming = store.upcoming_events()
     lastmod = seo.sitemap_lastmod(db.get_meta("last_refresh"), upcoming)
-    urls = ["/", "/venues", "/submit", "/sponsor"]
+    urls = ["/", "/venues", "/artists", "/submit", "/sponsor"]
     urls.extend("/" + slug for slug in seo.LANDING_SLUGS)
+    urls.extend("/artists/" + artist["slug"] for artist in artists.all_artists())
     for event in upcoming:
         urls.append("/event/" + event["slug"])
     parts = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']

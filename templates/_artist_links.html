@@ -1,0 +1,29 @@
+{% set matched = matched_artists if matched_artists is defined else artists_for(event) %}
+{% if matched %}
+<div class="artist-links">
+  <p class="artist-links-label">Artist links</p>
+  {% for artist in matched %}
+    <div class="artist-link-row">
+      <a class="artist-name" href="{{ artist.href }}">{{ artist.name }}</a>
+      {% if artist.local %}<span class="local-badge">Local</span>{% endif %}
+      {% if artist.ui_links %}
+        <span class="artist-icons">
+          {% for link in artist.ui_links %}
+            <a class="artist-icon" href="{{ link.url }}" target="_blank" rel="noopener" aria-label="{{ link.label }}">
+              {% if link.kind == "website" %}
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.6 2.8 3.9 5.8 3.9 9s-1.3 6.2-3.9 9c-2.6-2.8-3.9-5.8-3.9-9S9.4 5.8 12 3z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+              {% elif link.kind == "instagram" %}
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16.6" cy="7.4" r="1" fill="currentColor"/></svg>
+              {% elif link.kind == "facebook" %}
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H8v3h2v7h3v-7h2.6L16 12h-3V10c0-.6.4-1 1-1z" fill="currentColor"/></svg>
+              {% elif link.kind == "spotify" %}
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7.4 9.6c3.3-1 6.9-.7 9.8 1.1M7.8 12.4c2.7-.8 5.6-.5 8 .9M8.3 15c2.1-.6 4.3-.4 6.2.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              {% endif %}
+            </a>
+          {% endfor %}
+        </span>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>
+{% endif %}

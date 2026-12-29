@@ -1,0 +1,1250 @@
+[
+  {
+    "name": "Dale Watson",
+    "aliases": [
+      "52nd Annual Hug-In & Valentine’s Ball w/Dale Watson & His Lonestars",
+      "Dale Watson",
+      "Dale Watson and His Lone Stars at Stable Hall"
+    ],
+    "slug": "dale-watson",
+    "group": "A",
+    "local": true,
+    "hometown": "Austin, TX",
+    "website": "https://dalewatson.com/",
+    "instagram": "https://www.instagram.com/thedalewatson/",
+    "facebook": "https://www.facebook.com/theDaleWatson/",
+    "spotify": "https://open.spotify.com/artist/67meObnM9NdAyCO373aaEp",
+    "x": "https://x.com/Thedalewatson",
+    "youtube": null,
+    "upcoming_shows": 2,
+    "venues": [
+      "Luckenbach Texas",
+      "The Pearl"
+    ],
+    "notes": "Touring Texas country act, so placed in A even though he plays 2 venues. Billed as 'His Lone Stars' at Stable Hall and 'His Lonestars' at Luckenbach."
+  },
+  {
+    "name": "Pat Green",
+    "aliases": [
+      "New Year’s Eve Countdown with Pat Green",
+      "New Year’s Eve with Pat Green (Early Show)",
+      "Pat Green"
+    ],
+    "slug": "pat-green",
+    "group": "A",
+    "local": true,
+    "hometown": "San Antonio, TX",
+    "website": "https://www.patgreen.com/",
+    "instagram": "https://www.instagram.com/patgreenmusic/",
+    "facebook": "https://www.facebook.com/PatGreen/",
+    "spotify": "https://open.spotify.com/artist/0EhgpjUqiIIQhM6ZRF4kXX",
+    "x": "https://x.com/PATGREENMUSIC",
+    "youtube": "https://www.youtube.com/channel/UCoPj4kM5ym5cyDkEjWDApuA",
+    "upcoming_shows": 2,
+    "venues": [
+      "Gruene Hall"
+    ],
+    "notes": "Two NYE shows at Gruene Hall."
+  },
+  {
+    "name": "Pecos & The Rooftops",
+    "aliases": [
+      "Pecos & The Rooftops"
+    ],
+    "slug": "pecos-the-rooftops",
+    "group": "A",
+    "local": true,
+    "hometown": "Lubbock, TX",
+    "website": null,
+    "instagram": null,
+    "facebook": "https://www.facebook.com/pecosandtherooftops",
+    "spotify": "https://open.spotify.com/artist/5KbiLoVLLIHM5vZ0RM9WMU",
+    "x": null,
+    "youtube": null,
+    "upcoming_shows": 2,
+    "venues": [
+      "Gruene Hall"
+    ],
+    "notes": "Gruene Hall, two ticketed nights. Instagram @pecosandtherooftops shows up on Threads, but it wasn't confirmed on Instagram, so it's left null."
+  },
+  {
+    "name": "Alex Meixner's Jazz Band",
+    "aliases": [
+      "ALEX MEIXNER'S JAZZ BAND",
+      "Alex Meixner's Jazz Band"
+    ],
+    "slug": "alex-meixners-jazz-band",
+    "group": "A",
+    "local": true,
+    "hometown": "New Braunfels, TX",
+    "website": "https://alexmeixner.com/",
+    "instagram": "https://instagram.com/alexmeixnermusic",
+    "facebook": "https://www.facebook.com/alexmeixnermusic/",
+    "spotify": "https://open.spotify.com/artist/2YsrrLw5OTLWom39LJej40",
+    "x": null,
+    "youtube": "https://www.youtube.com/alexmeixner",
+    "upcoming_shows": 1,
+    "venues": [
+      "Brauntex Theatre"
+    ],
+    "notes": "Brauntex. Links are for Alex Meixner / Alex Meixner Band."
+  },
+  {
+    "name": "Austin Meade",
+    "aliases": [
+      "Austin Meade"
+    ],
+    "slug": "austin-meade",
+    "group": "A",
+    "local": true,
+    "hometown": "Texas",
+    "website": "https://www.austinmeade.com/",
+    "instagram": "https://www.instagram.com/austin_meade/",
+    "facebook": "https://www.facebook.com/AustinMeademusic/",
+    "spotify": "https://open.spotify.com/artist/7Jd98Mm2x1fQBzQmQOeX79",
+    "x": "https://x.com/austin_meade",
+    "youtube": "https://www.youtube.com/channel/UCDEL9JWEfPi2UAOc2okoGng",
+    "upcoming_shows": 1,
+    "venues": [
+      "Gruene Hall"
+    ],
+    "notes": "Gruene Hall."
+  },
+  {
+    "name": "Ballyhoo!",
+    "aliases": [
+      "Ballyhoo!",
+      "Ballyhoo! - We Ride at Dawn Tour"
+    ],
+    "slug": "ballyhoo",
+    "group": "A",
+    "local": false,
+    "hometown": "Maryland",
+    "website": "https://ballyhoorocks.com/",
+    "instagram": "https://www.instagram.com/ballyhoorocks/",
+    "facebook": "https://www.facebook.com/ballyhoo",
+    "spotify": "https://open.spotify.com/artist/6py4uFIC7T6RdrZnH6hFYJ",
+    "x": "https://x.com/ballyhoorocks",
+    "youtube": "https://www.youtube.com/user/ballyhoorock",
+    "upcoming_shows": 1,
+    "venues": [
+      "Sam's Burger Joint"
+    ],
+    "notes": "Sam's Burger Joint."
+  },
+  {
+    "name": "Bellamy Brothers",
+    "aliases": [
+      "BELLAMY BROTHERS",
+      "Bellamy Brothers"
+    ],
+    "slug": "bellamy-brothers",
+    "group": "A",
+    "local": false,
+    "hometown": "Dade City, FL",
+    "website": "https://bellamybrothers.com/",
+    "instagram": "https://www.instagram.com/bellamy_brothers/",
+    "facebook": "https://www.facebook.com/bellamybrothersband",
+    "spotify": "https://open.spotify.com/artist/5iB5AWIa7qreioi0AF3Bxa",
+    "x": "https://x.com/bellamybrothers",
+    "youtube": "https://www.youtube.com/user/BellamyBrothers",
+    "upcoming_shows": 1,
+    "venues": [
+      "Brauntex Theatre"
+    ],
+    "notes": "Brauntex."
+  },
+  {
+    "name": "Bleu Edmondson",
+    "aliases": [
+      "Bleu Edmondson"
+    ],
+    "slug": "bleu-edmondson",
+    "group": "A",
+    "local": true,
+    "hometown": "Texas",
+    "website": "https://bleuedmondson.com/",
+    "instagram": "https://www.instagram.com/bleuedmondson/",
+    "facebook": "https://www.facebook.com/bleuedmondson",
+    "spotify": "https://open.spotify.com/artist/4hieTkZSZ7OWaN8hTB8tC1",
+    "x": "https://x.com/BleuEdmondson",
+    "youtube": null,
+    "upcoming_shows": 1,
+    "venues": [
+      "Gruene Hall"
+    ],
+    "notes": "Gruene Hall. The website didn't respond to a direct fetch, but the Facebook page lists bleuedmondson.com."
+  },
+  {
+    "name": "Bob Schneider",
+    "aliases": [
+      "Bob Schneider",
+      "Bob Schneider & Band"
+    ],
+    "slug": "bob-schneider",
+    "group": "A",
+    "local": true,
+    "hometown": "Austin, TX",
+    "website": "https://www.bobschneider.com/",
+    "instagram": "https://www.instagram.com/bob_schneider_music",
+    "facebook": "https://www.facebook.com/bobschneidermusic",
+    "spotify": "https://open.spotify.com/artist/4YOxTnmYogOpUPxrNTacvQ",
+    "x": "https://x.com/Bob_Schneider",
+    "youtube": "https://www.youtube.com/channel/UCdkO_EBCeB72950HyFkHi-w",
+    "upcoming_shows": 1,
+    "venues": [
+      "The Pearl"
+    ],
+    "notes": "Stable Hall (listed under venue 'The Pearl')."
+  },
+  {
+    "name": "Bobby Bare Jr.",
+    "aliases": [
+      "Bobby Bare Jr.",
+      "Bobby Bare, Jr. of Guided By Voices"
+    ],
+    "slug": "bobby-bare-jr",
+    "group": "A",
+    "local": false,
+    "hometown": "Nashville, TN",
+    "website": "http://www.bobbybarejr.com/",
+    "instagram": null,
+    "facebook": "https://www.facebook.com/524920665",
+    "spotify": "https://open.spotify.com/artist/0JEPzTHGha9RjTsgjgS4Eg",
+    "x": null,
+    "youtube": null,
+    "upcoming_shows": 1,
+    "venues": [
+      "Sam's Burger Joint"
+    ],
+    "notes": "Sam's Burger Joint. Facebook is the numeric page linked from his site."
+  },
+  {
+    "name": "Bri Bagwell",
+    "aliases": [
+      "Bri Bagwell",
+      "Bri Bagwell with special guest PAACK"
+    ],
+    "slug": "bri-bagwell",
+    "group": "A",
+    "local": true,
+    "hometown": "Texas",
+    "website": "https://www.bribagwell.com/",
+    "instagram": "https://instagram.com/bribagwell",
+    "facebook": "https://www.facebook.com/bribagwell",
+    "spotify": "https://open.spotify.com/artist/62D9vyyzOd1uIny0qRDLAo",
+    "x": "https://x.com/BriBagwell",
+    "youtube": "https://www.youtube.com/user/bribagwell",
+    "upcoming_shows": 1,
+    "venues": [
+      "Gruene Hall"
+    ],
+    "notes": "Gruene Hall, with special guest PAACK."
+  },
+  {
+    "name": "Carson Jeffrey",
+    "aliases": [
+      "Carson Jeffrey"
+    ],
+    "slug": "carson-jeffrey",
+    "group": "A",
+    "local": true,
+    "hometown": "Texas",
+    "website": "https://carsonjeffrey.com/",
+    "instagram": "https://www.instagram.com/carson.jeffrey",
+    "facebook": "https://www.facebook.com/profile.php?id=100057953534070",
+    "spotify": null,
+    "x": "https://x.com/carson_jeffrey",
+    "youtube": "https://www.youtube.com/channel/UC3QmBErl0hpFQRomcESn_9Q",
+    "upcoming_shows": 1,
+    "venues": [
+      "Gruene Hall"
+    ],
+    "notes": "Gruene Hall (ticketed). Spotify not confirmed."
+  },
+  {
+    "name": "Cody Canada & The Departed",
+    "aliases": [
+      "Cody Canada & The Departed"
+    ],
+    "slug": "cody-canada-the-departed",
+    "group": "A",
+    "local": true,
+    "hometown": "Oklahoma (Cody Canada)",
+    "website": null,
+    "instagram": "https://www.instagram.com/departed_music/",
+    "facebook": "https://www.facebook.com/Shancanmusic",
+    "spotify": "https://open.spotify.com/artist/0sNgjo2IC4YgJr6MF1bFS0",
+    "x": null,
+    "youtube": null,
+    "upcoming_shows": 1,
+    "venues": [
+      "Gruene Hall"
+    ],
+    "notes": "Red dirt. Facebook is Cody Canada's official page, which names The Departed. No current official website found (thedepartedmusic.com is archived)."
+  },
+  {
+    "name": "Cole Phillips",
+    "aliases": [
+      "Cole Phillips",
+      "Cole Phillips: The Drunk Enough to Tour Tour"
+    ],
+    "slug": "cole-phillips",
+    "group": "A",
+    "local": true,
+    "hometown": null,
+    "website": "https://www.officialcolephillips.com/",
+    "instagram": "https://instagram.com/officialcolephillips",
+    "facebook": null,
+    "spotify": "https://open.spotify.com/artist/2Ew91UUE0bjzHWCEnA8cHy",
+    "x": null,
+    "youtube": "https://www.youtube.com/@colephillipsmusic9995",
+    "upcoming_shows": 1,
+    "venues": [
+      "Gruene Hall"
+    ],
+    "notes": "Gruene Hall, Drunk Enough to Tour Tour. Facebook not linked: a page named Cole Phillips belongs to a pastor, and other same-name pages couldn't be confirmed."
+  },
+  {
+    "name": "Cory Morrow",
+    "aliases": [
+      "Cory Morrow",
+      "Cory Morrow \"Unplugged\""
+    ],
+    "slug": "cory-morrow",
+    "group": "A",
+    "local": true,
+    "hometown": "Texas",
+    "website": "https://corymorrow.com/",
+    "instagram": "https://www.instagram.com/corymorrowband/",
+    "facebook": "https://www.facebook.com/corymorrowband/",
+    "spotify": "https://open.spotify.com/artist/0XRBwgqB24RnxXi7BFYNxC",
+    "x": "https://x.com/corymorrowband",
+    "youtube": "https://www.youtube.com/user/CoryMorrowBand",
+    "upcoming_shows": 1,
+    "venues": [
+      "Sam's Burger Joint"
+    ],
+    "notes": "Sam's Burger Joint. corymorrow.com currently carries injected spam links (betting sites), so only the band's own handles were taken from it."
+  },
+  {
+    "name": "Dylan Wheeler",
+    "aliases": [
+      "DYLAN WHEELER",
+      "Dylan Wheeler"
+    ],
+    "slug": "dylan-wheeler",
+    "group": "A",
+    "local": true,
+    "hometown": "Texas",
+    "website": null,
+    "instagram": "https://www.instagram.com/dylan_wheeler_/",
+    "facebook": "https://www.facebook.com/p/Dylan-Wheeler-100063522342534/",
+    "spotify": "https://open.spotify.com/artist/0wt7kveV9BteRyhkkWGj87",
+    "x": "https://x.com/DylanWheeler_",
+    "youtube": null,
+    "upcoming_shows": 1,
+    "venues": [
+      "John T. Floore's Country Store"
+    ],
+    "notes": "Floore's. Texas country artist. Don't use dylanwheeler.net: that belongs to a New Hampshire software engineer."
+  },
+  {
+    "name": "Eric Johanson",
+    "aliases": [
+      "Eric Johanson"
+    ],
+    "slug": "eric-johanson",
+    "group": "A",
+    "local": false,
+    "hometown": "New Orleans, LA",
+    "website": "https://www.ericjohanson.com/",
+    "instagram": "https://www.instagram.com/ericjohanson504",
+    "facebook": "https://www.facebook.com/ericjohanson504",
+    "spotify": "https://open.spotify.com/artist/0mPiFtQynz01cwuBYNA87Z",
+    "x": null,
+    "youtube": "https://www.youtube.com/ericjohanson",
+    "upcoming_shows": 1,
+    "venues": [
+      "Sam's Burger Joint"
+    ],
+    "notes": "Sam's Burger Joint."
+  },
+  {
+    "name": "Fink",
+    "aliases": [
+      "Fink"
+    ],
+    "slug": "fink",
+    "group": "A",
+    "local": false,
+    "hometown": "UK",
+    "website": "https://finkmusic.net/",
+    "instagram": "https://www.instagram.com/finkmusic/",
+    "facebook": "https://www.facebook.com/finkmusic",
+    "spotify": "https://open.spotify.com/artist/2t9yJDJIEtvPmr2iRIdqBf",
+    "x": "https://x.com/finkmusic",
+    "youtube": null,
+    "upcoming_shows": 1,
+    "venues": [
+      "Sam's Burger Joint"
+    ],
+    "notes": "Sam's Burger Joint. The site links no socials; Instagram, Facebook and X were matched by the finkmusic handle and verified names."
+  },
+  {
+    "name": "Gary P. Nunn",
+    "aliases": [
+      "GARY P NUNN",
+      "Gary P. Nunn"
+    ],
+    "slug": "gary-p-nunn",
+    "group": "A",
+    "local": true,
+    "hometown": "Texas",
+    "website": "https://garypnunn.com/",
+    "instagram": "https://www.instagram.com/garypnunn/",
+    "facebook": "https://www.facebook.com/garypnunntexas",
+    "spotify": "https://open.spotify.com/artist/0E8Z0e9ZVDaVz6mnXH5UqL",
+    "x": "https://x.com/garypnunn",
+    "youtube": null,
+    "upcoming_shows": 1,
+    "venues": [
+      "Brauntex Theatre"
+    ],
+    "notes": "Brauntex."
+  },
+  {
+    "name": "Gino Vannelli",
+    "aliases": [
+      "Gino Vannelli"
+    ],
+    "slug": "gino-vannelli",
+    "group": "A",
+    "local": false,
+    "hometown": "Montreal, Canada",
+    "website": "https://ginov.com/",
+    "instagram": null,
+    "facebook": "https://www.facebook.com/GinoVannelliOfficial/",
+    "spotify": "https://open.spotify.com/artist/6ltcwvni6HdZAJaWhmIvNR",
+    "x": "https://x.com/GinoVOfficial",
+    "youtube": "https://www.youtube.com/user/GinoVannelliVEVO",
+    "upcoming_shows": 1,
+    "venues": [
+      "Brauntex Theatre"
+    ],
+    "notes": "Brauntex."
+  },
+  {
+    "name": "Guy Forsyth",
+    "aliases": [
+      "Guy Forsyth"
+    ],
+    "slug": "guy-forsyth",
+    "group": "A",
+    "local": true,
+    "hometown": "Austin, TX",
+    "website": "https://www.guyforsyth.com/",
+    "instagram": "https://www.instagram.com/guyforsythband",
+    "facebook": "https://www.facebook.com/guyforsythband/",
+    "spotify": "https://open.spotify.com/artist/21o6dT7Plm0RCxu5iDcCf2",
+    "x": null,
+    "youtube": "https://www.youtube.com/user/GuyForsythOfficial",
+    "upcoming_shows": 1,
+    "venues": [
+      "Gruene Hall"
+    ],
+    "notes": "Gruene Hall."
+  },
+  {
+    "name": "Hot Club of Cowtown",
+    "aliases": [
+      "Hot Club of Cowtown"
+    ],
+    "slug": "hot-club-of-cowtown",
+    "group": "A",
+    "local": true,
+    "hometown": "Austin, TX",
+    "website": "https://hotclubofcowtown.com/",
+    "instagram": "https://www.instagram.com/hotclubofcowtown/",
+    "facebook": "https://www.facebook.com/hotclubofcowtown",
+    "spotify": "https://open.spotify.com/artist/5kZSgHUk9OyGo7G6uPNLuN",
+    "x": null,
+    "youtube": "https://www.youtube.com/channel/UC3BsEWidzRBh_U4s2A6bCnA",
+    "upcoming_shows": 1,
+    "venues": [
+      "Gruene Hall"
+    ],
+    "notes": "Gruene Hall."
+  },
+  {
+    "name": "Huser Brothers",
+    "aliases": [
+      "Huser Brothers"
+    ],
+    "slug": "huser-brothers",
+    "group": "A",
+    "local": true,
+    "hometown": "Waco, TX",
+    "website": "https://www.huserbrothers.com/",
+    "instagram": "https://instagram.com/huserbrotherband",
+    "facebook": "https://www.facebook.com/huserbrotherband/",
+    "spotify": "https://open.spotify.com/artist/1I3RpXpCF1TUny1NLtSnV2",
+    "x": "https://x.com/huserbrothers",
+    "youtube": "https://www.youtube.com/channel/UCnCm2pI23WbFkwtk-S9OSKQ",
+    "upcoming_shows": 1,
+    "venues": [
+      "Gruene Hall"
+    ],
+    "notes": "Gruene Hall (ticketed). Also billed as the Huser Brother Band."
+  },
+  {
+    "name": "Jason Boland & The Stragglers",
+    "aliases": [
+      "JASON BOLAND & THE STRAGGLERS",
+      "Jason Boland & The Stragglers"
+    ],
+    "slug": "jason-boland-the-stragglers",
+    "group": "A",
+    "local": true,
+    "hometown": "Oklahoma",
+    "website": "https://thestragglers.com/",
+    "instagram": "https://www.instagram.com/jasonbolandandthestragglers/",
+    "facebook": "https://www.facebook.com/jasonbolandandthestragglers",
+    "spotify": "https://open.spotify.com/artist/1sX1MkGoDKuMzzhaALPFyZ",
+    "x": null,
+    "youtube": null,
+    "upcoming_shows": 1,
+    "venues": [
+      "John T. Floore's Country Store"
+    ],
+    "notes": "Floore's. thestragglers.com currently shows a parked '/lander' page, so check it before linking."
+  },
+  {
+    "name": "Joel Savoy",
+    "aliases": [
+      "Joel Savoy",
+      "New Year’s Eve with Johnny Nicholas & the Cool Drivers and Joel Savoy"
+    ],
+    "slug": "joel-savoy",
+    "group": "A",
+    "local": false,
+    "hometown": "Eunice, LA",
+    "website": "http://www.joelsavoy.com/",
+    "instagram": "https://instagram.com/jasavoy",
+    "facebook": "https://www.facebook.com/jasavoy",
+    "spotify": "https://open.spotify.com/artist/17oYo6pO97lB7Dy4NdBjUf",
+    "x": null,
+    "youtube": null,
+    "upcoming_shows": 1,
+    "venues": [
+      "Hill Top Cafe"
+    ],
+    "notes": "Hill Top Cafe NYE, co-billed with Johnny Nicholas."
+  },
+  {
+    "name": "Johnny Nicholas & the Cool Drivers",
+    "aliases": [
+      "Johnny Nicholas & the Cool Drivers",
+      "New Year’s Eve with Johnny Nicholas & the Cool Drivers and Joel Savoy"
+    ],
+    "slug": "johnny-nicholas-the-cool-drivers",
+    "group": "A",
+    "local": true,
+    "hometown": "Texas",
+    "website": "http://johnnynicholasblues.com/",
+    "instagram": "https://www.instagram.com/johnnynicholasblues/",
+    "facebook": "https://www.facebook.com/johnnynicholasblues/",
+    "spotify": "https://open.spotify.com/artist/64WNBxVamCVfhpUAtfOFDo",
+    "x": "https://x.com/JohnnyNicholas2",
+    "youtube": "https://www.youtube.com/channel/UCu7E6BLw_cLcwgIbs0P6esA",
+    "upcoming_shows": 1,
+    "venues": [
+      "Hill Top Cafe"
+    ],
+    "notes": "Hill Top Cafe NYE, with Joel Savoy."
+  },
+  {
+    "name": "Junior Brown",
+    "aliases": [
+      "Junior Brown"
+    ],
+    "slug": "junior-brown",
+    "group": "A",
+    "local": true,
+    "hometown": "Texas",
+    "website": "https://www.juniorbrown.com/",
+    "instagram": null,
+    "facebook": "https://www.facebook.com/OfficialJuniorBrown/",
+    "spotify": null,
+    "x": "https://x.com/guitsteel",
+    "youtube": null,
+    "upcoming_shows": 1,
+    "venues": [
+      "11th Street Cowboy Bar"
+    ],
+    "notes": "11th Street Cowboy Bar (ticketed). The Facebook page linked from his site is titled 'Junior Brown Fan Page'. Spotify has two profiles named Junior Brown, so it's left null. Instagram not confirmed."
+  },
+  {
+    "name": "Kruse Brothers",
+    "aliases": [
+      "Kruse Brothers"
+    ],
+    "slug": "kruse-brothers",
+    "group": "A",
+    "local": false,
+    "hometown": "Arizona?",
+    "website": "https://krusebrothersmusic.com/",
+    "instagram": "https://www.instagram.com/kruse.brothers/",
+    "facebook": "https://www.facebook.com/KruseBrothers",
+    "spotify": "https://open.spotify.com/artist/3R58gxx259GoGeRrenhest",
+    "x": "https://x.com/KruseBrothers",
+    "youtube": "https://www.youtube.com/@TheKruseBrothers",
+    "upcoming_shows": 1,
+    "venues": [
+      "Gruene Hall"
+    ],
+    "notes": "Gruene Hall (ticketed). Facebook lists Phoenix, AZ; hometown not confirmed."
+  },
+  {
+    "name": "Linda Gail Lewis",
+    "aliases": [
+      "Linda Gail Lewis"
+    ],
+    "slug": "linda-gail-lewis",
+    "group": "A",
+    "local": true,
+    "hometown": "Austin, TX",
+    "website": "https://www.lglmusic.com/",
+    "instagram": null,
+    "facebook": "https://www.facebook.com/lglmusic/",
+    "spotify": "https://open.spotify.com/artist/4Bj9FwLkEXYhZRgskLhvDX",
+    "x": null,
+    "youtube": null,
+    "upcoming_shows": 1,
+    "venues": [
+      "Gruene Hall"
+    ],
+    "notes": "Gruene Hall. lindagaillewis.com exists too; lglmusic.com is the one that links her Facebook."
+  },
+  {
+    "name": "Lloyd Maines",
+    "aliases": [
+      "Lloyd Maines",
+      "Terri Hendrix with Lloyd Maines"
+    ],
+    "slug": "lloyd-maines",
+    "group": "A",
+    "local": true,
+    "hometown": "Texas",
+    "website": "https://www.lloydmaines.com/",
+    "instagram": null,
+    "facebook": null,
+    "spotify": "https://open.spotify.com/artist/0YMnkgqOAae5ZbntSnmnWC",
+    "x": null,
+    "youtube": null,
+    "upcoming_shows": 1,
+    "venues": [
+      "Sam's Burger Joint"
+    ],
+    "notes": "Producer/steel guitarist, billed with Terri Hendrix. His site links no socials, and no official social account was confirmed."
+  },
+  {
+    "name": "Mario Flores",
+    "aliases": [
+      "MARIO FLORES",
+      "Mario Flores"
+    ],
+    "slug": "mario-flores",
+    "group": "A",
+    "local": true,
+    "hometown": "San Antonio, TX",
+    "website": "https://mariofloresmusic.com/",
+    "instagram": null,
+    "facebook": "https://www.facebook.com/mariofloresmusic",
+    "spotify": "https://open.spotify.com/artist/2xUSUDfwQAxQq9WEal8sId",
+    "x": "https://x.com/sodacreekband",
+    "youtube": null,
+    "upcoming_shows": 1,
+    "venues": [
+      "John T. Floore's Country Store"
+    ],
+    "notes": "Floore's. Site and X are under 'Mario Flores and the Soda Creek Band'. The Facebook page returned no preview, but search results name it as the band's page."
+  },
+  {
+    "name": "Matt Kirk and The Güeyfarers",
+    "aliases": [
+      "Matt Kirk and The Güeyfarers"
+    ],
+    "slug": "matt-kirk-and-the-gueyfarers",
+    "group": "A",
+    "local": true,
+    "hometown": "Texas Hill Country",
+    "website": "https://www.mattkirkandthegueyfarers.com/",
+    "instagram": "https://www.instagram.com/mattkirk_and_thegueyfarers",
+    "facebook": "https://www.facebook.com/MattVKirk",
+    "spotify": "https://open.spotify.com/artist/2E3AUwxOLamZpzTdViq5Wf",
+    "x": null,
+    "youtube": "https://www.youtube.com/@Mattkirkguey",
+    "upcoming_shows": 1,
+    "venues": [
+      "Gruene Hall"
+    ],
+    "notes": "Gruene Hall (ticketed). Facebook calls them a Texicana band from the Hill Country."
+  },
+  {
+    "name": "Old 97's",
+    "aliases": [
+      "Old 97's",
+      "Old 97's at Stable Hall"
+    ],
+    "slug": "old-97s",
+    "group": "A",
+    "local": true,
+    "hometown": "Dallas, TX",
+    "website": "https://old97s.com/",
+    "instagram": "https://instagram.com/old97s",
+    "facebook": "https://www.facebook.com/Old97s",
+    "spotify": "https://open.spotify.com/artist/27AzFtMZhRN78bAMPntbpF",
+    "x": "https://x.com/Old97s",
+    "youtube": "https://www.youtube.com/@Old97sOfficial",
+    "upcoming_shows": 1,
+    "venues": [
+      "The Pearl"
+    ],
+    "notes": "Stable Hall."
+  },
+  {
+    "name": "Rebirth Brass Band",
+    "aliases": [
+      "Rebirth Brass Band"
+    ],
+    "slug": "rebirth-brass-band",
+    "group": "A",
+    "local": false,
+    "hometown": "New Orleans, LA",
+    "website": "https://rebirthbrassband.com/",
+    "instagram": "https://www.instagram.com/rebirthbrassband/",
+    "facebook": "https://www.facebook.com/rebirthbrassband/",
+    "spotify": "https://open.spotify.com/artist/3sHEkxKP60SLTNFm33IEOa",
+    "x": null,
+    "youtube": null,
+    "upcoming_shows": 1,
+    "venues": [
+      "Sam's Burger Joint"
+    ],
+    "notes": "Sam's Burger Joint."
+  },
+  {
+    "name": "Rick Trevino",
+    "aliases": [
+      "Rick Trevino",
+      "Valentine’s Dance w/Rick Trevino"
+    ],
+    "slug": "rick-trevino",
+    "group": "A",
+    "local": true,
+    "hometown": "Austin, TX",
+    "website": "http://www.ricktrevino.com/",
+    "instagram": "https://instagram.com/ricktrevinomusic",
+    "facebook": "https://www.facebook.com/ricktrevinoofficial",
+    "spotify": "https://open.spotify.com/artist/28yWs7I4FXiDyBuHoZqkY8",
+    "x": "https://x.com/ricktrevinomain",
+    "youtube": null,
+    "upcoming_shows": 1,
+    "venues": [
+      "Luckenbach Texas"
+    ],
+    "notes": "Luckenbach Valentine's dance."
+  },
+  {
+    "name": "Sammy Arriaga",
+    "aliases": [
+      "Sammy Arriaga"
+    ],
+    "slug": "sammy-arriaga",
+    "group": "A",
+    "local": false,
+    "hometown": "Nashville, TN",
+    "website": null,
+    "instagram": "https://www.instagram.com/sammyarriaga/",
+    "facebook": "https://www.facebook.com/Sammyarriagamusic",
+    "spotify": "https://open.spotify.com/artist/3FKSNTDo480gbDePzxc3y3",
+    "x": "https://x.com/SammyArriaga",
+    "youtube": null,
+    "upcoming_shows": 1,
+    "venues": [
+      "Gruene Hall"
+    ],
+    "notes": "Gruene Hall (ticketed). His Facebook lists linktr.ee/Sammyarriaga as his site."
+  },
+  {
+    "name": "Shinyribs",
+    "aliases": [
+      "SHINYRIBS",
+      "Shinyribs"
+    ],
+    "slug": "shinyribs",
+    "group": "A",
+    "local": true,
+    "hometown": "Austin, TX",
+    "website": "https://www.shinyribs.com/",
+    "instagram": "https://instagram.com/shinyribs",
+    "facebook": "https://facebook.com/shinyribsofficial",
+    "spotify": "https://open.spotify.com/artist/3xkZ4A3btzE9F5oVuY25UF",
+    "x": null,
+    "youtube": "https://youtube.com/shinyribs",
+    "upcoming_shows": 1,
+    "venues": [
+      "John T. Floore's Country Store"
+    ],
+    "notes": "Floore's. Facebook is linked from the official site but showed a login wall when checked."
+  },
+  {
+    "name": "Slaid Cleaves",
+    "aliases": [
+      "For Valentine's - An Evening with Slaid Cleaves - 2027",
+      "Slaid Cleaves"
+    ],
+    "slug": "slaid-cleaves",
+    "group": "A",
+    "local": true,
+    "hometown": "Austin, TX",
+    "website": "https://slaidcleaves.com/",
+    "instagram": "https://instagram.com/slaidc",
+    "facebook": "https://www.facebook.com/slaidcleaves",
+    "spotify": "https://open.spotify.com/artist/1mkuxdmqLdlrtCSwLQ2sUn",
+    "x": "https://x.com/slaidc",
+    "youtube": "https://www.youtube.com/c/SlaidCleavesOfficial",
+    "upcoming_shows": 1,
+    "venues": [
+      "Cave Without a Name"
+    ],
+    "notes": "Cave Without a Name."
+  },
+  {
+    "name": "Sons of the Pioneers",
+    "aliases": [
+      "Sons of the Pioneers"
+    ],
+    "slug": "sons-of-the-pioneers",
+    "group": "A",
+    "local": false,
+    "hometown": null,
+    "website": "https://sonsofthepioneers.org/",
+    "instagram": "https://www.instagram.com/sonsofthepioneers/",
+    "facebook": "https://www.facebook.com/SonsofthePioneers",
+    "spotify": "https://open.spotify.com/artist/1gfIkFZ4hIs2gETkRVaY68",
+    "x": null,
+    "youtube": "https://www.youtube.com/channel/UCLTBLt2frzh-LBmA6wzcUoA",
+    "upcoming_shows": 1,
+    "venues": [
+      "Brauntex Theatre"
+    ],
+    "notes": "Brauntex. Legacy western group."
+  },
+  {
+    "name": "Terri Hendrix",
+    "aliases": [
+      "Terri Hendrix",
+      "Terri Hendrix with Lloyd Maines"
+    ],
+    "slug": "terri-hendrix",
+    "group": "A",
+    "local": true,
+    "hometown": "San Marcos, TX",
+    "website": "https://www.terrihendrix.com/",
+    "instagram": null,
+    "facebook": "https://facebook.com/terrihendrix",
+    "spotify": "https://open.spotify.com/artist/7JSGrGrjakwMxvAXjHlni1",
+    "x": "https://x.com/terrihendrix",
+    "youtube": "https://youtube.com/@terrihendrixofficial",
+    "upcoming_shows": 1,
+    "venues": [
+      "Sam's Burger Joint"
+    ],
+    "notes": "Sam's with Lloyd Maines."
+  },
+  {
+    "name": "That 1 Guy",
+    "aliases": [
+      "That 1 Guy"
+    ],
+    "slug": "that-1-guy",
+    "group": "A",
+    "local": false,
+    "hometown": null,
+    "website": "https://www.that1guy.com/",
+    "instagram": "https://www.instagram.com/swagthat1guy",
+    "facebook": "https://www.facebook.com/that1guy",
+    "spotify": "https://open.spotify.com/artist/3yQlrf3lxc0wu6VBP5YUhY",
+    "x": "https://x.com/that1guy",
+    "youtube": "https://www.youtube.com/user/that1guy",
+    "upcoming_shows": 1,
+    "venues": [
+      "Sam's Burger Joint"
+    ],
+    "notes": "Sam's Burger Joint."
+  },
+  {
+    "name": "The Malpass Brothers",
+    "aliases": [
+      "The Malpass Brothers"
+    ],
+    "slug": "the-malpass-brothers",
+    "group": "A",
+    "local": false,
+    "hometown": "North Carolina",
+    "website": "https://www.themalpassbrothers.com/",
+    "instagram": "https://www.instagram.com/themalpassbrothers",
+    "facebook": "https://www.facebook.com/malpassbrothers",
+    "spotify": "https://open.spotify.com/artist/0n6ksQGTz5Fc6hb7knrkOa",
+    "x": null,
+    "youtube": "https://www.youtube.com/@TheMalpassBrothers",
+    "upcoming_shows": 1,
+    "venues": [
+      "Rockbox Theater"
+    ],
+    "notes": "Rockbox Theater."
+  },
+  {
+    "name": "The Texases",
+    "aliases": [
+      "New Year's Eve with The Texases at Stable Hall",
+      "The Texases"
+    ],
+    "slug": "the-texases",
+    "group": "A",
+    "local": true,
+    "hometown": "San Antonio, TX",
+    "website": "https://www.thetexases.com/",
+    "instagram": "https://instagram.com/thetexases",
+    "facebook": "https://www.facebook.com/thetexases",
+    "spotify": null,
+    "x": null,
+    "youtube": null,
+    "upcoming_shows": 1,
+    "venues": [
+      "The Pearl"
+    ],
+    "notes": "Stable Hall NYE headliner. San Antonio classic country cover band."
+  },
+  {
+    "name": "The Wilder Blue",
+    "aliases": [
+      "THE WILDER BLUE",
+      "The Wilder Blue"
+    ],
+    "slug": "the-wilder-blue",
+    "group": "A",
+    "local": true,
+    "hometown": "McKinney, TX",
+    "website": "https://www.thewilderblue.com/",
+    "instagram": "https://instagram.com/thewilderblue",
+    "facebook": "https://www.facebook.com/thewilderblue/",
+    "spotify": "https://open.spotify.com/artist/5hewAzHE9nqxKYvSzqtVJD",
+    "x": "https://x.com/thewilder_blue",
+    "youtube": "https://www.youtube.com/channel/UCtzx9TV4j5s-HGKBAPAw4Og",
+    "upcoming_shows": 1,
+    "venues": [
+      "John T. Floore's Country Store"
+    ],
+    "notes": "Floore's."
+  },
+  {
+    "name": "Tyce Delk",
+    "aliases": [
+      "TYCE DELK",
+      "Tyce Delk"
+    ],
+    "slug": "tyce-delk",
+    "group": "A",
+    "local": false,
+    "hometown": "New Mexico",
+    "website": null,
+    "instagram": "https://www.instagram.com/tycedelk/",
+    "facebook": "https://www.facebook.com/tycedelk",
+    "spotify": "https://open.spotify.com/artist/75jIXNJTz4SWN3gNpKGy6f",
+    "x": null,
+    "youtube": null,
+    "upcoming_shows": 1,
+    "venues": [
+      "John T. Floore's Country Store"
+    ],
+    "notes": "Floore's."
+  },
+  {
+    "name": "Wade Bowen",
+    "aliases": [
+      "Wade Bowen",
+      "Wade Bowen + Colton Mortensen Acoustic Performance"
+    ],
+    "slug": "wade-bowen",
+    "group": "A",
+    "local": true,
+    "hometown": "Texas",
+    "website": "https://www.wadebowen.com/",
+    "instagram": "https://www.instagram.com/wadebowen/",
+    "facebook": "https://www.facebook.com/thewadebowen",
+    "spotify": "https://open.spotify.com/artist/3OftZbLfcqulxWNZMX8zLI",
+    "x": "https://x.com/wadebowen",
+    "youtube": "https://www.youtube.com/user/wadebowen",
+    "upcoming_shows": 1,
+    "venues": [
+      "Luckenbach Texas"
+    ],
+    "notes": "Luckenbach acoustic show with Colton Mortensen."
+  },
+  {
+    "name": "Walt Wilkins",
+    "aliases": [
+      "Walt Wilkins",
+      "Walt Wilkins at Hill Top Café"
+    ],
+    "slug": "walt-wilkins",
+    "group": "A",
+    "local": true,
+    "hometown": "Texas",
+    "website": "https://www.waltwilkins.com/",
+    "instagram": "https://www.instagram.com/walt_wilkins/",
+    "facebook": "https://www.facebook.com/waltwilkinsmusic/",
+    "spotify": "https://open.spotify.com/artist/7ibIGIariNNiQyafUQ6Oqg",
+    "x": null,
+    "youtube": null,
+    "upcoming_shows": 1,
+    "venues": [
+      "Hill Top Cafe"
+    ],
+    "notes": "Hill Top Cafe."
+  },
+  {
+    "name": "Zach John King",
+    "aliases": [
+      "Zach John King",
+      "Zach John King: Get to Drinkin’ Tour"
+    ],
+    "slug": "zach-john-king",
+    "group": "A",
+    "local": true,
+    "hometown": "Texas",
+    "website": "https://www.zachjohnking.com/",
+    "instagram": "https://www.instagram.com/zachjohnking/",
+    "facebook": "https://www.facebook.com/zachjohnking/",
+    "spotify": "https://open.spotify.com/artist/7d00Y5kG1ZIPvWNl8LgHqB",
+    "x": null,
+    "youtube": "https://www.youtube.com/channel/UCXL7VXbKQ9GG0xH_s3WyPbg",
+    "upcoming_shows": 1,
+    "venues": [
+      "Gruene Hall"
+    ],
+    "notes": "Gruene Hall, Get to Drinkin' Tour."
+  },
+  {
+    "name": "Collie Miller",
+    "aliases": [
+      "Collie Miller",
+      "Collie Miller Live at Singing Water Vineyards",
+      "Collie Miller duo"
+    ],
+    "slug": "collie-miller",
+    "group": "B",
+    "local": true,
+    "hometown": "South Texas",
+    "website": "https://www.colleenmichellemusic.com/",
+    "instagram": "https://www.instagram.com/colliemillermusic/",
+    "facebook": "https://www.facebook.com/colliemillermusic/",
+    "spotify": "https://open.spotify.com/artist/2jNJIWKOdg5FjXvNsLt7HD",
+    "x": null,
+    "youtube": "https://www.youtube.com/user/ColleenMmusic",
+    "upcoming_shows": 6,
+    "venues": [
+      "Luckenbach Texas",
+      "Singing Water Vineyards"
+    ],
+    "notes": "Country/bluegrass; performs as 'Collie Miller duo' at Luckenbach. Spotify artist profile is listed under her full name, Colleen Michelle Miller. Links from her own site."
+  },
+  {
+    "name": "Allan Hendrickson",
+    "aliases": [
+      "Alan Hendrickson Band",
+      "Allan Hendrickson",
+      "Allan Hendrickson Band"
+    ],
+    "slug": "allan-hendrickson",
+    "group": "B",
+    "local": true,
+    "hometown": null,
+    "website": null,
+    "instagram": null,
+    "facebook": "https://www.facebook.com/allanhendricksonmusic",
+    "spotify": "https://open.spotify.com/artist/0KnqpsRdM2waakPoDRAWzz",
+    "x": null,
+    "youtube": null,
+    "upcoming_shows": 4,
+    "venues": [
+      "Crossroads Saloon",
+      "Gruene Hall"
+    ],
+    "notes": "Texas country singer-songwriter (KSAT calls him born and raised in Texas). Facebook linked from KSAT's 2020 feature. Listed as Allan / Allan Hendrickson Band / 'Alan Hendrickson Band' (Gruene, Jan 14). No official website found. Don't use linktr.ee/allan.hendrickson: that belongs to a different Allan Hendrickson, a manifestation teacher. Instagram not confirmed."
+  },
+  {
+    "name": "Jesse Stratton Band",
+    "aliases": [
+      "Jesse Stratton Band"
+    ],
+    "slug": "jesse-stratton-band",
+    "group": "B",
+    "local": true,
+    "hometown": "Wimberley, TX",
+    "website": "https://www.jessestrattonmusic.com/",
+    "instagram": "https://www.instagram.com/jessestrattonmusic",
+    "facebook": "https://www.facebook.com/jessestrattonmusic",
+    "spotify": "https://open.spotify.com/artist/22HERnpIVL7gULrSnaUkbY",
+    "x": "https://x.com/jesse_stratton",
+    "youtube": "https://youtube.com/jessestrattonmusic",
+    "upcoming_shows": 3,
+    "venues": [
+      "Crossroads Saloon",
+      "Luckenbach Texas"
+    ],
+    "notes": "Hill Country alt-country/Americana band. Links from the band's own site."
+  },
+  {
+    "name": "Brad Blackburn",
+    "aliases": [
+      "Brad Blackburn",
+      "Friday Live Music- Brad Blackburn",
+      "Live Music with Brad Blackburn at Singing Water Vineyards"
+    ],
+    "slug": "brad-blackburn",
+    "group": "B",
+    "local": true,
+    "hometown": "San Antonio, TX (raised)",
+    "website": "https://bradblackburnmusic.com/",
+    "instagram": "https://www.instagram.com/bradblackburn/",
+    "facebook": "https://www.facebook.com/bradblackburnmusic/",
+    "spotify": "https://open.spotify.com/artist/4KVtqYwtiEQ6jrGAfH8tIt",
+    "x": null,
+    "youtube": "https://www.youtube.com/channel/UCO2RuSCdmdBsqCSeoYRO-Sg",
+    "upcoming_shows": 2,
+    "venues": [
+      "Free Roam Brewing Company",
+      "Singing Water Vineyards"
+    ],
+    "notes": "Texas singer-songwriter who plays around the Hill Country. Links from his own site and linktr.ee/bradblackburn."
+  },
+  {
+    "name": "Kin Faux",
+    "aliases": [
+      "KIN FAUX",
+      "Kin Faux",
+      "New Year’s Eve w/Kin Faux + Ghosts of Hill County"
+    ],
+    "slug": "kin-faux",
+    "group": "B",
+    "local": true,
+    "hometown": "San Antonio, TX",
+    "website": "https://www.kinfaux.com/",
+    "instagram": "https://www.instagram.com/kinfauxmusic",
+    "facebook": "https://www.facebook.com/kinfaux",
+    "spotify": "https://open.spotify.com/artist/5bbkKY1uKarzJOS1CMsfQu",
+    "x": "https://x.com/kinfaux",
+    "youtube": "https://www.youtube.com/@kinfaux",
+    "upcoming_shows": 2,
+    "venues": [
+      "John T. Floore's Country Store",
+      "Luckenbach Texas"
+    ],
+    "notes": "San Antonio red dirt band. Their bio calls them nationally touring, but they're a Texas band, so they're kept in B as a local. Headlined Luckenbach NYE with Ghosts of Hill County."
+  },
+  {
+    "name": "Train Wreck Shipping Company",
+    "aliases": [
+      "Train Wreck Shipping Company"
+    ],
+    "slug": "train-wreck-shipping-company",
+    "group": "B",
+    "local": true,
+    "hometown": "Llano, TX",
+    "website": null,
+    "instagram": null,
+    "facebook": "https://www.facebook.com/TrainWreckShippingCo",
+    "spotify": null,
+    "x": null,
+    "youtube": null,
+    "upcoming_shows": 2,
+    "venues": [
+      "Altstadt Brewery",
+      "Hondo's on Main"
+    ],
+    "notes": "Llano cover band that plays regularly in Fredericksburg, including Altstadt. Facebook found by search; the page title and description match the band."
+  },
+  {
+    "name": "Trey Gonzalez",
+    "aliases": [
+      "TREY GONZALEZ",
+      "Trey Gonzalez"
+    ],
+    "slug": "trey-gonzalez",
+    "group": "B",
+    "local": true,
+    "hometown": "San Antonio, TX",
+    "website": "https://treygonzalez.com/",
+    "instagram": "https://instagram.com/TreyGonzalezMusic",
+    "facebook": "https://www.facebook.com/TreyGonzalezMusic/",
+    "spotify": "https://open.spotify.com/artist/0WiEyzCMXJJhI4ereD3urR",
+    "x": null,
+    "youtube": null,
+    "upcoming_shows": 2,
+    "venues": [
+      "John T. Floore's Country Store",
+      "Luckenbach Texas"
+    ],
+    "notes": "San Antonio country artist. Links from his own site."
+  },
+  {
+    "name": "Two Tons of Steel",
+    "aliases": [
+      "Buddy Holly: Tribute By Two Tons Of Steel",
+      "Two Ton Tuesday Holiday Show",
+      "Two Tons of Steel"
+    ],
+    "slug": "two-tons-of-steel",
+    "group": "B",
+    "local": true,
+    "hometown": "San Antonio, TX",
+    "website": "https://www.twotons.com/",
+    "instagram": "https://www.instagram.com/twotonsofsteel/",
+    "facebook": "https://www.facebook.com/twotonsofsteel/",
+    "spotify": "https://open.spotify.com/artist/7vMYkVWF0e3m7uRuTwqIfD",
+    "x": null,
+    "youtube": null,
+    "upcoming_shows": 2,
+    "venues": [
+      "Gruene Hall",
+      "Rockbox Theater"
+    ],
+    "notes": "San Antonio band. 'Two Ton Tuesday Holiday Show' at Gruene Hall is their long-running Two Ton Tuesday residency (matched by name, since the title doesn't spell out the band). Also billed for a Buddy Holly tribute at Rockbox."
+  },
+  {
+    "name": "Caleb Jolley",
+    "aliases": [
+      "Caleb Jolley",
+      "Caleb Jolly"
+    ],
+    "slug": "caleb-jolley",
+    "group": "B",
+    "local": true,
+    "hometown": "San Antonio, TX",
+    "website": "https://www.gigsalad.com/caleb_jolley_brunswick",
+    "instagram": null,
+    "facebook": "https://www.facebook.com/profile.php?id=100023491400505",
+    "spotify": null,
+    "x": null,
+    "youtube": null,
+    "upcoming_shows": 0,
+    "venues": [
+      "The Bevy Hotel"
+    ],
+    "notes": "Jay confirmed 2026-12-28: San Antonio solo singer/guitarist who plays The Bevy (Boerne) often. Website is his GigSalad booking page. He also fronts or books River City Rockers (YouTube @RiverCityRockers), not linked yet. No IG/FB confirmed. Facebook provided by Jay 2026-12-28."
+  }
+]

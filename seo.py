@@ -5,6 +5,7 @@ import datetime as dt
 import re
 from zoneinfo import ZoneInfo
 
+import artists
 import catalog
 
 CT = ZoneInfo("America/Chicago")
@@ -23,6 +24,11 @@ SUBMIT_TITLE = "Submit a Hill Country Event | Hill Country Beat"
 SUBMIT_DESCRIPTION = (
     "Submit a Hill Country event for editorial review: live music, markets, theater, "
     "and community listings from Boerne, Comfort, Luckenbach, Fredericksburg, and Bandera."
+)
+ARTISTS_TITLE = "Texas Hill Country Artists & Headliners | Hill Country Beat"
+ARTISTS_DESCRIPTION = (
+    "Local Hill Country artists and touring headliners on the calendar, with live "
+    "upcoming show counts, next dates, and official artist links."
 )
 
 HOME_INTRO = (
@@ -351,6 +357,9 @@ def event_jsonld(event: dict, *, page_url: str, description: str, image_url: str
             "name": event.get("act") or catalog.display_title(event),
         },
     }
+    matched = artists.performer_jsonld(artists.match_event(event))
+    if matched is not None:
+        payload["performer"] = matched
     ticket_url = catalog.safe_http_url(event.get("ticket") or "")
     source_url = catalog.safe_http_url(event.get("source") or "")
     offer_url = ticket_url or source_url or page_url
@@ -400,6 +409,35 @@ def item_list_jsonld(events, base_url: str, *, name: str) -> dict:
         "@context": "https://schema.org",
         "@type": "ItemList",
         "name": name,
+        "numberOfItems": len(elements),
+        "itemListElement": elements,
+    }
+
+
+def artists_jsonld(artist_rows, base_url: str) -> dict:
+    base = base_url.rstrip("/")
+    elements = []
+    for index, artist in enumerate(artist_rows, start=1):
+        item = {
+            "@type": artist.get("schema_type") or "MusicGroup",
+            "name": artist.get("name") or "",
+            "url": f"{base}/artists/{artist.get('slug') or ''}",
+        }
+        if artist.get("website"):
+            item["sameAs"] = [artist["website"], *(artist.get("same_as") or [])]
+        elif artist.get("same_as"):
+            item["sameAs"] = list(artist["same_as"])
+        elements.append({
+            "@type": "ListItem",
+            "position": index,
+            "url": item["url"],
+            "name": item["name"],
+            "item": item,
+        })
+    return {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "name": "Hill Country artists and headliners",
         "numberOfItems": len(elements),
         "itemListElement": elements,
     }
@@ -475,6 +513,7 @@ Hill Country Beat is a local Texas Hill Country events calendar. Listings come f
 
 - [Upcoming events JSON]({base}/events.json): Machine-readable upcoming events feed
 - [Venue directory]({base}/venues): Tracked Hill Country rooms, markets, and stages
+- [Artist directory]({base}/artists): Local artists and headliners with upcoming shows
 - [Submit a Hill Country event]({base}/submit): Community desk for editorial review
 - [Thursday Picks newsletter]({base}/subscribe): Weekly Hill Country picks signup
 - [Homepage Thursday Picks signup]({base}/#thursday-picks): Newsletter form on the calendar
