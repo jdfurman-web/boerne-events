@@ -59,9 +59,16 @@ templates.env.globals["date_block"] = catalog.date_block
 _refresh_lock = threading.Lock()
 _scheduler = None
 log = logging.getLogger("hillcountrybeat")
+if not log.handlers:
+    _log_handler = logging.StreamHandler()
+    _log_handler.setFormatter(logging.Formatter("%(levelname)s:%(name)s:%(message)s"))
+    log.addHandler(_log_handler)
+    log.setLevel(logging.INFO)
 SCHEDULER_TZ = "America/Chicago"
 SCHEDULER_HOUR = 6
 SCHEDULER_MINUTE = 0
+STARTUP_REFRESH_DELAY_SECONDS = 20
+STARTUP_REFRESH_MIN_AGE_MIN_DEFAULT = 60
 BEEHIIV_TIMEOUT_SECONDS = 5
 BEEHIIV_UTM_SOURCE = "hillcountrybeat.com"
 
@@ -226,6 +233,62 @@ def scheduler_enabled() -> bool:
     return True
 
 
+def parse_last_refresh(value: str | None) -> dt.datetime | None:
+    raw = (value or "").strip()
+    if not raw:
+        return None
+    try:
+        stamp = dt.datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if stamp.tzinfo is None:
+        stamp = stamp.replace(tzinfo=catalog.CT)
+    return stamp
+
+
+def startup_refresh_min_age_minutes() -> int:
+    raw = (os.environ.get("STARTUP_REFRESH_MIN_AGE_MIN") or "").strip()
+    if not raw:
+        return STARTUP_REFRESH_MIN_AGE_MIN_DEFAULT
+    try:
+        value = int(raw)
+    except ValueError:
+        return STARTUP_REFRESH_MIN_AGE_MIN_DEFAULT
+    return value if value >= 0 else STARTUP_REFRESH_MIN_AGE_MIN_DEFAULT
+
+
+def startup_refresh_decision(
+    last_refresh: str | None,
+    *,
+    now: dt.datetime,
+    min_age_minutes: int = STARTUP_REFRESH_MIN_AGE_MIN_DEFAULT,
+    scheduler_on: bool = True,
+    startup_disabled: bool = False,
+) -> tuple[bool, str]:
+    """Pure decision: whether a boot-time scrape should run, and why."""
+    if not scheduler_on:
+        return False, "scheduler disabled"
+    if startup_disabled:
+        return False, "DISABLE_STARTUP_REFRESH is set"
+    stamp = parse_last_refresh(last_refresh)
+    if stamp is None:
+        if (last_refresh or "").strip():
+            return True, "last_refresh is unreadable"
+        return True, "last_refresh is missing"
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=catalog.CT)
+    age_minutes = (now - stamp).total_seconds() / 60.0
+    if age_minutes < min_age_minutes:
+        return False, (
+            f"last_refresh is {age_minutes:.0f} minutes old "
+            f"(threshold {min_age_minutes})"
+        )
+    return True, (
+        f"last_refresh is {age_minutes:.0f} minutes old "
+        f"(threshold {min_age_minutes})"
+    )
+
+
 def start_scheduler():
     global _scheduler
     if not scheduler_enabled():
@@ -249,6 +312,52 @@ def start_scheduler():
     return _scheduler
 
 
+def schedule_startup_refresh():
+    """Queue a one-shot scrape shortly after boot. Never blocks startup or /health."""
+    should_run, reason = startup_refresh_decision(
+        store.last_refresh(),
+        now=dt.datetime.now(catalog.CT),
+        min_age_minutes=startup_refresh_min_age_minutes(),
+        scheduler_on=scheduler_enabled(),
+        startup_disabled=_truthy_env("DISABLE_STARTUP_REFRESH"),
+    )
+    if not should_run:
+        log.info("startup refresh skipped: %s", reason)
+        return False
+    if _scheduler is None:
+        log.info("startup refresh skipped: scheduler is not running")
+        return False
+    run_at = dt.datetime.now(catalog.CT) + dt.timedelta(seconds=STARTUP_REFRESH_DELAY_SECONDS)
+    _scheduler.add_job(
+        run_startup_refresh,
+        "date",
+        run_date=run_at,
+        id="startup-scrape",
+        replace_existing=True,
+        max_instances=1,
+    )
+    return True
+
+
+def run_startup_refresh():
+    should_run, reason = startup_refresh_decision(
+        store.last_refresh(),
+        now=dt.datetime.now(catalog.CT),
+        min_age_minutes=startup_refresh_min_age_minutes(),
+        scheduler_on=scheduler_enabled(),
+        startup_disabled=_truthy_env("DISABLE_STARTUP_REFRESH"),
+    )
+    if not should_run:
+        log.info("startup refresh skipped: %s", reason)
+        return {"ok": False, "skipped": True, "reason": reason}
+    result = run_refresh()
+    if result.get("ok"):
+        log.info("startup refresh ran: %s", reason)
+    else:
+        log.info("startup refresh ran: %s (%s)", reason, result.get("error") or "failed")
+    return result
+
+
 def run_refresh():
     if not _refresh_lock.acquire(blocking=False):
         return {"ok": False, "error": "refresh already running"}
@@ -268,6 +377,7 @@ async def lifespan(app: FastAPI):
     db.init_db()
     store.seed_if_empty()
     start_scheduler()
+    schedule_startup_refresh()
     yield
     if _scheduler:
         _scheduler.shutdown(wait=False)

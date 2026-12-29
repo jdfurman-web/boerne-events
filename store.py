@@ -188,6 +188,11 @@ def now_iso():
     return scraper.now_ct().isoformat(timespec="seconds")
 
 
+def last_refresh():
+    """ISO timestamp of the last successful scraper write, or None."""
+    return db.get_meta("last_refresh")
+
+
 def valid_email(email: str) -> bool:
     return bool(EMAIL_RE.match((email or "").strip()))
 

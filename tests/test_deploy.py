@@ -82,6 +82,80 @@ def test_scheduler_disabled_during_pytest_and_flag(monkeypatch):
     assert appmod.start_scheduler() is None
 
 
+def test_startup_refresh_runs_when_last_refresh_missing_or_stale():
+    import datetime as dt
+
+    import app as appmod
+    import catalog
+
+    now = dt.datetime(2026, 12, 29, 12, 0, tzinfo=catalog.CT)
+    missing, missing_reason = appmod.startup_refresh_decision(None, now=now)
+    assert missing is True
+    assert "missing" in missing_reason
+    empty, empty_reason = appmod.startup_refresh_decision("  ", now=now)
+    assert empty is True
+    assert "missing" in empty_reason
+    stale_stamp = (now - dt.timedelta(minutes=90)).isoformat(timespec="seconds")
+    stale, stale_reason = appmod.startup_refresh_decision(stale_stamp, now=now)
+    assert stale is True
+    assert "90 minutes old" in stale_reason
+
+
+def test_startup_refresh_skips_when_last_refresh_is_fresh():
+    import datetime as dt
+
+    import app as appmod
+    import catalog
+
+    now = dt.datetime(2026, 12, 29, 12, 0, tzinfo=catalog.CT)
+    fresh_stamp = (now - dt.timedelta(minutes=12)).isoformat(timespec="seconds")
+    should_run, reason = appmod.startup_refresh_decision(fresh_stamp, now=now)
+    assert should_run is False
+    assert "12 minutes old" in reason
+    assert "threshold 60" in reason
+
+
+def test_startup_refresh_skips_when_disable_flag_set():
+    import datetime as dt
+
+    import app as appmod
+    import catalog
+
+    now = dt.datetime(2026, 12, 29, 12, 0, tzinfo=catalog.CT)
+    should_run, reason = appmod.startup_refresh_decision(
+        None, now=now, startup_disabled=True
+    )
+    assert should_run is False
+    assert "DISABLE_STARTUP_REFRESH" in reason
+
+
+def test_startup_refresh_skips_when_scheduler_disabled():
+    import datetime as dt
+
+    import app as appmod
+    import catalog
+
+    now = dt.datetime(2026, 12, 29, 12, 0, tzinfo=catalog.CT)
+    should_run, reason = appmod.startup_refresh_decision(
+        None, now=now, scheduler_on=False
+    )
+    assert should_run is False
+    assert "scheduler disabled" in reason
+
+
+def test_schedule_startup_refresh_skips_under_pytest(monkeypatch, caplog):
+    import logging
+
+    import app as appmod
+
+    monkeypatch.setattr(store, "refresh_scrapers", lambda: (_ for _ in ()).throw(AssertionError("network scrape")))
+    with caplog.at_level(logging.INFO, logger="hillcountrybeat"):
+        scheduled = appmod.schedule_startup_refresh()
+    assert scheduled is False
+    assert appmod._scheduler is None
+    assert any("startup refresh skipped" in rec.message for rec in caplog.records)
+
+
 def test_refresh_errors_do_not_raise(monkeypatch):
     import app as appmod
 
