@@ -442,6 +442,14 @@ PICKERS_CIRCLE_RE = re.compile(
     re.I,
 )
 
+# Generic Dodging Duck series titles stay on the calendar, but never auto-fill
+# homepage standout/spotlight slots unless the listing names a performer.
+DUCK_GENERIC_TITLE_RE = re.compile(
+    r"^(?:live\s+at\s+(?:the\s+)?duck|"
+    r"live\s+music\s+at\s+(?:the\s+)?dodging\s+duck(?:\s+brewhaus)?)$",
+    re.I,
+)
+
 FLAGSHIP_VENUES = {
     "Gruene Hall",
     "John T. Floore's Country Store",
@@ -473,9 +481,18 @@ def _is_pickers_circle(event: dict) -> bool:
     return bool(PICKERS_CIRCLE_RE.search(_pickers_circle_text(event)))
 
 
+def _is_generic_duck_title(event: dict) -> bool:
+    for part in ((event.get("act") or "").strip(), (event.get("title") or "").strip()):
+        if part and DUCK_GENERIC_TITLE_RE.match(part):
+            return True
+    return False
+
+
 def _is_spotlight_filler(event: dict) -> bool:
     """True when an event looks like bar-night filler rather than a standout show."""
     if _is_pickers_circle(event):
+        return True
+    if _is_generic_duck_title(event):
         return True
     return bool(SPOTLIGHT_FILLER_RE.search(_spotlight_text(event)))
 

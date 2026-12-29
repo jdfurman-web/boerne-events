@@ -105,8 +105,12 @@ def test_venues_sorted_alphabetically_ignoring_the(client):
     assert music == sorted(music, key=catalog.venue_sort_name)
     assert music[0] == "The Bevy Hotel"
     assert "Cave Without a Name" in music
+    assert "The Dodging Duck Brewhaus" in music
     assert music.index("The Bevy Hotel") < music.index("Cave Without a Name")
     assert music.index("The Bevy Hotel") < music.index("Free Roam Brewing Company")
+    assert music.index("Cave Without a Name") < music.index("The Dodging Duck Brewhaus")
+    assert "402 River Rd, Boerne, TX 78006" in boerne
+    assert "https://www.dodgingduck.com" in boerne
 
 
 def test_markets_follow_music_rooms_in_town(client):
@@ -171,8 +175,9 @@ def test_venues_jsonld_matches_page_order(client):
     item_list = next(block for block in blocks if block.get("@type") == "ItemList")
     jsonld_names = [entry["item"]["name"] for entry in item_list["itemListElement"]]
     assert page_names == jsonld_names
-    assert len(page_names) == 30
-    assert item_list["numberOfItems"] == 30
+    assert len(page_names) == 31
+    assert item_list["numberOfItems"] == 31
+    assert "The Dodging Duck Brewhaus" in page_names
     description = seo.VENUES_DESCRIPTION.lower()
     assert "by town" in description
     assert 130 <= len(seo.VENUES_DESCRIPTION) <= 165

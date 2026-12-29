@@ -43,6 +43,12 @@ VENUE_META = {
         "website": "https://www.thebevyhotel.com/",
         "address": "101 Herff Rd, Boerne, TX 78006",
     },
+    "The Dodging Duck Brewhaus": {
+        "town": "Boerne",
+        "source_url": "https://events.timely.fun/e6hnx1k2",
+        "website": "https://www.dodgingduck.com",
+        "address": "402 River Rd, Boerne, TX 78006",
+    },
     "Singing Water Vineyards": {
         "town": "Comfort",
         "source_url": "https://theboernelife.com/venue/singing-water-vineyards/",
