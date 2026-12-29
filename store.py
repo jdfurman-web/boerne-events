@@ -80,6 +80,12 @@ VENUE_META = {
         "website": "https://liveatfloores.com/",
         "address": "14492 Old Bandera Rd, Helotes, TX 78023",
     },
+    "Josabi's": {
+        "town": "Helotes",
+        "source_url": "https://www.josabis.com/",
+        "website": "https://www.josabis.com",
+        "address": "17200 TX-16 N, Helotes, TX 78023",
+    },
     "Sam's Burger Joint": {
         "town": "North SA",
         "source_url": "https://samsburgerjoint.com/calendar/",
@@ -509,7 +515,8 @@ def previous_from_db():
         prev_events.setdefault(e["venue"], []).append({
             "date": e["date"], "venue": e["venue"], "area": e["area"], "category": e["category"],
             "act": e["act"], "time": e["time"], "ticket": e["ticket"], "source": e["source"],
-            "price": e["price"], "group": e.get("group_name") or e.get("group"),
+            "price": e["price"], "description": e.get("description") or "",
+            "group": e.get("group_name") or e.get("group"),
         })
     for h in db.query("SELECT * FROM venue_health"):
         prev_health[h["venue"]] = {

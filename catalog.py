@@ -488,11 +488,29 @@ def _is_generic_duck_title(event: dict) -> bool:
     return False
 
 
+def _is_josabis_community_night(event: dict) -> bool:
+    """Josabi's comedy/bingo nights stay listed, but never auto-fill spotlight."""
+    if (event.get("venue") or "") != "Josabi's":
+        return False
+    if (event.get("category") or "") == "Community":
+        return True
+    blob = " ".join(
+        part for part in (
+            (event.get("act") or "").strip(),
+            (event.get("title") or "").strip(),
+            (event.get("description") or "").strip(),
+        ) if part
+    )
+    return bool(re.search(r"\b(?:comedy|bingo|old\s+town)\b", blob, re.I))
+
+
 def _is_spotlight_filler(event: dict) -> bool:
     """True when an event looks like bar-night filler rather than a standout show."""
     if _is_pickers_circle(event):
         return True
     if _is_generic_duck_title(event):
+        return True
+    if _is_josabis_community_night(event):
         return True
     return bool(SPOTLIGHT_FILLER_RE.search(_spotlight_text(event)))
 
