@@ -21,6 +21,7 @@ The Blueprint provisions:
 - Health checks at `/health`
 - `DATABASE_URL`, generated `ADMIN_TOKEN`, `SITE_URL`, `PYTHON_VERSION=3.12.8`, and `TZ=America/Chicago`
 - Optional beehiiv secrets `BEEHIIV_API_KEY` and `BEEHIIV_PUBLICATION_ID` (`sync: false`, so Blueprint deploys do not overwrite values set in the Render dashboard)
+- Optional Cloudflare Web Analytics token `CF_BEACON_TOKEN` (set in the Render dashboard; leave unset to omit the beacon)
 
 On first boot the app creates tables and seeds events from `events.json` when the events table is empty. No manual migrate or seed command is required.
 
@@ -45,12 +46,16 @@ export DISABLE_SCHEDULER=1
 # Optional: sync Thursday-list signups to beehiiv
 # export BEEHIIV_API_KEY="..."
 # export BEEHIIV_PUBLICATION_ID="pub_..."
+# Optional: Cloudflare Web Analytics (cookieless JS beacon)
+# export CF_BEACON_TOKEN="..."
 python3 -m uvicorn app:app --host 127.0.0.1 --port 8765
 ```
 
 Open http://127.0.0.1:8765. `/admin` stays locked (HTTP 503) until `ADMIN_TOKEN` is set.
 
 `BEEHIIV_API_KEY` is the beehiiv API bearer token. `BEEHIIV_PUBLICATION_ID` is the publication id used in `/v2/publications/{id}/subscriptions`. Leave either unset to keep signups local-only.
+
+`CF_BEACON_TOKEN` is the Cloudflare Web Analytics site token. When it is set, pages include the manual JS beacon before `</body>`. Leave it unset to omit the beacon entirely. DNS is on Squarespace and the app is hosted on Render, so automatic Cloudflare injection is not available.
 
 ## Refresh
 
