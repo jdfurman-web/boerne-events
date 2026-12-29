@@ -112,9 +112,9 @@ def test_null_links_are_skipped():
     assert "instagram" not in kinds
     assert "facebook" in kinds
     assert "spotify" in kinds
-    performer = artists.performer_jsonld([pecos])
+    performer = artists.performer_jsonld([pecos], base_url="https://hillcountrybeat.com")
     assert performer["@type"] == "MusicGroup"
-    assert "url" not in performer
+    assert performer["url"] == "https://hillcountrybeat.com/artists/pecos-the-rooftops"
     assert performer["sameAs"] == [pecos["facebook"], pecos["spotify"]]
     assert None not in performer["sameAs"]
     assert "" not in performer["sameAs"]
@@ -187,7 +187,8 @@ def test_jsonld_performer_output_for_matched_and_unmatched_events(client):
     performer = event_ld["performer"]
     assert performer["@type"] == "MusicGroup"
     assert performer["name"] == "Two Tons of Steel"
-    assert performer["url"] == "https://www.twotons.com/"
+    assert performer["url"] == "http://testserver/artists/two-tons-of-steel"
+    assert "https://www.twotons.com/" in performer["sameAs"]
     assert "https://www.instagram.com/twotonsofsteel/" in performer["sameAs"]
     assert "https://www.facebook.com/twotonsofsteel/" in performer["sameAs"]
     assert "https://open.spotify.com/artist/7vMYkVWF0e3m7uRuTwqIfD" in performer["sameAs"]
@@ -219,8 +220,8 @@ def test_jsonld_performer_output_for_matched_and_unmatched_events(client):
         block for block in _jsonld_blocks(unmatched_html)
         if block.get("@type") in {"MusicEvent", "Event"}
     )
-    assert unmatched_ld["performer"]["name"] == unmatched["act"]
-    assert unmatched_ld["performer"]["@type"] in {"MusicGroup", "PerformingGroup"}
+    assert "performer" not in unmatched_ld
+    assert unmatched_ld["name"] == unmatched["act"]
     assert unmatched_ld["organizer"]["name"] == unmatched["venue"]
 
 
@@ -329,6 +330,7 @@ def test_facebook_query_string_urls_escape_in_html_and_jsonld(client):
     event_ld = next(block for block in _jsonld_blocks(html) if block.get("@type") in {"MusicEvent", "Event"})
     performer = event_ld["performer"]
     assert performer["name"] == "Caleb Jolley"
+    assert performer["url"] == "http://testserver/artists/caleb-jolley"
     assert facebook in performer["sameAs"]
     event_scripts = []
     rest = html

@@ -294,6 +294,23 @@ def parse_event_time(time_s: str):
     return hour, minute
 
 
+TIME_RANGE_RE = re.compile(
+    r"(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)\s*(?:–|—|-|to)\s*(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)",
+    re.I,
+)
+
+
+def parse_event_end_time(time_s: str):
+    """Return (hour, minute) for a stored end clock, or None when none is present."""
+    raw = (time_s or "").strip()
+    if not raw:
+        return None
+    match = TIME_RANGE_RE.search(raw)
+    if not match:
+        return None
+    return parse_event_time(match.group(2).strip())
+
+
 def ics_escape(value: str) -> str:
     return (
         str(value or "")

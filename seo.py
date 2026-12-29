@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import datetime as dt
 import re
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 import artists
@@ -209,7 +210,8 @@ THEATER_VENUES = {"Brauntex Theatre"}
 ADDRESS_RE = re.compile(
     r"^(?P<street>.+),\s*(?P<city>[^,]+),\s*(?P<region>[A-Z]{2})\s+(?P<postal>\d{5})(?:-\d{4})?$"
 )
-PRICE_RE = re.compile(r"\$?\s*(\d+(?:\.\d+)?)")
+PRICE_DOLLAR_RE = re.compile(r"\$\s*(\d+(?:\.\d+)?)")
+PRICE_BARE_RE = re.compile(r"^(\d+(?:\.\d+)?)$")
 
 AI_CRAWLERS = (
     "OAI-SearchBot",
@@ -287,28 +289,81 @@ def parse_postal_address(address: str, fallback_locality: str = "") -> dict:
 
 
 def parse_offer_price(price: str):
+    """Return the lowest honest ticket price as a string, or None when unknown."""
     raw = (price or "").strip()
     if not raw:
         return None
     if raw.lower().startswith("free"):
-        return 0
-    match = PRICE_RE.search(raw.replace(",", ""))
-    if not match:
+        return "0"
+    cleaned = raw.replace(",", "")
+    amounts = [float(match.group(1)) for match in PRICE_DOLLAR_RE.finditer(cleaned)]
+    if not amounts:
+        bare = PRICE_BARE_RE.fullmatch(cleaned)
+        if bare:
+            amounts = [float(bare.group(1))]
+    if not amounts:
         return None
-    value = float(match.group(1))
-    return int(value) if value.is_integer() else value
+    lowest = min(amounts)
+    if lowest.is_integer():
+        return str(int(lowest))
+    text = f"{lowest:.2f}".rstrip("0").rstrip(".")
+    return text
 
 
-def chicago_start_iso(event: dict) -> str:
+def chicago_clock_iso(event: dict, parsed_time) -> str:
     date_s = event.get("date") or ""
     try:
         day = dt.date.fromisoformat(date_s)
     except ValueError:
         return date_s
-    parsed = catalog.parse_event_time(event.get("time") or "")
-    hour, minute = parsed if parsed else (0, 0)
+    hour, minute = parsed_time if parsed_time else (0, 0)
     local = dt.datetime(day.year, day.month, day.day, hour, minute, tzinfo=CT)
     return local.isoformat(timespec="seconds")
+
+
+def chicago_start_iso(event: dict) -> str:
+    return chicago_clock_iso(event, catalog.parse_event_time(event.get("time") or ""))
+
+
+def chicago_end_iso(event: dict, start_iso: str) -> str:
+    """Use a stored end clock when present; otherwise repeat startDate."""
+    end_raw = (event.get("end_time") or event.get("endTime") or "").strip()
+    parsed_end = catalog.parse_event_time(end_raw) if end_raw else None
+    if parsed_end is None:
+        parsed_end = catalog.parse_event_end_time(event.get("time") or "")
+    if parsed_end is None:
+        return start_iso
+    date_s = event.get("date") or ""
+    try:
+        day = dt.date.fromisoformat(date_s)
+    except ValueError:
+        return start_iso
+    hour, minute = parsed_end
+    start_parsed = catalog.parse_event_time(event.get("time") or "")
+    if start_parsed and (hour, minute) < start_parsed:
+        day = day + dt.timedelta(days=1)
+    local = dt.datetime(day.year, day.month, day.day, hour, minute, tzinfo=CT)
+    return local.isoformat(timespec="seconds")
+
+
+def chicago_stamp_iso(stamp: str) -> str | None:
+    raw = (stamp or "").strip()
+    if not raw:
+        return None
+    try:
+        parsed = dt.datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=CT)
+    return parsed.astimezone(CT).isoformat(timespec="seconds")
+
+
+def origin_from_page_url(page_url: str) -> str:
+    parts = urlsplit(page_url or "")
+    if parts.scheme and parts.netloc:
+        return f"{parts.scheme}://{parts.netloc}"
+    return ""
 
 
 def venue_schema_type(venue: str, category: str = "") -> str:
@@ -335,12 +390,13 @@ def event_jsonld(event: dict, *, page_url: str, description: str, image_url: str
     }
     if not music:
         location["@type"] = "Place"
-    performer_type = "MusicGroup" if music else "PerformingGroup"
+    start_iso = chicago_start_iso(event)
     payload = {
         "@context": "https://schema.org",
         "@type": "MusicEvent" if music else "Event",
         "name": event.get("act") or catalog.display_title(event),
-        "startDate": chicago_start_iso(event),
+        "startDate": start_iso,
+        "endDate": chicago_end_iso(event, start_iso),
         "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
         "eventStatus": "https://schema.org/EventScheduled",
         "location": location,
@@ -352,30 +408,29 @@ def event_jsonld(event: dict, *, page_url: str, description: str, image_url: str
             "name": venue_name,
             "url": catalog.safe_http_url(event.get("source") or "") or page_url,
         },
-        "performer": {
-            "@type": performer_type,
-            "name": event.get("act") or catalog.display_title(event),
-        },
     }
-    matched = artists.performer_jsonld(artists.match_event(event))
+    matched = artists.performer_jsonld(
+        artists.match_event(event),
+        base_url=origin_from_page_url(page_url),
+    )
     if matched is not None:
         payload["performer"] = matched
     ticket_url = catalog.safe_http_url(event.get("ticket") or "")
-    source_url = catalog.safe_http_url(event.get("source") or "")
-    offer_url = ticket_url or source_url or page_url
+    offer = {
+        "@type": "Offer",
+        "availability": "https://schema.org/InStock",
+        "url": ticket_url or page_url,
+        "priceCurrency": "USD",
+    }
     price = parse_offer_price(event.get("price") or "")
     if price is None and catalog.is_free(event):
-        price = 0
-    if price is not None or ticket_url or source_url:
-        offer = {
-            "@type": "Offer",
-            "availability": "https://schema.org/InStock",
-            "url": offer_url,
-        }
-        if price is not None:
-            offer["price"] = price
-            offer["priceCurrency"] = "USD"
-        payload["offers"] = offer
+        price = "0"
+    if price is not None:
+        offer["price"] = price
+    valid_from = chicago_stamp_iso(event.get("created_at") or event.get("first_seen") or "")
+    if valid_from:
+        offer["validFrom"] = valid_from
+    payload["offers"] = offer
     return payload
 
 
