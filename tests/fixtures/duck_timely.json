@@ -1,0 +1,171 @@
+{
+  "data": {
+    "total": 9,
+    "has_next": false,
+    "items": [
+      {
+        "id": 77495491,
+        "title": "Live at The Duck",
+        "start_datetime": "2026-12-31 17:30:00",
+        "end_datetime": "2026-12-31 20:30:00",
+        "allday": false,
+        "canonical_url": "https://events.timely.fun/e6hnx1k2/event/live-at-the-duck-2?instance_id=20261231173000",
+        "url": "https://events.timely.fun/e6hnx1k2/event/live-at-the-duck-2?instance_id=20261231173000",
+        "custom_url": "live-at-the-duck-2",
+        "cost_display": "0",
+        "ticket_type": "no_ticket",
+        "instance": "20261231173000",
+        "taxonomies": {
+          "taxonomy_venue": [],
+          "taxonomy_category": [
+            {
+              "id": 677605052,
+              "title": "Live Music & Concerts"
+            }
+          ]
+        },
+        "timezone": "CST6CDT"
+      },
+      {
+        "id": 76818744,
+        "title": "Weekend Lunch Tunes at The Duck",
+        "start_datetime": "2027-01-02 11:00:00",
+        "end_datetime": "2027-01-02 14:00:00",
+        "allday": false,
+        "canonical_url": "https://events.timely.fun/e6hnx1k2/event/jazz-brunch-at-the-duck?instance_id=20270102110000",
+        "url": "https://events.timely.fun/e6hnx1k2/event/jazz-brunch-at-the-duck?instance_id=20270102110000",
+        "custom_url": "jazz-brunch-at-the-duck",
+        "cost_display": "0",
+        "ticket_type": "no_ticket",
+        "instance": "20270102110000",
+        "taxonomies": {
+          "taxonomy_venue": []
+        },
+        "timezone": "CST6CDT"
+      },
+      {
+        "id": 77495491,
+        "title": "Live at The Duck",
+        "start_datetime": "2027-01-02 17:30:00",
+        "end_datetime": "2027-01-02 20:30:00",
+        "allday": false,
+        "canonical_url": "https://events.timely.fun/e6hnx1k2/event/live-at-the-duck-2?instance_id=20270102173000",
+        "url": "https://events.timely.fun/e6hnx1k2/event/live-at-the-duck-2?instance_id=20270102173000",
+        "custom_url": "live-at-the-duck-2",
+        "cost_display": "0",
+        "ticket_type": "no_ticket",
+        "taxonomies": {
+          "taxonomy_venue": []
+        }
+      },
+      {
+        "id": 77495491,
+        "title": "Live at The Duck",
+        "start_datetime": "2027-01-02 17:30:00",
+        "end_datetime": "2027-01-02 20:30:00",
+        "allday": false,
+        "canonical_url": "https://events.timely.fun/e6hnx1k2/event/live-at-the-duck-2?instance_id=20270102173000",
+        "url": "https://events.timely.fun/e6hnx1k2/event/live-at-the-duck-2?instance_id=20270102173000",
+        "custom_url": "live-at-the-duck-2",
+        "cost_display": "0",
+        "ticket_type": "no_ticket"
+      },
+      {
+        "id": 90001001,
+        "title": "Trivia Night at The Dodging Duck Brewhaus",
+        "start_datetime": "2027-01-06 19:00:00",
+        "end_datetime": "2027-01-06 21:00:00",
+        "allday": false,
+        "canonical_url": "https://events.timely.fun/e6hnx1k2/event/trivia-night-at-the-dodging-duck",
+        "url": "https://events.timely.fun/e6hnx1k2/event/trivia-night-at-the-dodging-duck",
+        "custom_url": "trivia-night-at-the-dodging-duck",
+        "cost_display": "0",
+        "ticket_type": "no_ticket",
+        "taxonomies": {
+          "taxonomy_venue": [
+            {
+              "id": 678200001,
+              "title": "The Dodging Duck Brewhaus",
+              "address": "402 River Rd",
+              "city": "Boerne"
+            }
+          ]
+        }
+      },
+      {
+        "id": 90001002,
+        "title": "Pat Green",
+        "start_datetime": "2027-01-09 18:00:00",
+        "end_datetime": "2027-01-09 21:00:00",
+        "allday": false,
+        "canonical_url": "https://events.timely.fun/e6hnx1k2/event/pat-green-at-the-duck",
+        "url": "https://events.timely.fun/e6hnx1k2/event/pat-green-at-the-duck",
+        "custom_url": "pat-green-at-the-duck",
+        "cost_display": "0",
+        "ticket_type": "no_ticket",
+        "taxonomies": {
+          "taxonomy_venue": [
+            {
+              "id": 678200001,
+              "title": "The Dodging Duck Brewhaus",
+              "address": "402 River Rd",
+              "city": "Boerne"
+            }
+          ]
+        }
+      },
+      {
+        "id": 90001003,
+        "title": "Patio Session",
+        "start_datetime": "2027-01-10 17:30:00",
+        "end_datetime": "2027-01-10 20:30:00",
+        "allday": false,
+        "canonical_url": "https://events.timely.fun/e6hnx1k2/event/live-at-the-duck-2?instance_id=20270110173000",
+        "url": "https://events.timely.fun/e6hnx1k2/event/live-at-the-duck-2?instance_id=20270110173000",
+        "custom_url": "live-at-the-duck",
+        "cost_display": "",
+        "ticket_type": "",
+        "taxonomies": {
+          "taxonomy_venue": []
+        }
+      },
+      {
+        "id": 76856362,
+        "title": "Live Music at The Bevy Hotel",
+        "start_datetime": "2027-01-02 19:00:00",
+        "end_datetime": "2027-01-02 23:00:00",
+        "allday": false,
+        "canonical_url": "https://events.timely.fun/e6hnx1k2/event/live-music-at-the-bevy-hotel-2?instance_id=20270102190000",
+        "url": "https://events.timely.fun/e6hnx1k2/event/live-music-at-the-bevy-hotel-2?instance_id=20270102190000",
+        "custom_url": "live-music-at-the-bevy-hotel-2",
+        "cost_display": "0",
+        "ticket_type": "no_ticket",
+        "taxonomies": {
+          "taxonomy_venue": [
+            {
+              "id": 678273384,
+              "title": "The Bevy Hotel",
+              "address": "101 Herff Road",
+              "city": "Boerne"
+            }
+          ]
+        }
+      },
+      {
+        "id": 77495491,
+        "title": "Live at The Duck",
+        "start_datetime": "2026-12-26 17:30:00",
+        "end_datetime": "2026-12-26 20:30:00",
+        "allday": false,
+        "canonical_url": "https://events.timely.fun/e6hnx1k2/event/live-at-the-duck-2?instance_id=20261226173000",
+        "url": "https://events.timely.fun/e6hnx1k2/event/live-at-the-duck-2?instance_id=20261226173000",
+        "custom_url": "live-at-the-duck-2",
+        "cost_display": "0",
+        "ticket_type": "no_ticket",
+        "taxonomies": {
+          "taxonomy_venue": []
+        }
+      }
+    ]
+  }
+}

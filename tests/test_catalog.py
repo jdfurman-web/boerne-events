@@ -111,6 +111,69 @@ def test_pickers_circle_is_spotlight_filler_at_every_venue():
     assert slugs == {"music-a", "music-b", "music-c"}
 
 
+def test_generic_duck_titles_are_spotlight_filler_unless_performer_named():
+    live_at = _event(
+        act="Live at The Duck",
+        venue="The Dodging Duck Brewhaus",
+    )
+    live_music = _event(
+        act="Live Music at The Dodging Duck Brewhaus",
+        venue="The Dodging Duck Brewhaus",
+    )
+    named = _event(
+        act="Pat Green Live at The Duck",
+        venue="The Dodging Duck Brewhaus",
+    )
+    lunch = _event(
+        act="Weekend Lunch Tunes at The Duck",
+        venue="The Dodging Duck Brewhaus",
+    )
+    assert catalog._is_generic_duck_title(live_at)
+    assert catalog._is_spotlight_filler(live_at)
+    assert catalog._is_spotlight_filler(live_music)
+    assert not catalog._is_generic_duck_title(named)
+    assert not catalog._is_spotlight_filler(named)
+    assert not catalog._is_spotlight_filler(lunch)
+
+    today = MONDAY
+    upcoming = [
+        _event(
+            slug="duck-generic",
+            date=FRIDAY.isoformat(),
+            act="Live at The Duck",
+            venue="The Dodging Duck Brewhaus",
+        ),
+        _event(
+            slug="duck-boernelife",
+            date=SATURDAY.isoformat(),
+            act="Live Music at The Dodging Duck Brewhaus",
+            venue="The Dodging Duck Brewhaus",
+        ),
+        _event(slug="music-a", date=FRIDAY.isoformat(), act="Hank Billings", venue="Free Roam Brewing Company"),
+        _event(slug="music-b", date=SATURDAY.isoformat(), act="Pat Green", venue="Gruene Hall", ticket="https://example.com/pat"),
+        _event(slug="music-c", date=SATURDAY.isoformat(), act="Jamie Lin", venue="Krause's Cafe"),
+    ]
+    picks = catalog.weekend_spotlight(upcoming, [], today=today, limit=3)
+    slugs = {event["slug"] for event in picks}
+    assert "duck-generic" not in slugs
+    assert "duck-boernelife" not in slugs
+    assert slugs == {"music-a", "music-b", "music-c"}
+
+    named_show = _event(
+        slug="duck-named",
+        date=FRIDAY.isoformat(),
+        act="Pat Green Live at The Duck",
+        venue="The Dodging Duck Brewhaus",
+    )
+    named_picks = catalog.weekend_spotlight(
+        [named_show, upcoming[2], upcoming[3]],
+        [],
+        today=today,
+        limit=3,
+    )
+    assert "duck-named" in {event["slug"] for event in named_picks}
+
+
 def test_karaoke_in_description_does_not_drop_a_real_show():
     show = _event(
         slug="ticketed-show",

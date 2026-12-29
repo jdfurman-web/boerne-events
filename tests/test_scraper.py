@@ -333,3 +333,145 @@ def test_bevy_raises_when_every_live_source_fails(monkeypatch):
     assert health["The Bevy Hotel"]["status"] == "fallback"
     assert rows[0]["act"] == "Cached Bevy Show"
 
+
+def test_duck_timely_parser_keeps_listed_dates_and_applies_filters():
+    cfg = next(c for c in scraper.ICAL_VENUES if c["venue"] == "The Dodging Duck Brewhaus")
+    payload = json.loads((FIX / "duck_timely.json").read_text(encoding="utf-8"))
+    rows = scraper.parse_timely_duck(payload, cfg, today=dt.date(2026, 12, 29))
+    titles = [r["act"] for r in rows]
+    assert titles == [
+        "Live at The Duck",
+        "Weekend Lunch Tunes at The Duck",
+        "Live at The Duck",
+        "Live at The Duck",
+        "Pat Green",
+        "Patio Session",
+    ]
+    assert "Trivia Night at The Dodging Duck Brewhaus" not in titles
+    assert "Live Music at The Bevy Hotel" not in titles
+    assert rows[0]["date"] == "2026-12-31"
+    assert rows[0]["time"] == "5:30pm"
+    assert rows[0]["price"] == "Free"
+    assert rows[0]["venue"] == "The Dodging Duck Brewhaus"
+    assert rows[0]["area"] == "Boerne"
+    assert rows[0]["category"] == "Music"
+    assert rows[0]["ticket"].startswith(
+        "https://events.timely.fun/e6hnx1k2/event/live-at-the-duck-2"
+    )
+    assert rows[0]["source"] == scraper.VISIT_BOERNE_CALENDAR
+    assert rows[1]["date"] == "2027-01-02"
+    assert rows[1]["time"] == "11am"
+    assert rows[1]["act"] == "Weekend Lunch Tunes at The Duck"
+    assert rows[4]["act"] == "Pat Green"
+    assert rows[5]["price"] == "Free"
+    assert all(r["date"] >= "2026-12-29" for r in rows)
+    assert "2026-12-26" not in [r["date"] for r in rows]
+
+
+def test_duck_timely_scraper_pages_and_dedupes_without_network():
+    payload = json.loads((FIX / "duck_timely.json").read_text(encoding="utf-8"))
+    fetched = []
+
+    class FakeResponse:
+        def json(self_inner):
+            return payload
+
+    def getter(url):
+        fetched.append(url)
+        return FakeResponse()
+
+    rows = scraper.scrape_duck_timely(today=dt.date(2026, 12, 29), getter=getter)
+    assert len(fetched) == 1
+    assert "calendars/54730033/events" in fetched[0]
+    assert "start_date=2026-12-29" in fetched[0]
+    assert [(r["date"], r["time"], r["act"]) for r in rows] == [
+        ("2026-12-31", "5:30pm", "Live at The Duck"),
+        ("2027-01-02", "11am", "Weekend Lunch Tunes at The Duck"),
+        ("2027-01-02", "5:30pm", "Live at The Duck"),
+        ("2027-01-09", "6pm", "Pat Green"),
+        ("2027-01-10", "5:30pm", "Patio Session"),
+    ]
+
+
+def test_duck_boernelife_html_fallback_parses_fixture():
+    cfg = next(c for c in scraper.ICAL_VENUES if c["venue"] == "The Dodging Duck Brewhaus")
+    html = (FIX / "duck_boernelife.html").read_text(encoding="utf-8")
+    rows = scraper.parse_boernelife_jsonld(html, cfg)
+    titles = [r["act"] for r in rows]
+    assert titles == [
+        "Live Music at The Dodging Duck Brewhaus",
+        "Weekend Lunch Tunes at The Dodging Duck Brewhaus",
+    ]
+    assert "Trivia Night at The Dodging Duck Brewhaus" not in titles
+    assert rows[0]["date"] == "2026-12-31"
+    assert rows[0]["time"] == "5:30pm"
+    assert rows[0]["venue"] == "The Dodging Duck Brewhaus"
+    priced = scraper._apply_default_price(rows, cfg)
+    assert all(r["price"] == "Free" for r in priced)
+
+
+def test_duck_falls_back_to_boernelife_when_timely_fails(monkeypatch):
+    fallback = [{
+        "date": "2026-12-31",
+        "venue": "The Dodging Duck Brewhaus",
+        "area": "Boerne",
+        "category": "Music",
+        "act": "Live Music at The Dodging Duck Brewhaus",
+        "time": "5:30pm",
+        "ticket": "https://theboernelife.com/venue/the-dodging-duck-brewhaus/",
+        "source": "https://theboernelife.com/venue/the-dodging-duck-brewhaus/",
+        "price": "",
+    }]
+
+    def timely_down(*_a, **_k):
+        raise RuntimeError("Visit Boerne Timely unavailable")
+
+    monkeypatch.setattr(scraper, "scrape_duck_timely", timely_down)
+    monkeypatch.setattr(scraper, "scrape_ical_venue", lambda cfg: fallback)
+    rows = scraper.scrape_duck()
+    assert scraper.scrape_duck.last_source == "boernelife"
+    assert rows[0]["act"] == "Live Music at The Dodging Duck Brewhaus"
+    assert rows[0]["price"] == "Free"
+
+
+def test_duck_raises_when_every_live_source_fails(monkeypatch):
+    def blocked(*_a, **_k):
+        raise RuntimeError("source unavailable")
+
+    monkeypatch.setattr(scraper, "scrape_duck_timely", blocked)
+    monkeypatch.setattr(scraper, "scrape_ical_venue", blocked)
+    try:
+        scraper.scrape_duck()
+        assert False, "expected Duck live sources to fail"
+    except RuntimeError as e:
+        assert "live sources failed" in str(e)
+
+    prev = {
+        "The Dodging Duck Brewhaus": [{
+            "date": "2026-12-31", "venue": "The Dodging Duck Brewhaus",
+            "act": "Cached Duck Show", "area": "Boerne", "category": "Music",
+            "time": "5:30pm", "ticket": "", "source": "", "price": "Free",
+        }]
+    }
+    rows, health = scraper.run_job(
+        ["The Dodging Duck Brewhaus"],
+        scraper.scrape_duck,
+        prev,
+        {"The Dodging Duck Brewhaus": {"last_ok": "2026-12-20T06:00:00-06:00"}},
+        "2026-12-29",
+        "2027-02-17",
+        "2026-12-29T07:00:00-06:00",
+    )
+    assert health["The Dodging Duck Brewhaus"]["status"] == "fallback"
+    assert rows[0]["act"] == "Cached Duck Show"
+
+
+def test_shared_timely_parser_keeps_bevy_behavior_on_duck_fixture():
+    bevy_cfg = next(c for c in scraper.ICAL_VENUES if c["venue"] == "The Bevy Hotel")
+    duck_payload = json.loads((FIX / "duck_timely.json").read_text(encoding="utf-8"))
+    bevy_rows = scraper.parse_timely_bevy(duck_payload, bevy_cfg, today=dt.date(2026, 12, 29))
+    assert [r["act"] for r in bevy_rows] == ["Live Music at The Bevy Hotel"]
+    bevy_payload = json.loads((FIX / "bevy_timely.json").read_text(encoding="utf-8"))
+    duck_rows = scraper.parse_timely_duck(bevy_payload, today=dt.date(2026, 12, 29))
+    assert duck_rows == []
+

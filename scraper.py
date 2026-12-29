@@ -90,6 +90,15 @@ ICAL_VENUES = [
         "ua": UA_BOT,
     },
     {
+        "venue": "The Dodging Duck Brewhaus", "area": "Boerne", "category": "Music",
+        "url": "https://theboernelife.com/venue/the-dodging-duck-brewhaus/?ical=1",
+        "html_fallback": "https://theboernelife.com/venue/the-dodging-duck-brewhaus/",
+        "exclude": ["trivia", "private", "closed"],
+        "retag_market": ["market", "festival", "celebration", "tasting", "brunch"],
+        "default_price": "Free",
+        "ua": UA_BOT,
+    },
+    {
         "venue": "Singing Water Vineyards", "area": "Comfort", "category": "Music",
         "url": "https://theboernelife.com/venue/singing-water-vineyards/?ical=1",
         "html_fallback": "https://theboernelife.com/venue/singing-water-vineyards/",
@@ -126,7 +135,7 @@ COMFORT_SKIP_TITLE = [
 FLOORES_URL = "https://www.prekindle.com/events/john-t-floores-country-store"
 GRUENE_PREKINDLE_URL = "https://www.prekindle.com/events/gruene-hall-presents"
 GRUENE_IMPERSONATE = ("chrome", "safari", "firefox")
-# Visit Boerne publishes The Bevy's Friday/Saturday music nights on Timely.
+# Visit Boerne publishes The Bevy and Dodging Duck music nights on Timely.
 VISIT_BOERNE_CALENDAR = "https://events.timely.fun/e6hnx1k2"
 VISIT_BOERNE_TIMELY_CALENDAR_ID = "54730033"
 VISIT_BOERNE_TIMELY_API = (
@@ -216,6 +225,7 @@ ALBERT_MONTHS = {
 
 TRACKED_VENUES = [
     "Gruene Hall", "Brauntex Theatre", "The Pearl", "The Bevy Hotel",
+    "The Dodging Duck Brewhaus",
     "Singing Water Vineyards", "Cocky Rooster Bar", "8th Street Market",
     "Bending Branch Winery", "John T. Floore's Country Store",
     "Sam's Burger Joint", "Free Roam Brewing Company", "Shopping with Siobhain",
@@ -629,8 +639,16 @@ def parse_boernelife_jsonld(html, cfg):
     return rows
 
 
+def _ical_venue_cfg(venue):
+    return next(c for c in ICAL_VENUES if c["venue"] == venue)
+
+
 def _bevy_cfg():
-    return next(c for c in ICAL_VENUES if c["venue"] == "The Bevy Hotel")
+    return _ical_venue_cfg("The Bevy Hotel")
+
+
+def _duck_cfg():
+    return _ical_venue_cfg("The Dodging Duck Brewhaus")
 
 
 def _timely_venue_name(item):
@@ -644,16 +662,47 @@ def _timely_venue_name(item):
     return " ".join(n for n in names if n)
 
 
+def _timely_item_slug(item):
+    slug = unescape(item.get("custom_url") or "")
+    if slug:
+        return slug.lower()
+    url = unescape(item.get("canonical_url") or item.get("url") or "")
+    match = re.search(r"/event/([^/?#]+)", url, re.I)
+    return (match.group(1) if match else "").lower()
+
+
 def _is_bevy_timely_item(item):
     title = unescape(item.get("title") or "")
     venue = _timely_venue_name(item)
     return "bevy" in ("%s %s" % (title, venue)).lower()
 
 
-def parse_timely_bevy(payload, cfg=None, today=None):
-    """Parse Visit Boerne Timely JSON into Bevy Hotel rows."""
-    cfg = cfg or _bevy_cfg()
+def _is_duck_timely_item(item):
+    title = unescape(item.get("title") or "")
+    venue = _timely_venue_name(item)
+    blob = ("%s %s" % (title, venue)).lower()
+    slug = _timely_item_slug(item)
+    return (
+        "dodging duck" in blob
+        or "the duck" in blob
+        or "live-at-the-duck" in slug
+    )
+
+
+def _apply_default_price(rows, cfg):
+    default = (cfg.get("default_price") or "").strip()
+    if not default:
+        return rows
+    for row in rows:
+        if not (row.get("price") or "").strip():
+            row["price"] = default
+    return rows
+
+
+def parse_timely_visit_boerne(payload, cfg, today=None, matcher=None):
+    """Parse Visit Boerne Timely JSON into venue rows using a matcher."""
     today = today or today_ct()
+    matcher = matcher or (lambda _item: True)
     if isinstance(payload, str):
         payload = json.loads(payload)
     data = payload.get("data") if isinstance(payload, dict) and "data" in payload else payload
@@ -663,7 +712,7 @@ def parse_timely_bevy(payload, cfg=None, today=None):
     rows = []
     source = VISIT_BOERNE_CALENDAR
     for item in items:
-        if not isinstance(item, dict) or not _is_bevy_timely_item(item):
+        if not isinstance(item, dict) or not matcher(item):
             continue
         name = unescape(item.get("title") or "")
         if not name:
@@ -693,7 +742,21 @@ def parse_timely_bevy(payload, cfg=None, today=None):
             start.strftime("%Y-%m-%d"), cfg["venue"], cfg["area"], cat,
             name, time, ticket, source, price,
         ))
-    return rows
+    return _apply_default_price(rows, cfg)
+
+
+def parse_timely_bevy(payload, cfg=None, today=None):
+    """Parse Visit Boerne Timely JSON into Bevy Hotel rows."""
+    return parse_timely_visit_boerne(
+        payload, cfg or _bevy_cfg(), today=today, matcher=_is_bevy_timely_item
+    )
+
+
+def parse_timely_duck(payload, cfg=None, today=None):
+    """Parse Visit Boerne Timely JSON into Dodging Duck Brewhaus rows."""
+    return parse_timely_visit_boerne(
+        payload, cfg or _duck_cfg(), today=today, matcher=_is_duck_timely_item
+    )
 
 
 def _timely_headers():
@@ -713,8 +776,7 @@ def fetch_timely(url, timeout=30):
     return r
 
 
-def scrape_bevy_timely(cfg=None, today=None, getter=None):
-    cfg = cfg or _bevy_cfg()
+def scrape_timely_visit_boerne(cfg, matcher, today=None, getter=None):
     today = today or today_ct()
     end = today + dt.timedelta(days=HORIZON_DAYS)
     getter = getter or fetch_timely
@@ -726,7 +788,7 @@ def scrape_bevy_timely(cfg=None, today=None, getter=None):
             % (VISIT_BOERNE_TIMELY_API, page, today.isoformat(), end.isoformat())
         )
         payload = getter(url).json()
-        rows.extend(parse_timely_bevy(payload, cfg, today=today))
+        rows.extend(parse_timely_visit_boerne(payload, cfg, today=today, matcher=matcher))
         data = payload.get("data") if isinstance(payload, dict) else {}
         if not isinstance(data, dict) or not data.get("has_next"):
             break
@@ -743,38 +805,63 @@ def scrape_bevy_timely(cfg=None, today=None, getter=None):
     return deduped
 
 
-def scrape_bevy(today=None, getter=None):
-    """Live Bevy scrape: Visit Boerne Timely JSON, then The Boerne Life iCal/HTML."""
-    cfg = _bevy_cfg()
+def scrape_bevy_timely(cfg=None, today=None, getter=None):
+    cfg = cfg or _bevy_cfg()
+    return scrape_timely_visit_boerne(cfg, _is_bevy_timely_item, today=today, getter=getter)
+
+
+def scrape_duck_timely(cfg=None, today=None, getter=None):
+    cfg = cfg or _duck_cfg()
+    return scrape_timely_visit_boerne(cfg, _is_duck_timely_item, today=today, getter=getter)
+
+
+def _scrape_visit_boerne_venue(cfg, timely_fn, scrape_fn, empty_label, today=None, getter=None):
+    """Live scrape: Visit Boerne Timely JSON, then The Boerne Life iCal/HTML."""
     errors = []
     timely_ok = False
+    venue = cfg["venue"]
     try:
-        rows = scrape_bevy_timely(cfg, today=today, getter=getter)
+        rows = timely_fn(cfg, today=today, getter=getter)
         timely_ok = True
         if rows:
-            log("The Bevy Hotel live source timely: %d events" % len(rows))
-            scrape_bevy.last_source = "timely"
+            log("%s live source timely: %d events" % (venue, len(rows)))
+            scrape_fn.last_source = "timely"
             return rows
-        errors.append("Visit Boerne Timely returned 0 Bevy events")
+        errors.append("Visit Boerne Timely returned 0 %s events" % empty_label)
     except Exception as e:
         errors.append("timely: %s" % e)
-        log("The Bevy Hotel timely failed (%s)" % e)
+        log("%s timely failed (%s)" % (venue, e))
     try:
-        rows = scrape_ical_venue(cfg)
-        scrape_bevy.last_source = "boernelife"
+        rows = _apply_default_price(scrape_ical_venue(cfg), cfg)
+        scrape_fn.last_source = "boernelife"
         if rows:
-            log("The Bevy Hotel live source boernelife: %d events" % len(rows))
+            log("%s live source boernelife: %d events" % (venue, len(rows)))
         return rows
     except Exception as e:
         errors.append("boernelife: %s" % e)
-        log("The Bevy Hotel Boerne Life fallback failed (%s)" % e)
-    scrape_bevy.last_source = None
+        log("%s Boerne Life fallback failed (%s)" % (venue, e))
+    scrape_fn.last_source = None
     if timely_ok:
         return []
-    raise RuntimeError("The Bevy Hotel live sources failed: %s" % "; ".join(errors)[:280])
+    raise RuntimeError("%s live sources failed: %s" % (venue, "; ".join(errors)[:280]))
+
+
+def scrape_bevy(today=None, getter=None):
+    """Live Bevy scrape: Visit Boerne Timely JSON, then The Boerne Life iCal/HTML."""
+    return _scrape_visit_boerne_venue(
+        _bevy_cfg(), scrape_bevy_timely, scrape_bevy, "Bevy", today=today, getter=getter
+    )
+
+
+def scrape_duck(today=None, getter=None):
+    """Live Duck scrape: Visit Boerne Timely JSON, then The Boerne Life iCal/HTML."""
+    return _scrape_visit_boerne_venue(
+        _duck_cfg(), scrape_duck_timely, scrape_duck, "Duck", today=today, getter=getter
+    )
 
 
 scrape_bevy.last_source = None
+scrape_duck.last_source = None
 
 
 def comfort_venue_for(location, summary):
@@ -2587,6 +2674,9 @@ def collect(prev_events=None, prev_health=None):
             continue
         if cfg["venue"] == "The Bevy Hotel":
             jobs.append((["The Bevy Hotel"], scrape_bevy))
+            continue
+        if cfg["venue"] == "The Dodging Duck Brewhaus":
+            jobs.append((["The Dodging Duck Brewhaus"], scrape_duck))
             continue
         jobs.append(([cfg["venue"]], lambda c=cfg: scrape_ical_venue(c)))
     jobs.extend([

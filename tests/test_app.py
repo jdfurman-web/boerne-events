@@ -405,6 +405,7 @@ def test_public_venues_directory_hides_scraper_health(client):
     assert "prekindle.com" not in html
     assert "https://gruenehall.com/" in html
     assert "https://www.thebevyhotel.com/" in html
+    assert "https://www.dodgingduck.com" in html
     assert "https://liveatfloores.com/" in html
     lowered = html.lower()
     for banned in (
@@ -465,7 +466,7 @@ def test_admin_shows_venue_health_table(client):
 def test_all_tracked_venues_have_verified_addresses_and_directions():
     import scraper
 
-    assert len(scraper.TRACKED_VENUES) == 30
+    assert len(scraper.TRACKED_VENUES) == 31
     for venue in scraper.TRACKED_VENUES:
         place = store.venue_record(venue)
         assert place["address"], venue

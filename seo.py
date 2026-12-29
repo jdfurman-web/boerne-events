@@ -54,9 +54,10 @@ LANDING_TOWNS = [
         "h1": "Boerne live music and events",
         "intro": (
             "Boerne keeps a walkable Main Street calendar of brewery sets, resort concerts, "
-            "and monthly market days. Free Roam Brewing, Tapatio Springs Resort, Cave Without "
-            "a Name, The Bevy Hotel, and Boerne Market Days anchor the town listings. Check "
-            "tonight, this weekend, or free shows before you head into the hills."
+            "and monthly market days. Free Roam Brewing, The Dodging Duck Brewhaus, Tapatio "
+            "Springs Resort, Cave Without a Name, The Bevy Hotel, and Boerne Market Days "
+            "anchor the town listings. Check tonight, this weekend, or free shows before "
+            "you head into the hills."
         ),
     },
     {
