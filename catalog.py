@@ -177,7 +177,11 @@ def is_family(event: dict) -> bool:
         event.get("venue") or "",
         event.get("description") or "",
     ]).lower()
-    if event.get("venue") == "Boerne Market Days":
+    if event.get("venue") in {
+        "Boerne Market Days",
+        "Cibolo Farmers Market at Herff Farm",
+        "Boerne Farmers Market",
+    }:
         return True
     if (event.get("category") or "") == "Festival/Market":
         return True
@@ -458,6 +462,13 @@ FLAGSHIP_VENUES = {
     "Singing Water Vineyards",
 }
 
+# Farmers markets stay on the calendar, but never auto-fill homepage
+# standout/spotlight slots.
+SPOTLIGHT_EXCLUDED_VENUES = {
+    "Cibolo Farmers Market at Herff Farm",
+    "Boerne Farmers Market",
+}
+
 FREE_ROAM_VENUE_RE = re.compile(r"^free\s+roam\s+brewing(?:\s+company)?$", re.I)
 
 
@@ -506,6 +517,8 @@ def _is_josabis_community_night(event: dict) -> bool:
 
 def _is_spotlight_filler(event: dict) -> bool:
     """True when an event looks like bar-night filler rather than a standout show."""
+    if (event.get("venue") or "") in SPOTLIGHT_EXCLUDED_VENUES:
+        return True
     if _is_pickers_circle(event):
         return True
     if _is_generic_duck_title(event):

@@ -133,8 +133,18 @@ def test_markets_follow_music_rooms_in_town(client):
     assert "Markets & shopping" in boerne
     music_html, market_html = boerne.split("Markets & shopping", 1)
     assert "Boerne Market Days" not in music_html
-    assert _venue_names(market_html) == ["Boerne Market Days"]
+    assert "Cibolo Farmers Market at Herff Farm" not in music_html
+    assert "Boerne Farmers Market" not in music_html
+    assert _venue_names(market_html) == [
+        "Boerne Farmers Market",
+        "Boerne Market Days",
+        "Cibolo Farmers Market at Herff Farm",
+    ]
     assert "The Pearl" not in market_html
+    assert "33 Herff Rd, Boerne, TX 78006" in market_html
+    assert "157 S Main St, Boerne, TX 78006" in market_html
+    assert "https://www.cibolo.org/farmers-market" in market_html
+    assert "https://www.boernefm.com" in market_html
 
     north = unescape(_section_html(html, "north-sa"))
     assert "Markets & shopping" not in north
@@ -175,8 +185,8 @@ def test_venues_jsonld_matches_page_order(client):
     item_list = next(block for block in blocks if block.get("@type") == "ItemList")
     jsonld_names = [entry["item"]["name"] for entry in item_list["itemListElement"]]
     assert page_names == jsonld_names
-    assert len(page_names) == 32
-    assert item_list["numberOfItems"] == 32
+    assert len(page_names) == 34
+    assert item_list["numberOfItems"] == 34
     assert "The Dodging Duck Brewhaus" in page_names
     description = seo.VENUES_DESCRIPTION.lower()
     assert "by town" in description

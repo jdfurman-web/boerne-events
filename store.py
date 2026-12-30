@@ -136,6 +136,20 @@ VENUE_META = {
         "website": "https://boernemarketdays.com/",
         "address": "100 N Main St, Boerne, TX 78006",
     },
+    "Cibolo Farmers Market at Herff Farm": {
+        "town": "Boerne",
+        "kind": "market",
+        "source_url": "https://theboernelife.com/series/farmers-market-at-herff-farm/",
+        "website": "https://www.cibolo.org/farmers-market",
+        "address": "33 Herff Rd, Boerne, TX 78006",
+    },
+    "Boerne Farmers Market": {
+        "town": "Boerne",
+        "kind": "market",
+        "source_url": "https://theboernelife.com/venue/boerne-farmers-market/",
+        "website": "https://www.boernefm.com",
+        "address": "157 S Main St, Boerne, TX 78006",
+    },
     "11th Street Cowboy Bar": {
         "town": "Bandera",
         "source_url": "https://11thstreetcowboybar.com/event-schedule/",

@@ -207,7 +207,13 @@ LANDING_TOWNS = [
 LANDING_SLUGS = tuple(town["slug"] for town in LANDING_TOWNS)
 TOWN_PAGES = {town["slug"]: town for town in LANDING_TOWNS}
 
-MARKET_VENUES = {"Boerne Market Days", "8th Street Market", "The Pearl"}
+MARKET_VENUES = {
+    "Boerne Market Days",
+    "8th Street Market",
+    "The Pearl",
+    "Cibolo Farmers Market at Herff Farm",
+    "Boerne Farmers Market",
+}
 THEATER_VENUES = {"Brauntex Theatre"}
 ADDRESS_RE = re.compile(
     r"^(?P<street>.+),\s*(?P<city>[^,]+),\s*(?P<region>[A-Z]{2})\s+(?P<postal>\d{5})(?:-\d{4})?$"
