@@ -270,7 +270,7 @@ def test_jsonld_home_towns_venues_and_events(client):
     venue_blocks = _jsonld_blocks(client.get("/venues").text)
     venues = next(block for block in venue_blocks if block.get("@type") == "ItemList")
     items = venues["itemListElement"]
-    assert len(items) == 34
+    assert len(items) == 39
     types = set()
     for entry in items:
         item = entry["item"]
@@ -354,7 +354,15 @@ def test_jsonld_home_towns_venues_and_events(client):
         entry["item"]["name"]: entry["item"]
         for entry in items
     }
-    for name in ("Cibolo Farmers Market at Herff Farm", "Boerne Farmers Market"):
+    for name in (
+        "Cibolo Farmers Market at Herff Farm",
+        "Boerne Farmers Market",
+        "Gruene Market Days",
+        "New Braunfels Farmers Market",
+        "Fredericksburg Trade Days",
+        "Helotes MarketPlace",
+        "Bandera Market Days",
+    ):
         assert venue_items[name]["@type"] == "LocalBusiness"
         assert "MusicVenue" not in str(venue_items[name]["@type"])
     assert farmers["venue"] == "Cibolo Farmers Market at Herff Farm"

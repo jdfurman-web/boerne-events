@@ -181,6 +181,11 @@ def is_family(event: dict) -> bool:
         "Boerne Market Days",
         "Cibolo Farmers Market at Herff Farm",
         "Boerne Farmers Market",
+        "Gruene Market Days",
+        "New Braunfels Farmers Market",
+        "Fredericksburg Trade Days",
+        "Helotes MarketPlace",
+        "Bandera Market Days",
     }:
         return True
     if (event.get("category") or "") == "Festival/Market":
@@ -467,6 +472,11 @@ FLAGSHIP_VENUES = {
 SPOTLIGHT_EXCLUDED_VENUES = {
     "Cibolo Farmers Market at Herff Farm",
     "Boerne Farmers Market",
+    "Gruene Market Days",
+    "New Braunfels Farmers Market",
+    "Fredericksburg Trade Days",
+    "Helotes MarketPlace",
+    "Bandera Market Days",
 }
 
 FREE_ROAM_VENUE_RE = re.compile(r"^free\s+roam\s+brewing(?:\s+company)?$", re.I)

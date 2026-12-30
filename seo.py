@@ -213,6 +213,11 @@ MARKET_VENUES = {
     "The Pearl",
     "Cibolo Farmers Market at Herff Farm",
     "Boerne Farmers Market",
+    "Gruene Market Days",
+    "New Braunfels Farmers Market",
+    "Fredericksburg Trade Days",
+    "Helotes MarketPlace",
+    "Bandera Market Days",
 }
 THEATER_VENUES = {"Brauntex Theatre"}
 ADDRESS_RE = re.compile(
