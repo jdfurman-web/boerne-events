@@ -1,0 +1,96 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//The Boerne Life - ECPv6.18.6//NONSGML v1.0//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VTIMEZONE
+TZID:America/Chicago
+BEGIN:STANDARD
+TZOFFSETFROM:-0500
+TZOFFSETTO:-0600
+TZNAME:CST
+DTSTART:20261101T070000
+END:STANDARD
+BEGIN:DAYLIGHT
+TZOFFSETFROM:-0600
+TZOFFSETTO:-0500
+TZNAME:CDT
+DTSTART:20270314T080000
+END:DAYLIGHT
+END:VTIMEZONE
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270102T090000
+DTEND;TZID=America/Chicago:20270102T130000
+SUMMARY:Farmers Market at Herff Farm
+DESCRIPTION:Closed Saturday listing that must never be published.
+URL:https://theboernelife.com/events/farmers-market-at-herff-farm/2027-01-02/
+LOCATION:Herff Farm\, 33 Herff Rd\, Boerne\, TX\, 78006\, United States
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270109T090000
+DTEND;TZID=America/Chicago:20270109T130000
+SUMMARY:Cibolo Farmers Market at Herff Farm
+DESCRIPTION:Closed Saturday listing that must never be published.
+URL:https://theboernelife.com/events/cibolo-farmers-market-at-herff-farm/2027-01-09/
+LOCATION:Herff Farm\, 33 Herff Rd\, Boerne\, TX\, 78006\, United States
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270109T103000
+DTEND;TZID=America/Chicago:20270109T113000
+SUMMARY:Herff Farm Storytime at Herff Farm
+DESCRIPTION:Storytime at the farmhouse\, not the farmers market.
+URL:https://theboernelife.com/events/herff-farm-storytime-at-herff-farm-2/2027-01-09/
+LOCATION:Herff Farm\, 33 Herff Rd\, Boerne\, TX\, 78006\, United States
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270116T090000
+DTEND;TZID=America/Chicago:20270116T130000
+SUMMARY:Farmers Market at Herff Farm
+DESCRIPTION:Discover fresh local produce\, handmade goods\, and sustainable Hill Country products at the Farmers Market at Herff Farm.
+URL:https://theboernelife.com/events/farmers-market-at-herff-farm/2027-01-16/
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270123T090000
+DTEND;TZID=America/Chicago:20270123T130000
+SUMMARY:Farmers Market at Herff Farm
+DESCRIPTION:Saturday market at Herff Farm.
+URL:https://theboernelife.com/events/farmers-market-at-herff-farm/2027-01-23/
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270130T090000
+DTEND;TZID=America/Chicago:20270130T130000
+SUMMARY:Farmers Market at Herff Farm
+DESCRIPTION:Saturday market at Herff Farm.
+URL:https://theboernelife.com/events/farmers-market-at-herff-farm/2027-01-30/
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270206T090000
+DTEND;TZID=America/Chicago:20270206T130000
+SUMMARY:Farmers Market at Herff Farm
+DESCRIPTION:Saturday market at Herff Farm.
+URL:https://theboernelife.com/events/farmers-market-at-herff-farm/2027-02-06/
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270213T090000
+DTEND;TZID=America/Chicago:20270213T130000
+SUMMARY:Farmers Market at Herff Farm
+DESCRIPTION:Saturday market at Herff Farm.
+URL:https://theboernelife.com/events/farmers-market-at-herff-farm/2027-02-13/
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270120T160000
+DTEND;TZID=America/Chicago:20270120T190000
+SUMMARY:Boerne Farmers Market
+DESCRIPTION:Midweek market that must not be assigned to Herff Farm.
+URL:https://theboernelife.com/events/boerne-farmers-market/2027-01-20/
+LOCATION:Boerne Farmers’ Market\, 157 S Main St\, Boerne\, TX\, 78006\, United States
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270117T100000
+DTEND;TZID=America/Chicago:20270117T160000
+SUMMARY:Boerne Market Days (Sunday)
+DESCRIPTION:Market Days listing that must stay on its own venue.
+URL:https://boernemarketdays.com/
+LOCATION:100 N Main St\, Boerne\, TX\, 78006\, United States
+END:VEVENT
+END:VCALENDAR

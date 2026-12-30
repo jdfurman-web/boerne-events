@@ -270,7 +270,7 @@ def test_jsonld_home_towns_venues_and_events(client):
     venue_blocks = _jsonld_blocks(client.get("/venues").text)
     venues = next(block for block in venue_blocks if block.get("@type") == "ItemList")
     items = venues["itemListElement"]
-    assert len(items) == 32
+    assert len(items) == 39
     types = set()
     for entry in items:
         item = entry["item"]
@@ -332,6 +332,40 @@ def test_jsonld_home_towns_venues_and_events(client):
     assert market_ld["offers"]["priceCurrency"] == "USD"
     assert market_ld["endDate"] == market_ld["startDate"]
     assert market["act"]
+
+    farmers = _insert_event(
+        slug="seo-cibolo-market",
+        category="Festival/Market",
+        venue="Cibolo Farmers Market at Herff Farm",
+        area="Boerne",
+        group_name="Boerne",
+        act="Farmers Market at Herff Farm",
+        price="Free",
+        time="9am",
+    )
+    farmers_ld = next(
+        block for block in _jsonld_blocks(client.get("/event/seo-cibolo-market").text)
+        if block.get("@type") in {"MusicEvent", "Event"}
+    )
+    assert farmers_ld["@type"] == "Event"
+    assert farmers_ld["location"]["@type"] == "Place"
+    assert farmers_ld["location"]["address"]["streetAddress"] == "33 Herff Rd"
+    venue_items = {
+        entry["item"]["name"]: entry["item"]
+        for entry in items
+    }
+    for name in (
+        "Cibolo Farmers Market at Herff Farm",
+        "Boerne Farmers Market",
+        "Gruene Market Days",
+        "New Braunfels Farmers Market",
+        "Fredericksburg Trade Days",
+        "Helotes MarketPlace",
+        "Bandera Market Days",
+    ):
+        assert venue_items[name]["@type"] == "LocalBusiness"
+        assert "MusicVenue" not in str(venue_items[name]["@type"])
+    assert farmers["venue"] == "Cibolo Farmers Market at Herff Farm"
 
 
 def _event_ld(**fields):

@@ -1,0 +1,60 @@
+{
+  "gruene_market_days": {
+    "venue": "Gruene Market Days",
+    "source": "https://gruenetexas.com/market-days",
+    "notes": "Third full weekend of each month, February through November, plus the first weekend of December. No January market. A full weekend is a Saturday and Sunday that both fall in the same month. Hours 10am-5pm. If the official page cannot be fetched, generate from this rule.",
+    "months_third_full_weekend": [2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+    "december_first_weekend": true,
+    "skip_months": [1],
+    "time": "10am–5pm"
+  },
+  "fredericksburg_trade_days": {
+    "venue": "Fredericksburg Trade Days",
+    "source": "https://fbgtradedays.com",
+    "notes": "Weekend of the third Saturday every month, plus the weekend after Thanksgiving. Friday-Saturday 9am-5pm, Sunday 9am-4pm. Generate only when the homepage date list cannot be scraped.",
+    "third_saturday_weekend": true,
+    "weekend_after_thanksgiving": true,
+    "friday_saturday_time": "9am–5pm",
+    "sunday_time": "9am–4pm"
+  },
+  "new_braunfels_farmers_market": {
+    "venue": "New Braunfels Farmers Market",
+    "source": "https://nbfarmersmarket.com",
+    "notes": "Saturdays 9am-1pm year-round. No closure dates published, so weekly Saturdays are generated. Wednesday holiday markets are listed only when the events page has dated upcoming rows.",
+    "weekday": "saturday",
+    "time": "9am–1pm",
+    "holiday_market_source": "https://nbfarmersmarket.com/events-2",
+    "holiday_market_time": "5pm–9pm"
+  },
+  "helotes_marketplace": {
+    "venue": "Helotes MarketPlace",
+    "source": "https://helotesmarketplace.com/schedule",
+    "notes": "First Saturday monthly, 9am-3pm, year-round. Generate a month only when the posted schedule has no dated entry for that month. 2026 canceled May for Cornyval and July for Independence Day; apply the same generated skips to 2027 until a real 2027 schedule posts. A scraped date overrides the skip.",
+    "first_saturday": true,
+    "time": "9am–3pm",
+    "generated_skip_months": {
+      "2027": [5, 7]
+    },
+    "canceled_months": [
+      {"year": 2026, "month": 5, "reason": "Cornyval"},
+      {"year": 2026, "month": 7, "reason": "July 4"}
+    ]
+  },
+  "bandera_market_days": {
+    "venue": "Bandera Market Days",
+    "source": "https://banderabusiness.com/2026-market-days",
+    "notes": "Use only posted dates. Do not add January, February, September, or October unless the source lists them. Hours 9am-4pm. December date is the Christmas Jubilee.",
+    "time": "9am–4pm",
+    "seed_dates": [
+      "2027-03-06",
+      "2027-04-03",
+      "2027-05-01",
+      "2027-06-05",
+      "2027-07-03",
+      "2027-08-07",
+      "2027-11-06",
+      "2027-12-11"
+    ],
+    "jubilee_dates": ["2027-12-11"]
+  }
+}

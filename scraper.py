@@ -85,7 +85,7 @@ ICAL_VENUES = [
         "url": "https://theboernelife.com/venue/the-bevy-hotel-boerne/?ical=1",
         "html_fallback": "https://theboernelife.com/venue/the-bevy-hotel-boerne/",
         "exclude": ["first look", "luncheon", "preview", "the vistas", "trivia",
-                    "job fair", "career", "chamber"],
+                    "job fair", "career", "chamber", "farmers market"],
         "retag_market": ["market", "festival", "celebration", "tasting", "brunch"],
         "ua": UA_BOT,
     },
@@ -93,7 +93,7 @@ ICAL_VENUES = [
         "venue": "The Dodging Duck Brewhaus", "area": "Boerne", "category": "Music",
         "url": "https://theboernelife.com/venue/the-dodging-duck-brewhaus/?ical=1",
         "html_fallback": "https://theboernelife.com/venue/the-dodging-duck-brewhaus/",
-        "exclude": ["trivia", "private", "closed"],
+        "exclude": ["trivia", "private", "closed", "farmers market"],
         "retag_market": ["market", "festival", "celebration", "tasting", "brunch"],
         "default_price": "Free",
         "ua": UA_BOT,
@@ -102,7 +102,7 @@ ICAL_VENUES = [
         "venue": "Singing Water Vineyards", "area": "Comfort", "category": "Music",
         "url": "https://theboernelife.com/venue/singing-water-vineyards/?ical=1",
         "html_fallback": "https://theboernelife.com/venue/singing-water-vineyards/",
-        "exclude": ["trivia", "private"],
+        "exclude": ["trivia", "private", "farmers market"],
         "retag_market": ["market", "festival", "celebration", "burger", "tasting", "brunch"],
         "ua": UA_BOT,
     },
@@ -219,6 +219,60 @@ JOSABIS_VENUE = "Josabi's"
 JOSABIS_AREA = "Helotes"
 JOSABIS_URL = "https://www.josabis.com/"
 JOSABIS_SEED_PATH = BASE / "data" / "josabis_2027.json"
+MARKET_CLOSURES_PATH = BASE / "data" / "market_closures.json"
+CIBOLO_VENUE = "Cibolo Farmers Market at Herff Farm"
+CIBOLO_AREA = "Boerne"
+CIBOLO_TIME = "9am–1pm"
+CIBOLO_WEBSITE = "https://www.cibolo.org/farmers-market"
+CIBOLO_SERIES_ICAL = "https://theboernelife.com/events/summary/?related_series=80825&ical=1"
+CIBOLO_SERIES_HTML = "https://theboernelife.com/series/farmers-market-at-herff-farm/"
+CIBOLO_VENUE_ICAL = "https://theboernelife.com/venue/herff-farm/?ical=1"
+CIBOLO_VENUE_HTML = "https://theboernelife.com/venue/herff-farm/"
+CIBOLO_TITLE_RE = re.compile(
+    r"\b(?:cibolo\s+farmers\s+market(?:\s+at\s+herff(?:\s+farm)?)?|"
+    r"farmers\s+market\s+at\s+herff(?:\s+farm)?)\b",
+    re.I,
+)
+CIBOLO_SKIP_RE = re.compile(
+    r"\b(?:storytime|story\s+time|garden\s+tour|harvest\s+day|butterfly\s+day)\b",
+    re.I,
+)
+BOERNE_FM_VENUE = "Boerne Farmers Market"
+BOERNE_FM_AREA = "Boerne"
+BOERNE_FM_TIME = "4pm–7pm"
+BOERNE_FM_WEBSITE = "https://www.boernefm.com"
+BOERNE_FM_ADDRESS = "157 S Main St, Boerne, TX 78006"
+BOERNE_FM_ICAL = "https://theboernelife.com/venue/boerne-farmers-market/?ical=1"
+BOERNE_FM_HTML = "https://theboernelife.com/venue/boerne-farmers-market/"
+BOERNE_FM_TITLE_RE = re.compile(r"\bboerne\s+farmers['’]?\s+market\b", re.I)
+BOERNE_FM_STALE_ADDRESS_RE = re.compile(
+    r"\b(?:100\s+N(?:orth)?\s+Main|402\s+E(?:ast)?\s+Blanco)\b",
+    re.I,
+)
+MARKET_SCHEDULES_PATH = BASE / "data" / "market_schedules.json"
+GRUENE_MD_VENUE = "Gruene Market Days"
+GRUENE_MD_AREA = "Gruene"
+GRUENE_MD_URL = "https://gruenetexas.com/market-days"
+GRUENE_MD_URL_WWW = "https://www.gruenetexas.com/market-days/"
+FBG_TD_VENUE = "Fredericksburg Trade Days"
+FBG_TD_AREA = "Fredericksburg"
+FBG_TD_URL = "https://fbgtradedays.com"
+NB_FM_VENUE = "New Braunfels Farmers Market"
+NB_FM_AREA = "New Braunfels"
+NB_FM_URL = "https://nbfarmersmarket.com"
+NB_FM_EVENTS_URL = "https://nbfarmersmarket.com/events-2"
+HELOTES_MP_VENUE = "Helotes MarketPlace"
+HELOTES_MP_AREA = "Helotes"
+HELOTES_MP_URL = "https://helotesmarketplace.com/schedule"
+BANDERA_MD_VENUE = "Bandera Market Days"
+BANDERA_MD_AREA = "Bandera"
+BANDERA_MD_URL = "https://banderabusiness.com/2026-market-days"
+MONTH_NAME_TO_NUM = {
+    "january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6,
+    "july": 7, "august": 8, "september": 9, "october": 10, "november": 11, "december": 12,
+    "jan": 1, "feb": 2, "mar": 3, "apr": 4, "jun": 6, "jul": 7, "aug": 8,
+    "sep": 9, "sept": 9, "oct": 10, "nov": 11, "dec": 12,
+}
 JOSABIS_MONTHS = {
     "january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6,
     "july": 7, "august": 8, "september": 9, "october": 10, "november": 11, "december": 12,
@@ -255,6 +309,9 @@ TRACKED_VENUES = [
     "Sam's Burger Joint", "Free Roam Brewing Company", "Shopping with Siobhain",
     "Whitewater Amphitheater", "Tapatio Springs Resort", "Krause's Cafe",
     "Cave Without a Name", "Boerne Market Days",
+    "Cibolo Farmers Market at Herff Farm", "Boerne Farmers Market",
+    "Gruene Market Days", "New Braunfels Farmers Market",
+    "Fredericksburg Trade Days", "Helotes MarketPlace", "Bandera Market Days",
     "11th Street Cowboy Bar", "Flying L Ranch Resort — Wild West Bar & Grill",
     "Arkey Blue's Silver Dollar", "The Longhorn at Way Back Texas",
     "First National Ice Haus", "Wildhorse Saloon",
@@ -1381,6 +1438,913 @@ def scrape_market_days():
     if "market days" not in html.lower() and "second weekend" not in html.lower():
         raise RuntimeError("Boerne Market Days page did not look like the official schedule")
     return parse_market_days()
+
+
+def _window_bounds(today=None):
+    today = today or today_ct()
+    return today, today + dt.timedelta(days=HORIZON_DAYS)
+
+
+def _saturdays_in_window(today, end):
+    day = today
+    while day.weekday() != 5:
+        day += dt.timedelta(days=1)
+        if day > end:
+            return
+    while day <= end:
+        yield day
+        day += dt.timedelta(days=7)
+
+
+def _tuesdays_in_window(today, end):
+    day = today
+    while day.weekday() != 1:
+        day += dt.timedelta(days=1)
+        if day > end:
+            return
+    while day <= end:
+        yield day
+        day += dt.timedelta(days=7)
+
+
+def _nth_weekday(year, month, weekday, n):
+    day = dt.date(year, month, 1)
+    day += dt.timedelta(days=(weekday - day.weekday()) % 7)
+    return day + dt.timedelta(weeks=n - 1)
+
+
+def _last_weekday(year, month, weekday):
+    if month == 12:
+        day = dt.date(year + 1, 1, 1) - dt.timedelta(days=1)
+    else:
+        day = dt.date(year, month + 1, 1) - dt.timedelta(days=1)
+    day -= dt.timedelta(days=(day.weekday() - weekday) % 7)
+    return day
+
+
+def load_market_closures(path=None):
+    path = pathlib.Path(path) if path else MARKET_CLOSURES_PATH
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def cibolo_closed_dates(year, closures=None):
+    """Return Cibolo Farmers Market closure dates for one calendar year."""
+    payload = closures if closures is not None else load_market_closures()
+    cfg = payload.get("cibolo_farmers_market_at_herff_farm") or payload
+    closed = set()
+    for raw in cfg.get("closed_dates") or []:
+        try:
+            day = dt.date.fromisoformat(str(raw))
+        except ValueError:
+            continue
+        if day.year == year:
+            closed.add(day)
+    rules = cfg.get("rules") or {}
+    first_n = int(rules.get("first_saturdays_of_year") or 0)
+    last_n = int(rules.get("last_saturdays_of_year") or 0)
+    for n in range(1, first_n + 1):
+        closed.add(_nth_weekday(year, 1, 5, n))
+    last_sat = _last_weekday(year, 12, 5)
+    for n in range(last_n):
+        closed.add(last_sat - dt.timedelta(weeks=n))
+    if rules.get("saturday_after_thanksgiving"):
+        thanksgiving = _nth_weekday(year, 11, 3, 4)
+        closed.add(thanksgiving + dt.timedelta(days=2))
+    if rules.get("july_4_when_saturday"):
+        july4 = dt.date(year, 7, 4)
+        if july4.weekday() == 5:
+            closed.add(july4)
+    if rules.get("october_3_when_saturday"):
+        oct3 = dt.date(year, 10, 3)
+        if oct3.weekday() == 5:
+            closed.add(oct3)
+    return closed
+
+
+def is_cibolo_closed(day, closures=None):
+    if isinstance(day, str):
+        day = dt.date.fromisoformat(day)
+    return day in cibolo_closed_dates(day.year, closures=closures)
+
+
+def _is_cibolo_market_listing(title, location=""):
+    title = unescape(title or "")
+    location = unescape(location or "")
+    blob = "%s %s" % (title, location)
+    if CIBOLO_SKIP_RE.search(title):
+        return False
+    if BOERNE_FM_TITLE_RE.search(title) or "market days" in title.lower():
+        return False
+    if CIBOLO_TITLE_RE.search(title):
+        return True
+    if re.search(r"\bfarmers\s+market\b", title, re.I) and "herff" in blob.lower():
+        return True
+    return False
+
+
+def _is_boerne_fm_listing(title, location=""):
+    title = unescape(title or "")
+    location = unescape(location or "")
+    if CIBOLO_TITLE_RE.search(title) or "herff" in ("%s %s" % (title, location)).lower():
+        return False
+    if "market days" in title.lower():
+        return False
+    return bool(BOERNE_FM_TITLE_RE.search(title))
+
+
+def _market_row(date, venue, area, act, time, ticket, source):
+    return event_row(date, venue, area, "Festival/Market", act, time, ticket, source, "Free")
+
+
+def parse_cibolo_ical(text, today=None, closures=None):
+    today, end = _window_bounds(today)
+    rows = []
+    seen = set()
+    for ev in parse_ical(text):
+        title = ev.get("summary") or ""
+        if not _is_cibolo_market_listing(title, ev.get("location") or ""):
+            continue
+        day = ev["start"].date()
+        if day < today or day > end or day.weekday() != 5:
+            continue
+        if is_cibolo_closed(day, closures=closures):
+            continue
+        key = day.isoformat()
+        if key in seen:
+            continue
+        seen.add(key)
+        rows.append(_market_row(
+            key, CIBOLO_VENUE, CIBOLO_AREA, "Farmers Market at Herff Farm",
+            CIBOLO_TIME, ev.get("url") or CIBOLO_SERIES_HTML, CIBOLO_SERIES_HTML,
+        ))
+    return rows
+
+
+def parse_cibolo_html(html, today=None, closures=None):
+    today, end = _window_bounds(today)
+    cfg = {
+        "venue": CIBOLO_VENUE,
+        "area": CIBOLO_AREA,
+        "category": "Festival/Market",
+        "url": CIBOLO_SERIES_HTML,
+        "html_fallback": CIBOLO_SERIES_HTML,
+    }
+    rows = []
+    seen = set()
+    for raw in parse_boernelife_jsonld(html, cfg):
+        if not _is_cibolo_market_listing(raw.get("act") or ""):
+            continue
+        day = dt.date.fromisoformat(raw["date"])
+        if day < today or day > end or day.weekday() != 5:
+            continue
+        if is_cibolo_closed(day, closures=closures):
+            continue
+        if raw["date"] in seen:
+            continue
+        seen.add(raw["date"])
+        rows.append(_market_row(
+            raw["date"], CIBOLO_VENUE, CIBOLO_AREA, "Farmers Market at Herff Farm",
+            CIBOLO_TIME, raw.get("ticket") or CIBOLO_SERIES_HTML, CIBOLO_SERIES_HTML,
+        ))
+    return rows
+
+
+def generate_cibolo_saturdays(today=None, closures=None, skip_dates=None):
+    today, end = _window_bounds(today)
+    skip = set(skip_dates or [])
+    rows = []
+    for day in _saturdays_in_window(today, end):
+        if is_cibolo_closed(day, closures=closures):
+            continue
+        if day.isoformat() in skip:
+            continue
+        rows.append(_market_row(
+            day.isoformat(), CIBOLO_VENUE, CIBOLO_AREA, "Farmers Market at Herff Farm",
+            CIBOLO_TIME, CIBOLO_WEBSITE, CIBOLO_WEBSITE,
+        ))
+    return rows
+
+
+def merge_cibolo_listings(scraped, today=None, closures=None):
+    """Keep scraped dates, fill gaps when listings are missing or sparse."""
+    today, end = _window_bounds(today)
+    scraped = [
+        row for row in scraped
+        if today.isoformat() <= row.get("date", "") <= end.isoformat()
+        and not is_cibolo_closed(row.get("date") or "", closures=closures)
+    ]
+    by_date = {}
+    for row in scraped:
+        by_date.setdefault(row["date"], row)
+    expected = [
+        day.isoformat()
+        for day in _saturdays_in_window(today, end)
+        if not is_cibolo_closed(day, closures=closures)
+    ]
+    sparse = (not by_date) or (expected and len(by_date) < max(1, (len(expected) + 1) // 2))
+    generated = []
+    if sparse:
+        generated = generate_cibolo_saturdays(
+            today=today, closures=closures, skip_dates=set(by_date)
+        )
+        for row in generated:
+            by_date.setdefault(row["date"], row)
+    rows = [by_date[key] for key in sorted(by_date)]
+    return rows, {
+        "scraped": len(scraped),
+        "generated": len(generated),
+        "sparse": sparse,
+    }
+
+
+def scrape_cibolo_farmers_market(today=None, ical_text=None, html=None, closures=None):
+    """Dated Boerne Life listings first; generate open Saturdays only when sparse."""
+    today = today or today_ct()
+    closures = closures if closures is not None else load_market_closures()
+    scraped = []
+    errors = []
+    if ical_text is not None:
+        scraped = parse_cibolo_ical(ical_text, today=today, closures=closures)
+    elif html is not None:
+        scraped = parse_cibolo_html(html, today=today, closures=closures)
+    else:
+        for url in (CIBOLO_SERIES_ICAL, CIBOLO_VENUE_ICAL):
+            try:
+                text = fetch_text(url, ua=UA_BOT, accept="text/calendar,text/html,*/*")
+                if "BEGIN:VCALENDAR" not in text:
+                    raise RuntimeError("iCal endpoint returned HTML")
+                scraped.extend(parse_cibolo_ical(text, today=today, closures=closures))
+            except Exception as e:
+                errors.append("%s: %s" % (url, e))
+        if not scraped:
+            for url in (CIBOLO_SERIES_HTML, CIBOLO_VENUE_HTML):
+                try:
+                    scraped.extend(parse_cibolo_html(
+                        fetch_text(url, ua=UA_BOT), today=today, closures=closures
+                    ))
+                except Exception as e:
+                    errors.append("%s: %s" % (url, e))
+        # Venue iCal currently lists storytime only; series feed is authoritative.
+        deduped = []
+        seen = set()
+        for row in scraped:
+            if row["date"] in seen:
+                continue
+            seen.add(row["date"])
+            deduped.append(row)
+        scraped = deduped
+    rows, counts = merge_cibolo_listings(scraped, today=today, closures=closures)
+    scraped_dates = {row["date"] for row in scraped}
+    scrape_cibolo_farmers_market.last_counts = counts
+    scrape_cibolo_farmers_market.last_scraped_dates = [row["date"] for row in scraped]
+    scrape_cibolo_farmers_market.last_generated_dates = [
+        row["date"] for row in rows if row["date"] not in scraped_dates
+    ]
+    if not rows and errors and ical_text is None and html is None:
+        raise RuntimeError("Cibolo Farmers Market sources failed: %s" % "; ".join(errors)[:280])
+    return rows
+
+
+scrape_cibolo_farmers_market.last_counts = None
+scrape_cibolo_farmers_market.last_scraped_dates = []
+scrape_cibolo_farmers_market.last_generated_dates = []
+
+
+def parse_boerne_fm_ical(text, today=None):
+    today, end = _window_bounds(today)
+    rows = []
+    seen = set()
+    for ev in parse_ical(text):
+        title = ev.get("summary") or ""
+        location = ev.get("location") or ""
+        if not _is_boerne_fm_listing(title, location):
+            continue
+        day = ev["start"].date()
+        if day < today or day > end or day.weekday() != 1:
+            continue
+        key = day.isoformat()
+        if key in seen:
+            continue
+        seen.add(key)
+        rows.append(_market_row(
+            key, BOERNE_FM_VENUE, BOERNE_FM_AREA, "Boerne Farmers Market",
+            BOERNE_FM_TIME, ev.get("url") or BOERNE_FM_HTML, BOERNE_FM_HTML,
+        ))
+    return rows
+
+
+def parse_boerne_fm_html(html, today=None):
+    today, end = _window_bounds(today)
+    cfg = {
+        "venue": BOERNE_FM_VENUE,
+        "area": BOERNE_FM_AREA,
+        "category": "Festival/Market",
+        "url": BOERNE_FM_HTML,
+        "html_fallback": BOERNE_FM_HTML,
+    }
+    rows = []
+    seen = set()
+    for raw in parse_boernelife_jsonld(html, cfg):
+        if not _is_boerne_fm_listing(raw.get("act") or ""):
+            continue
+        day = dt.date.fromisoformat(raw["date"])
+        if day < today or day > end or day.weekday() != 1:
+            continue
+        if raw["date"] in seen:
+            continue
+        seen.add(raw["date"])
+        rows.append(_market_row(
+            raw["date"], BOERNE_FM_VENUE, BOERNE_FM_AREA, "Boerne Farmers Market",
+            BOERNE_FM_TIME, raw.get("ticket") or BOERNE_FM_HTML, BOERNE_FM_HTML,
+        ))
+    return rows
+
+
+def generate_boerne_fm_tuesdays(today=None):
+    today, end = _window_bounds(today)
+    rows = []
+    for day in _tuesdays_in_window(today, end):
+        rows.append(_market_row(
+            day.isoformat(), BOERNE_FM_VENUE, BOERNE_FM_AREA, "Boerne Farmers Market",
+            BOERNE_FM_TIME, BOERNE_FM_WEBSITE, BOERNE_FM_WEBSITE,
+        ))
+    return rows
+
+
+def scrape_boerne_farmers_market(today=None, ical_text=None, html=None):
+    """Use dated Boerne Life listings; generate Tuesdays only when the source has none."""
+    today = today or today_ct()
+    scraped = []
+    errors = []
+    if ical_text is not None:
+        scraped = parse_boerne_fm_ical(ical_text, today=today)
+    elif html is not None:
+        scraped = parse_boerne_fm_html(html, today=today)
+    else:
+        try:
+            text = fetch_text(BOERNE_FM_ICAL, ua=UA_BOT, accept="text/calendar,text/html,*/*")
+            if "BEGIN:VCALENDAR" not in text:
+                raise RuntimeError("iCal endpoint returned HTML")
+            scraped = parse_boerne_fm_ical(text, today=today)
+        except Exception as e:
+            errors.append("ical: %s" % e)
+        if not scraped:
+            try:
+                scraped = parse_boerne_fm_html(fetch_text(BOERNE_FM_HTML, ua=UA_BOT), today=today)
+            except Exception as e:
+                errors.append("html: %s" % e)
+    generated = []
+    if not scraped:
+        generated = generate_boerne_fm_tuesdays(today=today)
+        rows = generated
+    else:
+        rows = scraped
+    scrape_boerne_farmers_market.last_counts = {
+        "scraped": len(scraped),
+        "generated": len(generated),
+    }
+    scrape_boerne_farmers_market.last_scraped_dates = [r["date"] for r in scraped]
+    scrape_boerne_farmers_market.last_generated_dates = [r["date"] for r in generated]
+    if not rows and errors and ical_text is None and html is None:
+        raise RuntimeError("Boerne Farmers Market sources failed: %s" % "; ".join(errors)[:280])
+    return rows
+
+
+scrape_boerne_farmers_market.last_counts = None
+scrape_boerne_farmers_market.last_scraped_dates = []
+scrape_boerne_farmers_market.last_generated_dates = []
+
+
+def load_market_schedules(path=None):
+    path = pathlib.Path(path) if path else MARKET_SCHEDULES_PATH
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _html_text(html):
+    text = re.sub(r"(?is)<script[^>]*>.*?</script>", " ", html or "")
+    text = re.sub(r"(?is)<style[^>]*>.*?</style>", " ", text)
+    text = re.sub(r"(?i)<br\s*/?>", "\n", text)
+    text = re.sub(r"<[^>]+>", " ", text)
+    return unescape(text)
+
+
+def _fetch_market_html(urls, ua=None):
+    errors = []
+    for url in urls:
+        try:
+            r = fetch_response(url, ua=ua or UA_CHROME)
+            text = r.text or ""
+            if looks_like_challenge(r.status_code, text) or r.status_code >= 400:
+                raise RuntimeError("blocked or unavailable (%s)" % r.status_code)
+            if text.strip():
+                return text
+        except Exception as e:
+            errors.append("%s: %s" % (url, e))
+        try:
+            r = fetch_impersonated(url)
+            text = r.text or ""
+            if looks_like_challenge(r.status_code, text) or r.status_code >= 400:
+                raise RuntimeError("blocked or unavailable (%s)" % r.status_code)
+            if text.strip():
+                return text
+        except Exception as e:
+            errors.append("%s impersonated: %s" % (url, e))
+    raise RuntimeError("; ".join(errors)[:280] or "market page unavailable")
+
+
+def _weekend_days(saturday):
+    return [saturday, saturday + dt.timedelta(days=1)]
+
+
+def full_weekends_in_month(year, month):
+    """Saturday-Sunday pairs where both days fall in the same month."""
+    day = dt.date(year, month, 1)
+    out = []
+    while day.month == month:
+        if day.weekday() == 5:
+            sunday = day + dt.timedelta(days=1)
+            if sunday.month == month:
+                out.append(day)
+        day += dt.timedelta(days=1)
+    return out
+
+
+def third_full_weekend_saturday(year, month):
+    weekends = full_weekends_in_month(year, month)
+    if len(weekends) < 3:
+        return None
+    return weekends[2]
+
+
+def first_full_weekend_saturday(year, month):
+    weekends = full_weekends_in_month(year, month)
+    return weekends[0] if weekends else None
+
+
+def _in_window_day(day, today, end):
+    return today <= day <= end
+
+
+def _stamp_counts(fn, scraped, generated, rows):
+    fn.last_counts = {"scraped": len(scraped), "generated": len(generated)}
+    fn.last_scraped_dates = [row["date"] for row in scraped]
+    fn.last_generated_dates = [row["date"] for row in generated]
+    return rows
+
+
+def parse_gruene_market_days(html, today=None):
+    today, end = _window_bounds(today)
+    text = _html_text(html)
+    rows = []
+    seen = set()
+    pattern = re.compile(
+        r"(January|February|March|April|May|June|July|August|September|October|November|December)"
+        r"\s+(\d{1,2})\s*(?:&|and|-|–)\s*(\d{1,2})",
+        re.I,
+    )
+    year_match = re.search(r"(20\d{2})\s+Dates", text, re.I)
+    default_year = int(year_match.group(1)) if year_match else today.year
+    for match in pattern.finditer(text):
+        month = MONTH_NAME_TO_NUM[match.group(1).lower()]
+        year = default_year
+        if month < today.month and default_year == today.year and today.month >= 11:
+            year = today.year + 1
+        try:
+            start = dt.date(year, month, int(match.group(2)))
+            finish = dt.date(year, month, int(match.group(3)))
+        except ValueError:
+            continue
+        for day in (start, finish):
+            if not _in_window_day(day, today, end) or day.isoformat() in seen:
+                continue
+            seen.add(day.isoformat())
+            label = "Gruene Market Days (%s)" % day.strftime("%A")
+            rows.append(_market_row(
+                day.isoformat(), GRUENE_MD_VENUE, GRUENE_MD_AREA, label,
+                "10am–5pm", GRUENE_MD_URL, GRUENE_MD_URL,
+            ))
+    rows.sort(key=lambda row: row["date"])
+    return rows
+
+
+def generate_gruene_market_days(today=None, schedules=None):
+    today, end = _window_bounds(today)
+    cfg = (schedules or load_market_schedules()).get("gruene_market_days") or {}
+    months = set(cfg.get("months_third_full_weekend") or [2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
+    skip = set(cfg.get("skip_months") or [1])
+    rows = []
+    for year in (today.year, today.year + 1):
+        for month in range(1, 13):
+            saturdays = []
+            if month in skip:
+                continue
+            if month in months:
+                sat = third_full_weekend_saturday(year, month)
+                if sat:
+                    saturdays.append(sat)
+            if month == 12 and cfg.get("december_first_weekend", True):
+                sat = first_full_weekend_saturday(year, 12)
+                if sat:
+                    saturdays.append(sat)
+            for sat in saturdays:
+                for day in _weekend_days(sat):
+                    if not _in_window_day(day, today, end):
+                        continue
+                    label = "Gruene Market Days (%s)" % day.strftime("%A")
+                    rows.append(_market_row(
+                        day.isoformat(), GRUENE_MD_VENUE, GRUENE_MD_AREA, label,
+                        cfg.get("time") or "10am–5pm", GRUENE_MD_URL, GRUENE_MD_URL,
+                    ))
+    rows.sort(key=lambda row: row["date"])
+    return rows
+
+
+def scrape_gruene_market_days(today=None, html=None, schedules=None):
+    today = today or today_ct()
+    schedules = schedules if schedules is not None else load_market_schedules()
+    scraped = []
+    generated = []
+    if html is not None:
+        scraped = parse_gruene_market_days(html, today=today)
+    else:
+        try:
+            page = _fetch_market_html([GRUENE_MD_URL, GRUENE_MD_URL_WWW])
+            scraped = parse_gruene_market_days(page, today=today)
+        except Exception as e:
+            log("Gruene Market Days source failed (%s); using generated fallback" % e)
+            scraped = []
+    if scraped:
+        rows = scraped
+    else:
+        generated = generate_gruene_market_days(today=today, schedules=schedules)
+        rows = generated
+    return _stamp_counts(scrape_gruene_market_days, scraped, generated, rows)
+
+
+scrape_gruene_market_days.last_counts = None
+scrape_gruene_market_days.last_scraped_dates = []
+scrape_gruene_market_days.last_generated_dates = []
+
+
+def _fbg_rows_for_range(start, finish, today, end, source):
+    rows = []
+    day = start
+    while day <= finish:
+        if _in_window_day(day, today, end):
+            time = "9am–4pm" if day.weekday() == 6 else "9am–5pm"
+            label = "Fredericksburg Trade Days (%s)" % day.strftime("%A")
+            rows.append(_market_row(
+                day.isoformat(), FBG_TD_VENUE, FBG_TD_AREA, label, time, source, source,
+            ))
+        day += dt.timedelta(days=1)
+    return rows
+
+
+def parse_fbg_trade_days(html, today=None):
+    today, end = _window_bounds(today)
+    text = _html_text(html)
+    year_match = re.search(r"(20\d{2})\s+Dates", text, re.I)
+    if not year_match:
+        return []
+    year = int(year_match.group(1))
+    rows = []
+    seen = set()
+    pattern = re.compile(
+        r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+"
+        r"(\d{1,2})\s*[-–]\s*(\d{1,2})\b",
+        re.I,
+    )
+    section = text[year_match.end():]
+    for match in pattern.finditer(section):
+        month = MONTH_NAME_TO_NUM[match.group(1)[:3].lower()]
+        try:
+            start = dt.date(year, month, int(match.group(2)))
+            finish = dt.date(year, month, int(match.group(3)))
+        except ValueError:
+            continue
+        if finish < start:
+            continue
+        for row in _fbg_rows_for_range(start, finish, today, end, FBG_TD_URL):
+            if row["date"] in seen:
+                continue
+            seen.add(row["date"])
+            rows.append(row)
+    rows.sort(key=lambda row: row["date"])
+    return rows
+
+
+def generate_fbg_trade_days(today=None, schedules=None):
+    today, end = _window_bounds(today)
+    rows = []
+    seen = set()
+    for year in (today.year, today.year + 1):
+        saturdays = []
+        for month in range(1, 13):
+            saturdays.append(_nth_weekday(year, month, 5, 3))
+        thanksgiving = _nth_weekday(year, 11, 3, 4)
+        after = thanksgiving + dt.timedelta(days=2)
+        # Weekend after Thanksgiving runs Friday-Sunday; Saturday is the day after Friday.
+        friday = thanksgiving + dt.timedelta(days=1)
+        saturdays.append(friday + dt.timedelta(days=1))
+        for sat in saturdays:
+            start = sat - dt.timedelta(days=1)
+            finish = sat + dt.timedelta(days=1)
+            for row in _fbg_rows_for_range(start, finish, today, end, FBG_TD_URL):
+                if row["date"] in seen:
+                    continue
+                seen.add(row["date"])
+                rows.append(row)
+    rows.sort(key=lambda row: row["date"])
+    return rows
+
+
+def scrape_fbg_trade_days(today=None, html=None, schedules=None):
+    today = today or today_ct()
+    scraped = []
+    generated = []
+    if html is not None:
+        scraped = parse_fbg_trade_days(html, today=today)
+    else:
+        try:
+            scraped = parse_fbg_trade_days(_fetch_market_html([FBG_TD_URL, FBG_TD_URL + "/"]), today=today)
+        except Exception as e:
+            log("Fredericksburg Trade Days source failed (%s); using generated fallback" % e)
+            scraped = []
+    if scraped:
+        rows = scraped
+    else:
+        generated = generate_fbg_trade_days(today=today, schedules=schedules)
+        rows = generated
+    return _stamp_counts(scrape_fbg_trade_days, scraped, generated, rows)
+
+
+scrape_fbg_trade_days.last_counts = None
+scrape_fbg_trade_days.last_scraped_dates = []
+scrape_fbg_trade_days.last_generated_dates = []
+
+
+def generate_nb_farmers_market(today=None, schedules=None):
+    today, end = _window_bounds(today)
+    cfg = (schedules or load_market_schedules()).get("new_braunfels_farmers_market") or {}
+    rows = []
+    for day in _saturdays_in_window(today, end):
+        rows.append(_market_row(
+            day.isoformat(), NB_FM_VENUE, NB_FM_AREA, "New Braunfels Farmers Market",
+            cfg.get("time") or "9am–1pm", NB_FM_URL, NB_FM_URL,
+        ))
+    return rows
+
+
+def parse_nb_holiday_markets(html, today=None):
+    today, end = _window_bounds(today)
+    text = _html_text(html)
+    rows = []
+    seen = set()
+    pattern = re.compile(
+        r"(\d{1,2})/(\d{1,2})/(\d{2,4})\s*[-–]\s*[^N]{0,40}NBFM Holiday Market",
+        re.I,
+    )
+    for match in pattern.finditer(text):
+        month, day, year = int(match.group(1)), int(match.group(2)), int(match.group(3))
+        if year < 100:
+            year += 2000
+        try:
+            when = dt.date(year, month, day)
+        except ValueError:
+            continue
+        if not _in_window_day(when, today, end) or when.isoformat() in seen:
+            continue
+        seen.add(when.isoformat())
+        rows.append(_market_row(
+            when.isoformat(), NB_FM_VENUE, NB_FM_AREA, "NBFM Holiday Market",
+            "5pm–9pm", NB_FM_EVENTS_URL, NB_FM_EVENTS_URL,
+        ))
+    return rows
+
+
+def scrape_nb_farmers_market(today=None, events_html=None, schedules=None):
+    today = today or today_ct()
+    generated = generate_nb_farmers_market(today=today, schedules=schedules)
+    scraped = []
+    html = events_html
+    if html is None:
+        try:
+            html = _fetch_market_html([NB_FM_EVENTS_URL, "https://www.nbfarmersmarket.com/events-2"])
+        except Exception as e:
+            log("New Braunfels holiday market page failed (%s); skipping holiday nights" % e)
+            html = ""
+    if html:
+        scraped = parse_nb_holiday_markets(html, today=today)
+    rows = generated + scraped
+    rows.sort(key=lambda row: (row["date"], row["act"]))
+    # Saturday markets are generated because the site publishes no dated Saturday list.
+    return _stamp_counts(scrape_nb_farmers_market, scraped, generated, rows)
+
+
+scrape_nb_farmers_market.last_counts = None
+scrape_nb_farmers_market.last_scraped_dates = []
+scrape_nb_farmers_market.last_generated_dates = []
+
+
+def parse_helotes_marketplace(html, today=None):
+    today, end = _window_bounds(today)
+    text = _html_text(html)
+    rows = []
+    canceled = set()
+    seen = set()
+    month_heads = list(re.finditer(
+        r"\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(20\d{2})\b",
+        text,
+        re.I,
+    ))
+    for index, match in enumerate(month_heads):
+        month = MONTH_NAME_TO_NUM[match.group(1).lower()]
+        year = int(match.group(2))
+        stop = month_heads[index + 1].start() if index + 1 < len(month_heads) else len(text)
+        chunk = text[match.end():stop]
+        if re.search(r"\bcanceled\b", chunk, re.I):
+            canceled.add((year, month))
+            continue
+        date_match = re.search(
+            r"Saturday,\s+(January|February|March|April|May|June|July|August|September|October|November|December)"
+            r"\s+(\d{1,2})",
+            chunk,
+            re.I,
+        )
+        if not date_match:
+            continue
+        try:
+            day = dt.date(year, month, int(date_match.group(2)))
+        except ValueError:
+            continue
+        if not _in_window_day(day, today, end) or day.isoformat() in seen:
+            continue
+        seen.add(day.isoformat())
+        rows.append(_market_row(
+            day.isoformat(), HELOTES_MP_VENUE, HELOTES_MP_AREA, "Helotes MarketPlace",
+            "9am–3pm", HELOTES_MP_URL, HELOTES_MP_URL,
+        ))
+    return rows, canceled
+
+
+def generate_helotes_marketplace(today=None, schedules=None, skip_months=None, skip_dates=None):
+    today, end = _window_bounds(today)
+    cfg = (schedules or load_market_schedules()).get("helotes_marketplace") or {}
+    skip_months = set(skip_months or [])
+    skip_dates = set(skip_dates or [])
+    generated_skips = cfg.get("generated_skip_months") or {}
+    rows = []
+    for year in (today.year, today.year + 1):
+        year_skips = set(generated_skips.get(str(year)) or [])
+        for month in range(1, 13):
+            if (year, month) in skip_months or month in year_skips:
+                continue
+            day = _nth_weekday(year, month, 5, 1)
+            if not _in_window_day(day, today, end) or day.isoformat() in skip_dates:
+                continue
+            rows.append(_market_row(
+                day.isoformat(), HELOTES_MP_VENUE, HELOTES_MP_AREA, "Helotes MarketPlace",
+                cfg.get("time") or "9am–3pm", HELOTES_MP_URL, HELOTES_MP_URL,
+            ))
+    return rows
+
+
+def scrape_helotes_marketplace(today=None, html=None, schedules=None):
+    today = today or today_ct()
+    schedules = schedules if schedules is not None else load_market_schedules()
+    scraped = []
+    canceled = set()
+    if html is None:
+        try:
+            html = _fetch_market_html([HELOTES_MP_URL, "https://www.helotesmarketplace.com/schedule/"])
+        except Exception as e:
+            log("Helotes MarketPlace source failed (%s); generating first Saturdays" % e)
+            html = ""
+    if html:
+        scraped, canceled = parse_helotes_marketplace(html, today=today)
+    scraped_months = set(canceled)
+    if html:
+        text = _html_text(html)
+        month_heads = list(re.finditer(
+            r"\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(20\d{2})\b",
+            text,
+            re.I,
+        ))
+        for index, match in enumerate(month_heads):
+            month = MONTH_NAME_TO_NUM[match.group(1).lower()]
+            year = int(match.group(2))
+            stop = month_heads[index + 1].start() if index + 1 < len(month_heads) else len(text)
+            chunk = text[match.end():stop]
+            if re.search(r"Saturday,\s+", chunk, re.I) or re.search(r"\bcanceled\b", chunk, re.I):
+                scraped_months.add((year, month))
+    generated = []
+    for row in generate_helotes_marketplace(today=today, schedules=schedules, skip_months=canceled):
+        day = dt.date.fromisoformat(row["date"])
+        if (day.year, day.month) in scraped_months:
+            continue
+        generated.append(row)
+    by_date = {row["date"]: row for row in generated}
+    for row in scraped:
+        by_date[row["date"]] = row
+    rows = [by_date[key] for key in sorted(by_date)]
+    return _stamp_counts(scrape_helotes_marketplace, scraped, generated, rows)
+
+
+scrape_helotes_marketplace.last_counts = None
+scrape_helotes_marketplace.last_scraped_dates = []
+scrape_helotes_marketplace.last_generated_dates = []
+
+
+def parse_bandera_market_days(html, today=None, schedules=None):
+    today, end = _window_bounds(today)
+    text = _html_text(html)
+    cfg = (schedules or load_market_schedules()).get("bandera_market_days") or {}
+    jubilee = set(cfg.get("jubilee_dates") or [])
+    rows = []
+    seen = set()
+    section = text
+    marker = re.search(r"Coming in (20\d{2})| (20\d{2}) Market Schedule", text, re.I)
+    # Prefer the latest posted year block when both 2026 and 2027 appear.
+    year_blocks = list(re.finditer(r"(?:Coming in|Market Schedule)\s*(20\d{2})|(20\d{2})\s+Market Schedule", text, re.I))
+    if "Coming in 2027" in text or "2027" in text:
+        idx = text.find("Coming in 2027")
+        if idx < 0:
+            idx = text.find("2027")
+        section = text[idx:]
+    for match in re.finditer(
+        r"(January|February|March|April|May|June|July|August|September|October|November|December)"
+        r"\s+(\d{1,2}),\s+(20\d{2})",
+        section,
+        re.I,
+    ):
+        month = MONTH_NAME_TO_NUM[match.group(1).lower()]
+        try:
+            day = dt.date(int(match.group(3)), month, int(match.group(2)))
+        except ValueError:
+            continue
+        if day.isoformat() in seen:
+            continue
+        seen.add(day.isoformat())
+        if not _in_window_day(day, today, end):
+            continue
+        label = "Bandera Christmas Jubilee" if day.isoformat() in jubilee or day.month == 12 else "Bandera Market Days"
+        rows.append(_market_row(
+            day.isoformat(), BANDERA_MD_VENUE, BANDERA_MD_AREA, label,
+            cfg.get("time") or "9am–4pm", BANDERA_MD_URL, BANDERA_MD_URL,
+        ))
+    rows.sort(key=lambda row: row["date"])
+    return rows
+
+
+def seed_bandera_market_days(today=None, schedules=None):
+    today, end = _window_bounds(today)
+    cfg = (schedules or load_market_schedules()).get("bandera_market_days") or {}
+    jubilee = set(cfg.get("jubilee_dates") or [])
+    rows = []
+    for raw in cfg.get("seed_dates") or []:
+        day = dt.date.fromisoformat(raw)
+        if not _in_window_day(day, today, end):
+            continue
+        label = "Bandera Christmas Jubilee" if raw in jubilee else "Bandera Market Days"
+        rows.append(_market_row(
+            raw, BANDERA_MD_VENUE, BANDERA_MD_AREA, label,
+            cfg.get("time") or "9am–4pm", BANDERA_MD_URL, BANDERA_MD_URL,
+        ))
+    return rows
+
+
+def scrape_bandera_market_days(today=None, html=None, schedules=None):
+    today = today or today_ct()
+    schedules = schedules if schedules is not None else load_market_schedules()
+    scraped = []
+    generated = []
+    if html is None:
+        try:
+            html = _fetch_market_html([BANDERA_MD_URL])
+        except Exception as e:
+            log("Bandera Market Days source failed (%s); using posted seed dates" % e)
+            html = ""
+    if html:
+        scraped = parse_bandera_market_days(html, today=today, schedules=schedules)
+        # Parsing succeeded if the page contained the known 2027 dates, even when none fall in-window.
+        parsed_any = bool(re.search(r"March\s+6,\s+2027", _html_text(html)))
+    else:
+        parsed_any = False
+    if parsed_any:
+        rows = scraped
+    else:
+        generated = seed_bandera_market_days(today=today, schedules=schedules)
+        rows = generated
+    return _stamp_counts(scrape_bandera_market_days, scraped if parsed_any else [], generated, rows)
+
+
+scrape_bandera_market_days.last_counts = None
+scrape_bandera_market_days.last_scraped_dates = []
+scrape_bandera_market_days.last_generated_dates = []
 
 
 def _parse_month_day_year(label):
@@ -2977,6 +3941,13 @@ def collect(prev_events=None, prev_health=None):
         (["Tapatio Springs Resort"], scrape_tapatio),
         (["Cave Without a Name"], scrape_cave),
         (["Boerne Market Days"], scrape_market_days),
+        ([CIBOLO_VENUE], scrape_cibolo_farmers_market),
+        ([BOERNE_FM_VENUE], scrape_boerne_farmers_market),
+        ([GRUENE_MD_VENUE], scrape_gruene_market_days),
+        ([NB_FM_VENUE], scrape_nb_farmers_market),
+        ([FBG_TD_VENUE], scrape_fbg_trade_days),
+        ([HELOTES_MP_VENUE], scrape_helotes_marketplace),
+        ([BANDERA_MD_VENUE], scrape_bandera_market_days),
         (["11th Street Cowboy Bar"], scrape_11th_street),
         (["Flying L Ranch Resort — Wild West Bar & Grill"], scrape_flying_l),
         ([LUCKENBACH_VENUE], scrape_luckenbach),

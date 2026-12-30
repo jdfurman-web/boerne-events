@@ -1,0 +1,61 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//The Boerne Life - ECPv6.18.6//NONSGML v1.0//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VTIMEZONE
+TZID:America/Chicago
+BEGIN:STANDARD
+TZOFFSETFROM:-0500
+TZOFFSETTO:-0600
+TZNAME:CST
+DTSTART:20261101T070000
+END:STANDARD
+BEGIN:DAYLIGHT
+TZOFFSETFROM:-0600
+TZOFFSETTO:-0500
+TZNAME:CDT
+DTSTART:20270314T080000
+END:DAYLIGHT
+END:VTIMEZONE
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20261229T160000
+DTEND;TZID=America/Chicago:20261229T190000
+SUMMARY:Boerne Farmers Market
+DESCRIPTION:The Boerne Farmers Market is a hub for locally-sourced produce\, artisan goods\, and prepared foods.
+URL:https://theboernelife.com/events/boerne-farmers-market-2-2-3-3/2026-12-29/
+LOCATION:Boerne Farmers’ Market\, 157 S Main St\, Boerne\, TX\, 78006\, United States
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270105T160000
+DTEND;TZID=America/Chicago:20270105T190000
+SUMMARY:Boerne Farmers Market
+DESCRIPTION:Older listing still carrying the previous City Hall address.
+URL:https://theboernelife.com/events/boerne-farmers-market/2027-01-05/
+LOCATION:Boerne Farmers’ Market\, 100 N Main St\, Boerne\, TX\, 78006\, United States
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270112T160000
+DTEND;TZID=America/Chicago:20270112T190000
+SUMMARY:Boerne Farmers Market
+DESCRIPTION:Older listing still carrying the previous Blanco Road address.
+URL:https://theboernelife.com/events/boerne-farmers-market/2027-01-12/
+LOCATION:Boerne Farmers’ Market\, 402 E Blanco Rd\, Boerne\, TX\, 78006\, United States
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270116T090000
+DTEND;TZID=America/Chicago:20270116T130000
+SUMMARY:Farmers Market at Herff Farm
+DESCRIPTION:Herff Farm listing that must not be assigned to the midweek market.
+URL:https://theboernelife.com/events/farmers-market-at-herff-farm/2027-01-16/
+LOCATION:Herff Farm\, 33 Herff Rd\, Boerne\, TX\, 78006\, United States
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270117T100000
+DTEND;TZID=America/Chicago:20270117T160000
+SUMMARY:Boerne Market Days (Sunday)
+DESCRIPTION:Market Days listing that must stay on its own venue.
+URL:https://boernemarketdays.com/
+LOCATION:100 N Main St\, Boerne\, TX\, 78006\, United States
+END:VEVENT
+END:VCALENDAR

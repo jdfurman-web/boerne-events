@@ -1,0 +1,23 @@
+{
+  "cibolo_farmers_market_at_herff_farm": {
+    "venue": "Cibolo Farmers Market at Herff Farm",
+    "source": "https://www.cibolo.org/farmers-market",
+    "notes": "Closed Jul 4, Oct 3, Nov 28, Dec 19, Dec 26, Jan 2, and Jan 9. Rule of thumb: closed the last 2 and first 2 Saturdays of the year, plus the Saturday after Thanksgiving. Reopens Saturday, January 16, 2027.",
+    "closed_dates": [
+      "2026-07-04",
+      "2026-10-03",
+      "2026-11-28",
+      "2026-12-19",
+      "2026-12-26",
+      "2027-01-02",
+      "2027-01-09"
+    ],
+    "rules": {
+      "first_saturdays_of_year": 2,
+      "last_saturdays_of_year": 2,
+      "saturday_after_thanksgiving": true,
+      "july_4_when_saturday": true,
+      "october_3_when_saturday": true
+    }
+  }
+}

@@ -91,10 +91,13 @@ def test_venues_grouped_in_nav_town_order(client):
 def test_venues_sorted_alphabetically_ignoring_the(client):
     html = client.get("/venues").text
     bandera = unescape(_section_html(html, "bandera"))
-    names = _venue_names(bandera)
+    music_html, market_html = bandera.split("Markets & shopping", 1)
+    names = _venue_names(music_html)
     assert names == sorted(names, key=catalog.venue_sort_name)
     assert names.index("The Longhorn at Way Back Texas") < names.index("Wildhorse Saloon")
     assert names.index("First National Ice Haus") < names.index("The Longhorn at Way Back Texas")
+    assert _venue_names(market_html) == ["Bandera Market Days"]
+    assert "Bandera Market Days" not in music_html
 
     north = unescape(_section_html(html, "north-sa"))
     north_names = _venue_names(north)
@@ -133,8 +136,44 @@ def test_markets_follow_music_rooms_in_town(client):
     assert "Markets & shopping" in boerne
     music_html, market_html = boerne.split("Markets & shopping", 1)
     assert "Boerne Market Days" not in music_html
-    assert _venue_names(market_html) == ["Boerne Market Days"]
+    assert "Cibolo Farmers Market at Herff Farm" not in music_html
+    assert "Boerne Farmers Market" not in music_html
+    assert _venue_names(market_html) == [
+        "Boerne Farmers Market",
+        "Boerne Market Days",
+        "Cibolo Farmers Market at Herff Farm",
+    ]
     assert "The Pearl" not in market_html
+    assert "33 Herff Rd, Boerne, TX 78006" in market_html
+    assert "157 S Main St, Boerne, TX 78006" in market_html
+    assert "https://www.cibolo.org/farmers-market" in market_html
+    assert "https://www.boernefm.com" in market_html
+
+    gruene = unescape(_section_html(html, "gruene-new-braunfels"))
+    assert "Markets & shopping" in gruene
+    gruene_music, gruene_markets = gruene.split("Markets & shopping", 1)
+    assert "Gruene Market Days" not in gruene_music
+    assert "New Braunfels Farmers Market" not in gruene_music
+    assert _venue_names(gruene_markets) == ["Gruene Market Days", "New Braunfels Farmers Market"]
+    assert "1720 Hunter Rd, New Braunfels, TX 78130" in gruene_markets
+    assert "186 S Castell Ave, New Braunfels, TX 78130" in gruene_markets
+
+    fredericksburg = unescape(_section_html(html, "fredericksburg"))
+    assert "Markets & shopping" in fredericksburg
+    fbg_music, fbg_markets = fredericksburg.split("Markets & shopping", 1)
+    assert "Fredericksburg Trade Days" not in fbg_music
+    assert _venue_names(fbg_markets) == ["Fredericksburg Trade Days"]
+    assert "355 Sunday Farms Ln, Fredericksburg, TX 78624" in fbg_markets
+
+    helotes = unescape(_section_html(html, "helotes"))
+    assert "Markets & shopping" in helotes
+    helotes_music, helotes_markets = helotes.split("Markets & shopping", 1)
+    assert "Helotes MarketPlace" not in helotes_music
+    assert _venue_names(helotes_markets) == ["Helotes MarketPlace"]
+    assert "14392 Riggs Rd, Helotes, TX 78023" in helotes_markets
+
+    bandera_markets = unescape(_section_html(html, "bandera")).split("Markets & shopping", 1)[1]
+    assert "500 Main St, Bandera, TX 78003" in bandera_markets
 
     north = unescape(_section_html(html, "north-sa"))
     assert "Markets & shopping" not in north
@@ -175,8 +214,8 @@ def test_venues_jsonld_matches_page_order(client):
     item_list = next(block for block in blocks if block.get("@type") == "ItemList")
     jsonld_names = [entry["item"]["name"] for entry in item_list["itemListElement"]]
     assert page_names == jsonld_names
-    assert len(page_names) == 32
-    assert item_list["numberOfItems"] == 32
+    assert len(page_names) == 39
+    assert item_list["numberOfItems"] == 39
     assert "The Dodging Duck Brewhaus" in page_names
     description = seo.VENUES_DESCRIPTION.lower()
     assert "by town" in description
