@@ -430,9 +430,12 @@ def event_jsonld(event: dict, *, page_url: str, description: str, image_url: str
     if matched is not None:
         payload["performer"] = matched
     ticket_url = catalog.safe_http_url(event.get("ticket") or "")
+    ended = catalog.event_is_ended(event)
     offer = {
         "@type": "Offer",
-        "availability": "https://schema.org/InStock",
+        "availability": (
+            "https://schema.org/Discontinued" if ended else "https://schema.org/InStock"
+        ),
         "url": ticket_url or page_url,
         "priceCurrency": "USD",
     }

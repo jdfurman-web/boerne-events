@@ -462,6 +462,8 @@ h2 { font-size: clamp(24px, 3vw, 34px); margin: 0 0 8px; }
 }
 
 .promo, .event-page, .form-wrap, .admin-block { padding: 18px 0 28px; }
+.ended-kicker { color: var(--rust); }
+.ended-note { margin: 0 0 16px; }
 .promo {
   display: flex;
   justify-content: space-between;

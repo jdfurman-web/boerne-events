@@ -64,8 +64,13 @@ def today_ct():
     return dt.datetime.now(CT).date()
 
 
+APOSTROPHE_RE = re.compile(r"[''`´’‘‛]")
+
+
 def slugify(value: str) -> str:
     text = unicodedata.normalize("NFKD", str(value or ""))
+    # Drop apostrophes so "Year's" and "Years" issue the same slug.
+    text = APOSTROPHE_RE.sub("", text)
     text = text.encode("ascii", "ignore").decode("ascii")
     text = re.sub(r"[^a-zA-Z0-9]+", "-", text.lower()).strip("-")
     return text or "event"
@@ -81,6 +86,67 @@ def event_slug(date: str, venue: str, act: str, used: set[str] | None = None) ->
         n += 1
     used.add(slug)
     return slug
+
+
+def normalize_artist_name(name: str) -> str:
+    """Normalize act titles so 'Bo Phillips' and 'Bo Phillips Band' compare equal."""
+    text = unicodedata.normalize("NFKD", str(name or ""))
+    text = APOSTROPHE_RE.sub("", text)
+    text = text.encode("ascii", "ignore").decode("ascii").lower()
+    text = text.replace("&", " and ")
+    text = re.sub(r"[^a-z0-9]+", " ", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    text = re.sub(r"\s+and\s+the\s+.*$", "", text)
+    text = re.sub(r"\s+band$", "", text)
+    return text.strip()
+
+
+def event_start_key(event: dict) -> tuple:
+    parsed = parse_event_time(event.get("time") or "")
+    return parsed if parsed else ("", "")
+
+
+def events_are_duplicates(left: dict, right: dict) -> bool:
+    if (left.get("date") or "") != (right.get("date") or ""):
+        return False
+    if (left.get("venue") or "") != (right.get("venue") or ""):
+        return False
+    if event_start_key(left) != event_start_key(right):
+        return False
+    left_name = normalize_artist_name(left.get("act") or "")
+    right_name = normalize_artist_name(right.get("act") or "")
+    return bool(left_name) and left_name == right_name
+
+
+def event_richness(event: dict) -> tuple:
+    ticket = (event.get("ticket") or "").strip()
+    source = (event.get("source") or "").strip()
+    return (
+        1 if (event.get("time") or "").strip() else 0,
+        1 if ticket else 0,
+        1 if ticket and ticket != source else 0,
+        1 if (event.get("price") or "").strip() else 0,
+        len(event.get("description") or ""),
+        len(event.get("act") or ""),
+    )
+
+
+def merge_duplicate_events(primary: dict, secondary: dict) -> dict:
+    winner = dict(primary)
+    for field in ("time", "ticket", "source", "price", "description", "category", "area", "group"):
+        if not (winner.get(field) or "").strip() and (secondary.get(field) or "").strip():
+            winner[field] = secondary[field]
+    if len(secondary.get("act") or "") > len(winner.get("act") or ""):
+        winner["act"] = secondary["act"]
+    return winner
+
+
+def event_is_ended(event: dict, today: dt.date | None = None) -> bool:
+    today = today or today_ct()
+    if (event.get("status") or "") == "ended":
+        return True
+    date = event.get("date") or ""
+    return bool(date) and date < today.isoformat()
 
 
 def town_for(event: dict) -> str:
