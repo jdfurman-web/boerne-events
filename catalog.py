@@ -64,8 +64,13 @@ def today_ct():
     return dt.datetime.now(CT).date()
 
 
+APOSTROPHE_RE = re.compile(r"[''`´’‘‛]")
+
+
 def slugify(value: str) -> str:
     text = unicodedata.normalize("NFKD", str(value or ""))
+    # Drop apostrophes so "Year's" and "Years" issue the same slug.
+    text = APOSTROPHE_RE.sub("", text)
     text = text.encode("ascii", "ignore").decode("ascii")
     text = re.sub(r"[^a-zA-Z0-9]+", "-", text.lower()).strip("-")
     return text or "event"
@@ -81,6 +86,102 @@ def event_slug(date: str, venue: str, act: str, used: set[str] | None = None) ->
         n += 1
     used.add(slug)
     return slug
+
+
+def normalize_artist_name(name: str) -> str:
+    """Normalize act titles so 'Bo Phillips' and 'Bo Phillips Band' compare equal."""
+    text = unicodedata.normalize("NFKD", str(name or ""))
+    text = APOSTROPHE_RE.sub("", text)
+    text = text.encode("ascii", "ignore").decode("ascii").lower()
+    text = text.replace("&", " and ")
+    text = re.sub(r"[^a-z0-9]+", " ", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    text = re.sub(r"\s+and\s+the\s+.*$", "", text)
+    text = re.sub(r"\s+band$", "", text)
+    return text.strip()
+
+
+def event_start_key(event: dict) -> tuple:
+    parsed = parse_event_time(event.get("time") or "")
+    return parsed if parsed else ("", "")
+
+
+def events_are_duplicates(left: dict, right: dict) -> bool:
+    if (left.get("date") or "") != (right.get("date") or ""):
+        return False
+    if (left.get("venue") or "") != (right.get("venue") or ""):
+        return False
+    if event_start_key(left) != event_start_key(right):
+        return False
+    left_name = normalize_artist_name(left.get("act") or "")
+    right_name = normalize_artist_name(right.get("act") or "")
+    return bool(left_name) and left_name == right_name
+
+
+def event_richness(event: dict) -> tuple:
+    ticket = (event.get("ticket") or "").strip()
+    source = (event.get("source") or "").strip()
+    return (
+        1 if (event.get("time") or "").strip() else 0,
+        1 if ticket else 0,
+        1 if ticket and ticket != source else 0,
+        1 if (event.get("price") or "").strip() else 0,
+        len(event.get("description") or ""),
+        len(event.get("act") or ""),
+    )
+
+
+def merge_duplicate_events(primary: dict, secondary: dict) -> dict:
+    winner = dict(primary)
+    for field in ("time", "ticket", "source", "price", "description", "category", "area", "group"):
+        if not (winner.get(field) or "").strip() and (secondary.get(field) or "").strip():
+            winner[field] = secondary[field]
+    if len(secondary.get("act") or "") > len(winner.get("act") or ""):
+        winner["act"] = secondary["act"]
+    return winner
+
+
+def event_is_ended(event: dict, today: dt.date | None = None) -> bool:
+    today = today or today_ct()
+    if (event.get("status") or "") == "ended":
+        return True
+    date = event.get("date") or ""
+    return bool(date) and date < today.isoformat()
+
+
+ENDED_INDEX_DAYS = 30
+
+
+def event_end_date(event: dict) -> dt.date | None:
+    """Chicago calendar end date: stored end date, overnight end clock, else start date."""
+    raw_end = (event.get("end_date") or event.get("endDate") or "").strip()
+    if raw_end:
+        try:
+            return dt.date.fromisoformat(raw_end[:10])
+        except ValueError:
+            pass
+    date_s = (event.get("date") or "").strip()
+    try:
+        day = dt.date.fromisoformat(date_s)
+    except ValueError:
+        return None
+    end_raw = (event.get("end_time") or event.get("endTime") or "").strip()
+    parsed_end = parse_event_time(end_raw) if end_raw else parse_event_end_time(event.get("time") or "")
+    start_parsed = parse_event_time(event.get("time") or "")
+    if parsed_end and start_parsed and parsed_end < start_parsed:
+        return day + dt.timedelta(days=1)
+    return day
+
+
+def event_ended_noindex(event: dict, today: dt.date | None = None) -> bool:
+    """Ended pages stay indexable for 30 Chicago days after the end/start date."""
+    today = today or today_ct()
+    if not event_is_ended(event, today):
+        return False
+    end = event_end_date(event)
+    if end is None:
+        return False
+    return (today - end).days > ENDED_INDEX_DAYS
 
 
 def town_for(event: dict) -> str:

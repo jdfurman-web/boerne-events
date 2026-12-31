@@ -479,6 +479,7 @@ async def lifespan(app: FastAPI):
     assets.ensure_assets()
     db.init_db()
     store.seed_if_empty()
+    store.mark_past_events_ended()
     after_data_change()
     start_scheduler()
     schedule_startup_refresh()
@@ -679,26 +680,44 @@ def events_json(request: Request):
     return JSONResponse(payload)
 
 
+def _event_slug_or_redirect(slug: str):
+    kind, payload = store.resolve_event_request(slug)
+    if kind == "redirect":
+        return RedirectResponse(payload, status_code=301)
+    if kind != "page" or not payload:
+        return None
+    return payload
+
+
 @app.get("/event/{slug}.ics")
 def event_ics(request: Request, slug: str):
-    event = store.event_by_slug(slug)
+    resolved = _event_slug_or_redirect(slug)
+    if isinstance(resolved, RedirectResponse):
+        target = resolved.headers.get("location") or ""
+        if target.startswith("/event/"):
+            return RedirectResponse(target.rstrip("/") + ".ics", status_code=301)
+        return resolved
+    event = resolved
     if not event:
         return PlainTextResponse("Event not found", status_code=404)
-    page = f"{public_base(request)}/event/{slug}"
+    page = f"{public_base(request)}/event/{event['slug']}"
     body = catalog.event_ics(event, page)
     return Response(
         body,
         media_type="text/calendar; charset=utf-8",
-        headers={"Content-Disposition": f'attachment; filename="{catalog.slugify(slug)}.ics"'},
+        headers={"Content-Disposition": f'attachment; filename="{catalog.slugify(event["slug"])}.ics"'},
     )
 
 
 @app.get("/event/{slug}", response_class=HTMLResponse)
 def event_page(request: Request, slug: str):
-    event = store.event_by_slug(slug)
+    resolved = _event_slug_or_redirect(slug)
+    if isinstance(resolved, RedirectResponse):
+        return resolved
+    event = resolved
     if not event:
         return render(request, "not_found.html", status_code=404, og_title="Event not found")
-    page = f"{public_base(request)}/event/{slug}"
+    page = f"{public_base(request)}/event/{event['slug']}"
     description = event.get("description") or (
         f"{event['act']} at {event['venue']} on {catalog.format_pretty_date(event['date'])}"
         + (f" · {event['time']}" if event.get("time") else "")
@@ -714,9 +733,15 @@ def event_page(request: Request, slug: str):
     )
     town_slug = seo.landing_slug_for(event)
     town_page = seo.town_page(town_slug) or {}
+    ended = catalog.event_is_ended(event)
+    venue_href = ""
+    if ended and (event.get("venue") or "") in store.VENUE_META:
+        venue_href = "/?q=" + quote(event["venue"])
     return render(
         request, "event.html",
         event=event,
+        ended=ended,
+        venue_href=venue_href,
         pretty_date=catalog.format_pretty_date(event["date"]),
         town=catalog.town_for(event),
         town_slug=town_slug,
@@ -732,6 +757,7 @@ def event_page(request: Request, slug: str):
         og_description=description,
         og_url=page,
         canonical=page,
+        robots="noindex,follow" if catalog.event_ended_noindex(event) else "",
         share_text=f"{event['act']} at {event['venue']} — Hill Country Beat",
     )
 
@@ -1169,6 +1195,8 @@ def sitemap(request: Request):
     for page_num in range(2, pages + 1):
         urls.append(f"/upcoming/page/{page_num}")
     for event in upcoming:
+        if event.get("status") and event.get("status") != "live":
+            continue
         urls.append("/event/" + event["slug"])
     parts = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for path in urls:

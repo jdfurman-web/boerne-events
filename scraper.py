@@ -19,6 +19,8 @@ import traceback
 from urllib.parse import urljoin
 from zoneinfo import ZoneInfo
 
+import catalog
+
 BASE = pathlib.Path(__file__).parent
 HORIZON_DAYS = 50
 CT = ZoneInfo("America/Chicago")
@@ -237,6 +239,7 @@ ALBERT_AREA = "Albert · near Fredericksburg"
 JOSABIS_VENUE = "Josabi's"
 JOSABIS_AREA = "Helotes"
 JOSABIS_URL = "https://www.josabis.com/"
+JOSABIS_LIVE_URL = "https://www.josabis.com/live-music-events"
 JOSABIS_SEED_PATH = BASE / "data" / "josabis_2027.json"
 MARKET_CLOSURES_PATH = BASE / "data" / "market_closures.json"
 CIBOLO_VENUE = "Cibolo Farmers Market at Herff Farm"
@@ -3025,6 +3028,87 @@ def _eleventh_street_html_ok(html):
     return "artist-event" in low or "upcoming events" in low
 
 
+OUTHOUSE_EVENT_ID_RE = re.compile(
+    r"outhousetickets\.com/events/([^/?#]+)",
+    re.I,
+)
+
+
+def outhouse_event_page_url(ticket):
+    match = OUTHOUSE_EVENT_ID_RE.search(ticket or "")
+    if not match:
+        return ""
+    return "https://events.outhousetickets.com/e/" + match.group(1)
+
+
+def parse_outhouse_event_page(html):
+    """Read start/end clocks from an Outhouse Tickets event page JSON-LD block."""
+    blocks = re.findall(
+        r'<script[^>]*type=["\']application/ld\+json["\'][^>]*>([\s\S]*?)</script>',
+        html or "",
+        re.I,
+    )
+    for raw in blocks:
+        try:
+            data = json.loads(raw)
+        except Exception:
+            continue
+        items = data if isinstance(data, list) else [data]
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            start = (item.get("startDate") or "").strip()
+            end = (item.get("endDate") or "").strip()
+            if not start:
+                continue
+            return {"start": start, "end": end}
+    return {}
+
+
+def _clock_from_iso(stamp):
+    raw = (stamp or "").strip()
+    if "T" not in raw:
+        return "", ""
+    date = raw[:10]
+    clock = raw.split("T", 1)[1]
+    hour_s, minute_s = clock[:2], clock[3:5] if len(clock) >= 5 else "00"
+    try:
+        hour, minute = int(hour_s), int(minute_s)
+    except ValueError:
+        return date, ""
+    suffix = "am" if hour < 12 else "pm"
+    display_hour = hour % 12 or 12
+    time = "%d:%02d%s" % (display_hour, minute, suffix) if minute else "%d%s" % (display_hour, suffix)
+    return date, time.replace(":00", "")
+
+
+def fill_11th_street_times_from_tickets(rows, getter=None):
+    """Fill blank 11th Street times from the linked Outhouse Tickets event page."""
+    getter = getter or (lambda url: fetch_text(url, ua=UA_CHROME))
+    cache = {}
+    for row in rows or []:
+        if (row.get("time") or "").strip():
+            continue
+        page_url = outhouse_event_page_url(row.get("ticket") or "")
+        if not page_url:
+            continue
+        if page_url not in cache:
+            try:
+                cache[page_url] = parse_outhouse_event_page(getter(page_url))
+            except Exception:
+                cache[page_url] = {}
+        info = cache[page_url] or {}
+        start_date, start_time = _clock_from_iso(info.get("start") or "")
+        end_date, _end_time = _clock_from_iso(info.get("end") or "")
+        if not start_time or start_date != (row.get("date") or ""):
+            continue
+        # Multi-day tickets publish a weekend window, not a Friday/Saturday showtime.
+        if end_date and end_date != start_date and (row.get("date") or "") != start_date:
+            continue
+        row["time"] = start_time
+    return rows
+
+
 def scrape_11th_street():
     html = None
     errors = []
@@ -3050,7 +3134,7 @@ def scrape_11th_street():
     rows = parse_11th_street(html)
     if not rows:
         raise RuntimeError("11th Street Cowboy Bar parsed 0 events")
-    return rows
+    return fill_11th_street_times_from_tickets(rows)
 
 
 def fetch_flying_l_response(url, accept=None, timeout=30):
@@ -4369,10 +4453,51 @@ def fetch_josabis_homepage():
         return fetch_impersonated(JOSABIS_URL).text
 
 
-def scrape_josabis(today=None, html=None):
+def fetch_josabis_live_music():
+    try:
+        return fetch_text(JOSABIS_LIVE_URL, ua=UA_CHROME)
+    except Exception:
+        return fetch_impersonated(JOSABIS_LIVE_URL).text
+
+
+def _merge_josabis_scrapes(pages, today=None):
     today = today or today_ct()
-    page = html if html is not None else fetch_josabis_homepage()
-    scraped = parse_josabis_homepage(page, today=today)
+    by_date = {}
+    for page in pages or []:
+        if not page:
+            continue
+        for row in parse_josabis_homepage(page, today=today):
+            date = row.get("date") or ""
+            prior = by_date.get(date)
+            if prior is None:
+                by_date[date] = row
+                continue
+            winner = dict(row if (row.get("time") and not prior.get("time")) else prior)
+            other = prior if winner is row else row
+            if not winner.get("time") and other.get("time"):
+                winner["time"] = other["time"]
+            if (not winner.get("ticket") or winner.get("ticket") == JOSABIS_URL.rstrip("/")) and other.get("ticket"):
+                winner["ticket"] = other["ticket"]
+            if not winner.get("description") and other.get("description"):
+                winner["description"] = other["description"]
+            by_date[date] = winner
+    return [by_date[date] for date in sorted(by_date)]
+
+
+def scrape_josabis(today=None, html=None, live_html=None):
+    today = today or today_ct()
+    pages = []
+    if html is not None:
+        pages.append(html)
+    else:
+        pages.append(fetch_josabis_homepage())
+        try:
+            pages.append(fetch_josabis_live_music())
+        except Exception:
+            pass
+    if live_html is not None:
+        pages.append(live_html)
+    scraped = _merge_josabis_scrapes(pages, today=today)
     seed = load_josabis_seed(today=today)
     return merge_josabis(scraped, seed, today=today)
 
@@ -4382,14 +4507,30 @@ def in_window(row, lo, hi):
 
 
 def dedupe(events):
-    seen, out = set(), []
+    """Drop exact repeats, then merge same-venue/same-time artist-name variants."""
+    seen, exact = set(), []
     for e in sorted(events, key=lambda e: (e["date"], e.get("time", ""), e["venue"], e["act"])):
         k = (e["date"], e["venue"], e["act"].lower())
         if k in seen:
             continue
         seen.add(k)
-        out.append(e)
-    return out
+        exact.append(e)
+    merged = []
+    for event in exact:
+        match_idx = None
+        for idx, existing in enumerate(merged):
+            if catalog.events_are_duplicates(existing, event):
+                match_idx = idx
+                break
+        if match_idx is None:
+            merged.append(event)
+            continue
+        current = merged[match_idx]
+        if catalog.event_richness(event) > catalog.event_richness(current):
+            merged[match_idx] = catalog.merge_duplicate_events(event, current)
+        else:
+            merged[match_idx] = catalog.merge_duplicate_events(current, event)
+    return merged
 
 
 def load_previous():

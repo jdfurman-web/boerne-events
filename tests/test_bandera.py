@@ -278,7 +278,8 @@ def test_11th_street_scraper_never_fetches_homepage(monkeypatch):
 
     monkeypatch.setattr(scraper, "fetch_text", fake_fetch)
     rows = scraper.scrape_11th_street()
-    assert fetched == ["https://11thstreetcowboybar.com/event-schedule/"]
+    assert fetched[0] == "https://11thstreetcowboybar.com/event-schedule/"
+    assert "https://11thstreetcowboybar.com" not in fetched
     assert rows
     assert all(row["source"] == scraper.ELEVENTH_STREET_URL for row in rows)
 

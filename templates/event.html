@@ -7,6 +7,12 @@
 <article class="wrap event-page">
   <p class="eyebrow"><a href="/">Calendar</a> · <a href="/{{ town_slug }}">{{ town_label }}</a></p>
   {% if event.featured %}<p class="kicker">Featured Pick</p>{% endif %}
+  {% if ended %}
+    <p class="kicker ended-kicker">This event has ended</p>
+    <p class="lede ended-note">This listing is kept for reference. Tickets are no longer offered here.
+      See <a href="/{{ town_slug }}">upcoming events in {{ town_label }}</a>{% if venue_href %}
+      or more from <a href="{{ venue_href }}">{{ event.venue }}</a>{% endif %}.</p>
+  {% endif %}
   <div class="event-hero">
     <div class="date-block large" aria-hidden="true">
       <span class="db-month">{{ date_block.month }}</span>
@@ -21,7 +27,7 @@
     </div>
   </div>
   <dl class="facts">
-    <div><dt>Venue</dt><dd>{{ event.venue }}</dd></div>
+    <div><dt>Venue</dt><dd>{% if venue_href %}<a href="{{ venue_href }}">{{ event.venue }}</a>{% else %}{{ event.venue }}{% endif %}</dd></div>
     <div><dt>Town</dt><dd>{{ town }}{% if city and city != town %} · {{ city }}{% endif %}</dd></div>
     <div><dt>Category</dt><dd>{{ event.category }}</dd></div>
     {% if event.price %}<div><dt>Price</dt><dd>{{ event.price }}</dd></div>{% endif %}
@@ -35,8 +41,8 @@
     <p class="desc">{{ event.description }}</p>
   {% endif %}
   <div class="card-actions event-actions">
-    {% if ticket %}<a class="btn" href="{{ ticket }}" rel="noopener noreferrer">Tickets / info</a>{% endif %}
-    <a class="btn ghost" href="/event/{{ event.slug }}.ics">Add to calendar</a>
+    {% if ticket and not ended %}<a class="btn" href="{{ ticket }}" rel="noopener noreferrer">Tickets / info</a>{% endif %}
+    {% if not ended %}<a class="btn ghost" href="/event/{{ event.slug }}.ics">Add to calendar</a>{% endif %}
     <button class="btn ghost" type="button" id="share-btn" data-url="{{ og_url }}" data-title="{{ share_text }}">Share</button>
   </div>
   <div class="share-fallback" id="share-fallback" hidden>

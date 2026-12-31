@@ -74,9 +74,21 @@ CREATE TABLE IF NOT EXISTS meta (
   key TEXT PRIMARY KEY,
   value TEXT
 );
+CREATE TABLE IF NOT EXISTS slug_history (
+  slug TEXT PRIMARY KEY,
+  event_id INTEGER,
+  canonical_slug TEXT,
+  redirect_to TEXT,
+  venue TEXT,
+  town TEXT,
+  date TEXT,
+  act TEXT,
+  created_at TEXT NOT NULL
+);
 CREATE INDEX IF NOT EXISTS idx_events_date ON events(date);
 CREATE INDEX IF NOT EXISTS idx_events_status ON events(status);
 CREATE INDEX IF NOT EXISTS idx_submissions_status ON submissions(status);
+CREATE INDEX IF NOT EXISTS idx_slug_history_canonical ON slug_history(canonical_slug);
 """
 
 PG_SCHEMA = """
@@ -141,9 +153,21 @@ CREATE TABLE IF NOT EXISTS meta (
   key TEXT PRIMARY KEY,
   value TEXT
 );
+CREATE TABLE IF NOT EXISTS slug_history (
+  slug TEXT PRIMARY KEY,
+  event_id INTEGER,
+  canonical_slug TEXT,
+  redirect_to TEXT,
+  venue TEXT,
+  town TEXT,
+  date TEXT,
+  act TEXT,
+  created_at TEXT NOT NULL
+);
 CREATE INDEX IF NOT EXISTS idx_events_date ON events(date);
 CREATE INDEX IF NOT EXISTS idx_events_status ON events(status);
 CREATE INDEX IF NOT EXISTS idx_submissions_status ON submissions(status);
+CREATE INDEX IF NOT EXISTS idx_slug_history_canonical ON slug_history(canonical_slug);
 """
 
 _lock = threading.Lock()

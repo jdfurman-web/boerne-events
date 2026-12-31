@@ -333,8 +333,110 @@ def upcoming_events(today=None):
 
 
 def event_by_slug(slug: str):
-    row = db.query_one("SELECT * FROM events WHERE slug = ? AND status = 'live'", (slug,))
+    row = db.query_one(
+        "SELECT * FROM events WHERE slug = ? AND status IN ('live', 'ended')",
+        (slug,),
+    )
     return _row_event(row) if row else None
+
+
+def event_by_id(event_id):
+    if not event_id:
+        return None
+    row = db.query_one("SELECT * FROM events WHERE id = ?", (event_id,))
+    return _row_event(row) if row else None
+
+
+def town_redirect_path(event_or_row) -> str:
+    town_slug = ""
+    try:
+        import seo
+        town_slug = seo.landing_slug_for(event_or_row or {})
+    except Exception:
+        town_slug = catalog.town_page_slug(catalog.town_for(event_or_row or {}))
+    return "/" + (town_slug or "venues")
+
+
+def record_slug(slug, *, event_id=None, canonical_slug="", redirect_to="", venue="", town="", date="", act=""):
+    slug = (slug or "").strip()
+    if not slug:
+        return
+    db.execute(
+        """INSERT INTO slug_history(slug, event_id, canonical_slug, redirect_to, venue, town, date, act, created_at)
+           VALUES (?,?,?,?,?,?,?,?,?)
+           ON CONFLICT(slug) DO UPDATE SET
+             event_id=excluded.event_id,
+             canonical_slug=excluded.canonical_slug,
+             redirect_to=excluded.redirect_to,
+             venue=excluded.venue,
+             town=excluded.town,
+             date=excluded.date,
+             act=excluded.act""",
+        (
+            slug, event_id, canonical_slug or slug, redirect_to or "",
+            venue or "", town or "", date or "", act or "", now_iso(),
+        ),
+    )
+
+
+def register_event_slug(event: dict):
+    if not event or not event.get("slug"):
+        return
+    record_slug(
+        event["slug"],
+        event_id=event.get("id"),
+        canonical_slug=event["slug"],
+        venue=event.get("venue") or "",
+        town=catalog.town_for(event),
+        date=event.get("date") or "",
+        act=event.get("act") or "",
+    )
+
+
+def resolve_event_request(slug: str):
+    """Return ('page', event), ('redirect', path), or ('missing', None)."""
+    slug = (slug or "").strip()
+    if not slug:
+        return "missing", None
+    event = event_by_slug(slug)
+    if event:
+        register_event_slug(event)
+        return "page", event
+    history = db.query_one("SELECT * FROM slug_history WHERE slug = ?", (slug,))
+    if not history:
+        return "missing", None
+    target = (history.get("canonical_slug") or "").strip()
+    if target and target != slug:
+        current = event_by_slug(target)
+        if current:
+            return "redirect", "/event/" + current["slug"]
+        nested = db.query_one("SELECT * FROM slug_history WHERE slug = ?", (target,))
+        if nested and nested.get("redirect_to"):
+            return "redirect", nested["redirect_to"]
+        if nested and nested.get("canonical_slug") and nested["canonical_slug"] != target:
+            current = event_by_slug(nested["canonical_slug"])
+            if current:
+                return "redirect", "/event/" + current["slug"]
+    redirect_to = (history.get("redirect_to") or "").strip()
+    if redirect_to:
+        return "redirect", redirect_to
+    if history.get("event_id"):
+        current = event_by_id(history["event_id"])
+        if current and current.get("status") in {"live", "ended"}:
+            if current["slug"] != slug:
+                return "redirect", "/event/" + current["slug"]
+            return "page", current
+        if current and current.get("status") == "removed":
+            return "redirect", town_redirect_path(current)
+    return "redirect", town_redirect_path(history)
+
+
+def mark_past_events_ended(today=None):
+    today = today or catalog.today_ct()
+    db.execute(
+        "UPDATE events SET status = 'ended' WHERE status = 'live' AND date < ?",
+        (today.isoformat(),),
+    )
 
 
 def featured_events(today=None):
@@ -473,32 +575,75 @@ def public_venue_directory(today=None):
 
 
 def _used_slugs():
-    return {r["slug"] for r in db.query("SELECT slug FROM events")}
+    used = {r["slug"] for r in db.query("SELECT slug FROM events")}
+    used.update(r["slug"] for r in db.query("SELECT slug FROM slug_history"))
+    return used
+
+
+def _identity_key(event: dict):
+    return (
+        event.get("date") or "",
+        event.get("venue") or "",
+        catalog.normalize_artist_name(event.get("act") or ""),
+        catalog.event_start_key(event),
+    )
+
+
+def _match_existing(raw, existing_rows, claimed_ids):
+    ticket = (raw.get("ticket") or "").strip()
+    date = raw.get("date") or ""
+    venue = raw.get("venue") or ""
+    act_key = (raw.get("act") or "").lower()
+    norm = catalog.normalize_artist_name(raw.get("act") or "")
+    start = catalog.event_start_key(raw)
+    candidates = []
+    for row in existing_rows:
+        if row["id"] in claimed_ids:
+            continue
+        if (row.get("date") or "") != date or (row.get("venue") or "") != venue:
+            continue
+        candidates.append(row)
+    for row in candidates:
+        if ticket and (row.get("ticket") or "").strip() == ticket:
+            return row
+    for row in candidates:
+        if (row.get("act") or "").lower() == act_key:
+            return row
+    for row in candidates:
+        if (
+            catalog.normalize_artist_name(row.get("act") or "") == norm
+            and catalog.event_start_key(row) == start
+        ):
+            return row
+    return None
 
 
 def upsert_scraped(payload: dict):
     events = scraper.apply_groups(list(payload.get("events") or []))
     health = payload.get("venue_health") or {}
     used = _used_slugs()
-    existing = {
-        (r["date"], r["venue"], r["act"].lower()): r
-        for r in db.query("SELECT * FROM events WHERE origin = 'scrape'")
-    }
-    keep_keys = set()
+    existing_rows = [
+        dict(r) for r in db.query("SELECT * FROM events WHERE origin = 'scrape'")
+    ]
+    claimed_ids = set()
+    kept_slugs = set()
     featured_slugs = {r["slug"] for r in db.query("SELECT slug FROM events WHERE featured = 1")}
+    today = catalog.today_ct().isoformat()
     with db.tx() as conn:
         for raw in events:
-            key = (raw["date"], raw["venue"], raw["act"].lower())
-            keep_keys.add(key)
-            prev = existing.get(key)
+            prev = _match_existing(raw, existing_rows, claimed_ids)
+            if prev:
+                claimed_ids.add(prev["id"])
             slug = prev["slug"] if prev else catalog.event_slug(raw["date"], raw["venue"], raw["act"], used)
+            kept_slugs.add(slug)
             featured = 1 if slug in featured_slugs or (prev and prev.get("featured")) else 0
             group = catalog.town_for({**raw, "group": raw.get("group")})
+            status = "ended" if (raw.get("date") or "") < today else "live"
             values = (
                 slug, raw["date"], raw["venue"], raw.get("area") or "", group,
                 raw.get("category") or "", raw["act"], raw.get("time") or "",
                 raw.get("ticket") or "", raw.get("source") or "", raw.get("price") or "",
-                raw.get("description") or "", "scrape", "live", featured, now_iso(),
+                raw.get("description") or "", "scrape", status, featured, now_iso(),
             )
             if prev:
                 conn.execute(
@@ -518,13 +663,57 @@ def upsert_scraped(payload: dict):
                     ),
                     values,
                 )
-        # Drop scraped rows that left the window, but keep approved community submissions.
-        stale = conn.execute("SELECT id, date, venue, act FROM events WHERE origin = 'scrape'").fetchall()
+        stale = conn.execute(
+            "SELECT id, slug, date, venue, act, area, group_name, status FROM events WHERE origin = 'scrape'"
+        ).fetchall()
+        live_now = [
+            dict(r) for r in conn.execute(
+                "SELECT id, slug, date, venue, act, time, status FROM events WHERE origin = 'scrape'"
+            ).fetchall()
+        ]
         for row in stale:
             item = dict(row)
-            key = (item["date"], item["venue"], item["act"].lower())
-            if key not in keep_keys:
-                conn.execute(db._adapt("DELETE FROM events WHERE id = ?"), (item["id"],))
+            if item["id"] in claimed_ids or item.get("slug") in kept_slugs:
+                continue
+            if (item.get("date") or "") < today:
+                conn.execute(
+                    db._adapt("UPDATE events SET status = 'ended' WHERE id = ?"),
+                    (item["id"],),
+                )
+                continue
+            replacement = None
+            for current in live_now:
+                if current["id"] == item["id"] or current["id"] not in claimed_ids:
+                    continue
+                if catalog.events_are_duplicates(item, current) or (
+                    current.get("date") == item.get("date")
+                    and current.get("venue") == item.get("venue")
+                    and catalog.normalize_artist_name(current.get("act") or "")
+                    == catalog.normalize_artist_name(item.get("act") or "")
+                ):
+                    replacement = current
+                    break
+            conn.execute(
+                db._adapt("UPDATE events SET status = 'removed' WHERE id = ?"),
+                (item["id"],),
+            )
+            if replacement:
+                conn.execute(
+                    db._adapt(
+                        """INSERT INTO slug_history(slug, event_id, canonical_slug, redirect_to, venue, town, date, act, created_at)
+                           VALUES (?,?,?,?,?,?,?,?,?)
+                           ON CONFLICT(slug) DO UPDATE SET
+                             event_id=excluded.event_id,
+                             canonical_slug=excluded.canonical_slug,
+                             redirect_to=excluded.redirect_to"""
+                    ),
+                    (
+                        item["slug"], replacement["id"], replacement["slug"],
+                        "/event/" + replacement["slug"], item.get("venue") or "",
+                        item.get("group_name") or "", item.get("date") or "",
+                        item.get("act") or "", now_iso(),
+                    ),
+                )
         for venue, meta in health.items():
             place = venue_record(venue)
             town, source = place["town"], place["source_url"]
@@ -546,14 +735,215 @@ def upsert_scraped(payload: dict):
             ),
             ("last_refresh", payload.get("generated") or now_iso()),
         )
+    for slug in kept_slugs:
+        row = db.query_one("SELECT * FROM events WHERE slug = ?", (slug,))
+        if row:
+            register_event_slug(_row_event(row))
+    mark_past_events_ended()
 
 
 def seed_if_empty():
     row = db.query_one("SELECT COUNT(*) AS n FROM events")
-    if row and int(row["n"]) > 0:
-        return False
-    upsert_scraped(load_seed())
-    return True
+    seeded = False
+    if not row or int(row["n"]) == 0:
+        upsert_scraped(load_seed())
+        seeded = True
+    if db.get_meta("slug_backfill_done") != "1":
+        backfill_issued_slugs()
+        db.set_meta("slug_backfill_done", "1")
+    mark_past_events_ended()
+    return seeded
+
+
+BACKFILL_PATH = BASE / "data" / "slug_backfill.json"
+
+
+def load_slug_backfill(path=None):
+    path = pathlib.Path(path) if path else BACKFILL_PATH
+    if not path.exists():
+        return []
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    if isinstance(payload, dict):
+        return payload.get("slugs") or []
+    return payload if isinstance(payload, list) else []
+
+
+def _acts_match(left: str, right: str) -> bool:
+    if (left or "").lower() == (right or "").lower():
+        return True
+    left_norm = catalog.normalize_artist_name(left)
+    right_norm = catalog.normalize_artist_name(right)
+    if left_norm and left_norm == right_norm:
+        return True
+    if left_norm and right_norm and left_norm.replace(" ", "") == right_norm.replace(" ", ""):
+        return True
+    return catalog.slugify(left or "") == catalog.slugify(right or "")
+
+
+def _find_live_or_ended_match(item, events=None):
+    date = item.get("date") or ""
+    venue = item.get("venue") or ""
+    act = item.get("act") or ""
+    ticket = (item.get("ticket") or "").strip()
+    pool = events if events is not None else [
+        _row_event(r) for r in db.query(
+            "SELECT * FROM events WHERE status IN ('live', 'ended')"
+        )
+    ]
+    same_day = [
+        event for event in pool
+        if (event.get("date") or "") == date and (event.get("venue") or "") == venue
+    ]
+    exact = [event for event in same_day if _acts_match(event.get("act") or "", act)]
+    if len(exact) == 1:
+        return exact[0]
+    slug_hits = [
+        event for event in exact
+        if catalog.slugify(event.get("act") or "") == catalog.slugify(act)
+        or (event.get("act") or "").lower() == act.lower()
+    ]
+    if slug_hits:
+        return slug_hits[0]
+    if exact:
+        return exact[0]
+    if ticket:
+        ticket_rows = [
+            event for event in pool
+            if (event.get("venue") or "") == venue and (event.get("ticket") or "").strip() == ticket
+        ]
+        named = [event for event in ticket_rows if _acts_match(event.get("act") or "", act)]
+        if len(named) == 1:
+            return named[0]
+        if len(ticket_rows) == 1 and _acts_match(ticket_rows[0].get("act") or "", act):
+            return ticket_rows[0]
+    venue_rows = [
+        event for event in pool
+        if (event.get("venue") or "") == venue and _acts_match(event.get("act") or "", act)
+    ]
+    if len(venue_rows) == 1:
+        return venue_rows[0]
+    return None
+
+
+def backfill_issued_slugs(path=None):
+    """Register previously issued slugs so historical URLs never 404."""
+    today = catalog.today_ct().isoformat()
+    events = [_row_event(r) for r in db.query("SELECT * FROM events")]
+    by_slug = {event["slug"]: event for event in events if event.get("slug")}
+    history = {row["slug"] for row in db.query("SELECT slug FROM slug_history")}
+    inserted = 0
+    redirected = 0
+    stamp = now_iso()
+    with db.tx() as conn:
+        for item in load_slug_backfill(path):
+            slug = (item.get("slug") or "").strip()
+            if not slug:
+                continue
+            existing_event = by_slug.get(slug)
+            if existing_event:
+                conn.execute(
+                    db._adapt(
+                        """INSERT INTO slug_history(slug, event_id, canonical_slug, redirect_to, venue, town, date, act, created_at)
+                           VALUES (?,?,?,?,?,?,?,?,?)
+                           ON CONFLICT(slug) DO UPDATE SET
+                             event_id=excluded.event_id,
+                             canonical_slug=excluded.canonical_slug,
+                             redirect_to=excluded.redirect_to,
+                             venue=excluded.venue,
+                             town=excluded.town,
+                             date=excluded.date,
+                             act=excluded.act"""
+                    ),
+                    (
+                        slug, existing_event.get("id"), slug, "",
+                        existing_event.get("venue") or "", catalog.town_for(existing_event),
+                        existing_event.get("date") or "", existing_event.get("act") or "", stamp,
+                    ),
+                )
+                history.add(slug)
+                continue
+            if slug in history:
+                continue
+            match = _find_live_or_ended_match(item, events)
+            if match and match.get("slug") != slug:
+                conn.execute(
+                    db._adapt(
+                        """INSERT INTO slug_history(slug, event_id, canonical_slug, redirect_to, venue, town, date, act, created_at)
+                           VALUES (?,?,?,?,?,?,?,?,?)
+                           ON CONFLICT(slug) DO UPDATE SET
+                             event_id=excluded.event_id,
+                             canonical_slug=excluded.canonical_slug,
+                             redirect_to=excluded.redirect_to"""
+                    ),
+                    (
+                        slug, match.get("id"), match["slug"], "/event/" + match["slug"],
+                        item.get("venue") or match.get("venue") or "", catalog.town_for(item),
+                        item.get("date") or "", item.get("act") or "", stamp,
+                    ),
+                )
+                history.add(slug)
+                redirected += 1
+                continue
+            date = item.get("date") or ""
+            keep_page = not item.get("redirect_only") and date and (
+                item.get("act") or item.get("venue")
+            )
+            if keep_page and date < today:
+                group = catalog.town_for(item)
+                conn.execute(
+                    db._adapt(
+                        """INSERT INTO events(slug, date, venue, area, group_name, category, act, time, ticket, source,
+                           price, description, origin, status, featured, created_at)
+                           VALUES (?,?,?,?,?,?,?,?,?,?,?,?, 'scrape', 'ended', 0, ?)"""
+                    ),
+                    (
+                        slug, date, item.get("venue") or "", item.get("area") or "", group,
+                        item.get("category") or "Music", item.get("act") or "Event",
+                        item.get("time") or "", item.get("ticket") or "", item.get("source") or "",
+                        item.get("price") or "", item.get("description") or "", stamp,
+                    ),
+                )
+                inserted += 1
+                history.add(slug)
+                continue
+            conn.execute(
+                db._adapt(
+                    """INSERT INTO slug_history(slug, event_id, canonical_slug, redirect_to, venue, town, date, act, created_at)
+                       VALUES (?,?,?,?,?,?,?,?,?)
+                       ON CONFLICT(slug) DO UPDATE SET
+                         redirect_to=excluded.redirect_to,
+                         venue=excluded.venue,
+                         town=excluded.town,
+                         date=excluded.date,
+                         act=excluded.act"""
+                ),
+                (
+                    slug, None, slug, town_redirect_path(item),
+                    item.get("venue") or "", catalog.town_for(item),
+                    date, item.get("act") or "", stamp,
+                ),
+            )
+            history.add(slug)
+            redirected += 1
+        for event in [_row_event(r) for r in conn.execute("SELECT * FROM events").fetchall()]:
+            conn.execute(
+                db._adapt(
+                    """INSERT INTO slug_history(slug, event_id, canonical_slug, redirect_to, venue, town, date, act, created_at)
+                       VALUES (?,?,?,?,?,?,?,?,?)
+                       ON CONFLICT(slug) DO UPDATE SET
+                         event_id=excluded.event_id,
+                         canonical_slug=excluded.canonical_slug"""
+                ),
+                (
+                    event["slug"], event.get("id"), event["slug"], "",
+                    event.get("venue") or "", catalog.town_for(event),
+                    event.get("date") or "", event.get("act") or "", stamp,
+                ),
+            )
+    return {"inserted": inserted, "redirected": redirected}
 
 
 def previous_from_db():
@@ -661,6 +1051,7 @@ def approve_submission(sub_id: int):
         "UPDATE submissions SET status = 'approved', event_id = ? WHERE id = ?",
         (event["id"], sub_id),
     )
+    register_event_slug(_row_event(event))
     return _row_event(event)
 
 
