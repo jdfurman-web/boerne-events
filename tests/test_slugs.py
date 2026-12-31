@@ -401,3 +401,73 @@ def test_11th_street_fills_toman_time_from_outhouse_and_leaves_mardi_later_night
 def test_unknown_slug_still_404s(client):
     response = client.get("/event/definitely-not-an-issued-slug")
     assert response.status_code == 404
+
+
+def test_redirects_and_ended_pages_work_through_page_cache(client, monkeypatch):
+    import pagecache
+
+    monkeypatch.setenv("HCB_PAGE_CACHE", "1")
+    pagecache.invalidate()
+
+    live = _insert_event(slug="cache-live-canonical", act="Cache Live Canonical")
+    store.record_slug(
+        "cache-old-canonical",
+        canonical_slug=live["slug"],
+        redirect_to="/event/" + live["slug"],
+        venue=live["venue"],
+        date=live["date"],
+        act=live["act"],
+    )
+    first_redirect = client.get("/event/cache-old-canonical", follow_redirects=False)
+    assert first_redirect.status_code == 301
+    assert first_redirect.headers["location"] == "/event/" + live["slug"]
+    second_redirect = client.get("/event/cache-old-canonical", follow_redirects=False)
+    assert second_redirect.status_code == 301
+    assert second_redirect.headers["location"] == "/event/" + live["slug"]
+
+    ended = _insert_event(
+        slug="cache-ended-show",
+        date=(catalog.today_ct() - dt.timedelta(days=10)).isoformat(),
+        act="Cache Ended Show",
+        status="ended",
+    )
+    ended_page = client.get("/event/" + ended["slug"])
+    assert ended_page.status_code == 200
+    assert "This event has ended" in ended_page.text
+    cached_ended = client.get("/event/" + ended["slug"])
+    assert cached_ended.status_code == 200
+    assert cached_ended.text == ended_page.text
+    assert 'href="/gruene"' in cached_ended.text
+
+
+def test_refresh_invalidation_updates_cached_event_page(client, monkeypatch):
+    import pagecache
+
+    monkeypatch.setenv("HCB_PAGE_CACHE", "1")
+    pagecache.invalidate()
+
+    event = _insert_event(slug="cache-soon-ended", act="Soon Ended Cache Show")
+    live_page = client.get("/event/" + event["slug"])
+    assert live_page.status_code == 200
+    assert "This event has ended" not in live_page.text
+    etag = live_page.headers.get("etag")
+    assert etag
+
+    yesterday = (catalog.today_ct() - dt.timedelta(days=1)).isoformat()
+    db.execute(
+        "UPDATE events SET date = ?, status = 'ended' WHERE slug = ?",
+        (yesterday, event["slug"]),
+    )
+    stale = client.get("/event/" + event["slug"])
+    assert stale.status_code == 200
+    assert stale.text == live_page.text
+    assert "This event has ended" not in stale.text
+
+    import app as appmod
+
+    appmod.after_data_change()
+    fresh = client.get("/event/" + event["slug"])
+    assert fresh.status_code == 200
+    assert "This event has ended" in fresh.text
+    assert fresh.headers.get("etag") != etag
+    assert 'href="/gruene"' in fresh.text
