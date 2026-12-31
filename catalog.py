@@ -149,6 +149,41 @@ def event_is_ended(event: dict, today: dt.date | None = None) -> bool:
     return bool(date) and date < today.isoformat()
 
 
+ENDED_INDEX_DAYS = 30
+
+
+def event_end_date(event: dict) -> dt.date | None:
+    """Chicago calendar end date: stored end date, overnight end clock, else start date."""
+    raw_end = (event.get("end_date") or event.get("endDate") or "").strip()
+    if raw_end:
+        try:
+            return dt.date.fromisoformat(raw_end[:10])
+        except ValueError:
+            pass
+    date_s = (event.get("date") or "").strip()
+    try:
+        day = dt.date.fromisoformat(date_s)
+    except ValueError:
+        return None
+    end_raw = (event.get("end_time") or event.get("endTime") or "").strip()
+    parsed_end = parse_event_time(end_raw) if end_raw else parse_event_end_time(event.get("time") or "")
+    start_parsed = parse_event_time(event.get("time") or "")
+    if parsed_end and start_parsed and parsed_end < start_parsed:
+        return day + dt.timedelta(days=1)
+    return day
+
+
+def event_ended_noindex(event: dict, today: dt.date | None = None) -> bool:
+    """Ended pages stay indexable for 30 Chicago days after the end/start date."""
+    today = today or today_ct()
+    if not event_is_ended(event, today):
+        return False
+    end = event_end_date(event)
+    if end is None:
+        return False
+    return (today - end).days > ENDED_INDEX_DAYS
+
+
 def town_for(event: dict) -> str:
     group = event.get("group") or event.get("group_name") or ""
     area = event.get("area") or ""

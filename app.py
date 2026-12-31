@@ -734,10 +734,14 @@ def event_page(request: Request, slug: str):
     town_slug = seo.landing_slug_for(event)
     town_page = seo.town_page(town_slug) or {}
     ended = catalog.event_is_ended(event)
+    venue_href = ""
+    if ended and (event.get("venue") or "") in store.VENUE_META:
+        venue_href = "/?q=" + quote(event["venue"])
     return render(
         request, "event.html",
         event=event,
         ended=ended,
+        venue_href=venue_href,
         pretty_date=catalog.format_pretty_date(event["date"]),
         town=catalog.town_for(event),
         town_slug=town_slug,
@@ -753,7 +757,7 @@ def event_page(request: Request, slug: str):
         og_description=description,
         og_url=page,
         canonical=page,
-        robots="noindex,follow" if ended else "",
+        robots="noindex,follow" if catalog.event_ended_noindex(event) else "",
         share_text=f"{event['act']} at {event['venue']} — Hill Country Beat",
     )
 

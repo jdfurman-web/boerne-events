@@ -87,6 +87,9 @@ def test_ended_event_page_stays_up_and_marks_jsonld(client):
     assert page.status_code == 200
     assert "This event has ended" in page.text
     assert "Tickets / info" not in page.text
+    assert 'name="robots" content="noindex,follow"' not in page.text
+    assert 'href="/gruene"' in page.text
+    assert "Gruene Hall" in page.text
     block = page.text.split('application/ld+json">', 1)[1].split("</script>", 1)[0]
     data = json.loads(block)
     assert data["eventStatus"] == "https://schema.org/EventScheduled"
@@ -95,6 +98,63 @@ def test_ended_event_page_stays_up_and_marks_jsonld(client):
     assert "/event/ended-gruene-show" not in sitemap
     home = client.get("/").text
     assert "Yesterday Headliner" not in home
+
+
+def test_ended_event_10_days_past_stays_indexable(client):
+    past = (catalog.today_ct() - dt.timedelta(days=10)).isoformat()
+    event = _insert_event(
+        slug="ended-ten-days-ago",
+        date=past,
+        act="Ten Day Old Show",
+        status="ended",
+        venue="Gruene Hall",
+    )
+    page = client.get("/event/" + event["slug"])
+    assert page.status_code == 200
+    assert "This event has ended" in page.text
+    assert 'name="robots" content="noindex,follow"' not in page.text
+    assert 'href="/gruene"' in page.text
+    assert 'href="/?q=Gruene%20Hall"' in page.text or 'href="/?q=Gruene Hall"' in page.text
+
+
+def test_ended_event_40_days_past_is_noindex_with_town_link(client):
+    past = (catalog.today_ct() - dt.timedelta(days=40)).isoformat()
+    event = _insert_event(
+        slug="ended-forty-days-ago",
+        date=past,
+        act="Forty Day Old Show",
+        status="ended",
+        venue="Gruene Hall",
+        area="Gruene",
+        group_name="Gruene / New Braunfels",
+    )
+    page = client.get("/event/" + event["slug"])
+    assert page.status_code == 200
+    assert "This event has ended" in page.text
+    assert 'name="robots" content="noindex,follow"' in page.text
+    assert 'href="/gruene"' in page.text
+    assert "upcoming events in Gruene" in page.text
+    town = client.get("/gruene")
+    assert town.status_code == 200
+
+
+def test_ended_noindex_uses_end_date_when_present():
+    today = dt.date(2026, 12, 31)
+    recent_end = {
+        "date": "2026-11-20",
+        "end_date": "2026-12-21",
+        "status": "ended",
+        "time": "8pm",
+    }
+    old_end = {
+        "date": "2026-11-01",
+        "end_date": "2026-11-20",
+        "status": "ended",
+        "time": "8pm",
+    }
+    assert catalog.event_end_date(recent_end) == dt.date(2026, 12, 21)
+    assert not catalog.event_ended_noindex(recent_end, today=today)
+    assert catalog.event_ended_noindex(old_end, today=today)
 
 
 def test_removed_event_301s_to_town_page(client):

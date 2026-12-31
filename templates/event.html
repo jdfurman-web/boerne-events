@@ -9,7 +9,9 @@
   {% if event.featured %}<p class="kicker">Featured Pick</p>{% endif %}
   {% if ended %}
     <p class="kicker ended-kicker">This event has ended</p>
-    <p class="lede ended-note">This listing is kept for reference. Tickets are no longer offered here. See <a href="/{{ town_slug }}">upcoming events in {{ town_label }}</a>.</p>
+    <p class="lede ended-note">This listing is kept for reference. Tickets are no longer offered here.
+      See <a href="/{{ town_slug }}">upcoming events in {{ town_label }}</a>{% if venue_href %}
+      or more from <a href="{{ venue_href }}">{{ event.venue }}</a>{% endif %}.</p>
   {% endif %}
   <div class="event-hero">
     <div class="date-block large" aria-hidden="true">
@@ -25,7 +27,7 @@
     </div>
   </div>
   <dl class="facts">
-    <div><dt>Venue</dt><dd>{{ event.venue }}</dd></div>
+    <div><dt>Venue</dt><dd>{% if venue_href %}<a href="{{ venue_href }}">{{ event.venue }}</a>{% else %}{{ event.venue }}{% endif %}</dd></div>
     <div><dt>Town</dt><dd>{{ town }}{% if city and city != town %} · {{ city }}{% endif %}</dd></div>
     <div><dt>Category</dt><dd>{{ event.category }}</dd></div>
     {% if event.price %}<div><dt>Price</dt><dd>{{ event.price }}</dd></div>{% endif %}
