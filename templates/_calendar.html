@@ -30,7 +30,7 @@
       <a class="chip {% if active %}on{% endif %}" href="/{{ chip.slug }}{% if when or q %}?{% if when %}when={{ when }}{% endif %}{% if when and q %}&{% endif %}{% if q %}q={{ q }}{% endif %}{% endif %}">{{ chip.label }}</a>
     {% endfor %}
   </div>
-  <p class="result-count">{{ filtered_count }} {{ 'event' if filtered_count == 1 else 'events' }} in this view</p>
+  <p class="result-count">{{ filtered_count }} {{ 'event' if filtered_count == 1 else 'events' }} in this view{% if pages and pages > 1 %} · page {{ page }} of {{ pages }}{% endif %}</p>
 </section>
 
 <section class="wrap feed">
@@ -77,4 +77,11 @@
       {% endfor %}
     </div>
   {% endfor %}
+  {% if pages and pages > 1 %}
+  <nav class="pager" aria-label="Event pages">
+    {% if pager_prev %}<a rel="prev" href="{{ pager_prev }}">Previous</a>{% endif %}
+    <span>Page {{ page }} of {{ pages }}</span>
+    {% if pager_next %}<a rel="next" href="{{ pager_next }}">More upcoming events</a>{% endif %}
+  </nav>
+  {% endif %}
 </section>

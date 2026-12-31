@@ -37,13 +37,27 @@ log = logging.getLogger("hillcountrybeat")
 
 _cache: dict | None = None
 _cache_key: tuple | None = None
+_match_memo: dict[str, list] = {}
+_show_index: dict | None = None
+_show_index_key: tuple | None = None
 
 
 def reset_cache() -> None:
     """Drop the in-memory artist directory. Tests use this after swapping files."""
-    global _cache, _cache_key
+    global _cache, _cache_key, _match_memo, _show_index, _show_index_key
     _cache = None
     _cache_key = None
+    _match_memo = {}
+    _show_index = None
+    _show_index_key = None
+
+
+def reset_match_memo() -> None:
+    """Drop per-title match results and the upcoming-show index after a data refresh."""
+    global _match_memo, _show_index, _show_index_key
+    _match_memo = {}
+    _show_index = None
+    _show_index_key = None
 
 
 def artists_path() -> pathlib.Path:
@@ -217,8 +231,13 @@ def event_match_text(event: dict) -> str:
 
 def match_title(title: str) -> list[dict]:
     """Return directory artists named in a title, in title order, deduped."""
+    memo_key = str(title or "")
+    cached = _match_memo.get(memo_key)
+    if cached is not None:
+        return list(cached)
     haystack = normalize(title)
     if not haystack:
+        _match_memo[memo_key] = []
         return []
     hits = []
     for index, artist in enumerate(all_artists()):
@@ -257,17 +276,54 @@ def match_title(title: str) -> list[dict]:
             continue
         seen.add(artist["slug"])
         matched.append(artist)
-    return matched
+    _match_memo[memo_key] = matched
+    return list(matched)
 
 
 def match_event(event: dict) -> list[dict]:
     return match_title(event_match_text(event or {}))
 
 
+def _show_sort_key(event: dict):
+    return (event.get("date") or "9999-99-99", event.get("time") or "", event.get("slug") or "")
+
+
+def index_shows(events) -> dict:
+    """Match each event once and group upcoming shows by artist slug."""
+    by_artist = {artist["slug"]: [] for artist in all_artists()}
+    for event in events or []:
+        for artist in match_event(event):
+            by_artist.setdefault(artist["slug"], []).append(event)
+    for shows in by_artist.values():
+        shows.sort(key=_show_sort_key)
+    return by_artist
+
+
+def rebuild_show_index(events) -> dict:
+    """Precompute artist → shows after a refresh or boot."""
+    global _show_index, _show_index_key
+    upcoming = list(events or [])
+    key = tuple((event.get("slug") or "", event.get("date") or "", event.get("act") or "") for event in upcoming)
+    _show_index = index_shows(upcoming)
+    _show_index_key = key
+    return _show_index
+
+
+def shows_by_artist(events) -> dict:
+    upcoming = list(events or [])
+    key = tuple((event.get("slug") or "", event.get("date") or "", event.get("act") or "") for event in upcoming)
+    if _show_index is not None and _show_index_key == key:
+        return _show_index
+    return rebuild_show_index(upcoming)
+
+
 def events_for_artist(events, slug: str) -> list[dict]:
     wanted = (slug or "").strip()
     if not wanted:
         return []
+    indexed = shows_by_artist(events).get(wanted)
+    if indexed is not None:
+        return list(indexed)
     return [event for event in events or [] if any(artist["slug"] == wanted for artist in match_event(event))]
 
 
@@ -307,10 +363,10 @@ def sort_name(name: str) -> str:
 def directory_sections(events) -> dict:
     """Locals (group B) first, then headliners A–Z, with live show counts."""
     upcoming = list(events or [])
+    indexed = shows_by_artist(upcoming)
     rows = []
     for artist in all_artists():
-        shows = events_for_artist(upcoming, artist["slug"])
-        shows.sort(key=lambda event: (event.get("date") or "9999-99-99", event.get("time") or "", event.get("slug") or ""))
+        shows = list(indexed.get(artist["slug"]) or [])
         next_show = None
         if shows:
             first = shows[0]

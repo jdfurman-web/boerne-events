@@ -11,6 +11,8 @@ os.environ["DISABLE_SCHEDULER"] = "1"
 os.environ["HCB_DISABLE_SCHEDULER"] = "1"
 os.environ["ADMIN_TOKEN"] = "test-admin-token"
 os.environ["SITE_URL"] = "http://testserver"
+os.environ["HCB_PAGE_CACHE"] = "0"
+os.environ["HCB_RATE_LIMIT"] = "0"
 
 
 @pytest.fixture()
@@ -20,6 +22,8 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setenv("ADMIN_TOKEN", "test-admin-token")
     monkeypatch.setenv("DISABLE_SCHEDULER", "1")
     monkeypatch.setenv("HCB_DISABLE_SCHEDULER", "1")
+    monkeypatch.setenv("HCB_PAGE_CACHE", "0")
+    monkeypatch.setenv("HCB_RATE_LIMIT", "0")
     monkeypatch.delenv("DATABASE_URL", raising=False)
     monkeypatch.delenv("BEEHIIV_API_KEY", raising=False)
     monkeypatch.delenv("BEEHIIV_PUBLICATION_ID", raising=False)

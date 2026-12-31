@@ -232,6 +232,7 @@ AI_CRAWLERS = (
     "PerplexityBot",
     "Claude-SearchBot",
     "Googlebot",
+    "Bingbot",
 )
 
 
