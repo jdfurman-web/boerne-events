@@ -39,6 +39,19 @@ ALLOWED_CRAWLERS = (
     "perplexitybot",
     "claude-searchbot",
 )
+# Link-preview fetchers, including Facebook as the top traffic source.
+PREVIEW_CRAWLERS = (
+    "facebookexternalhit",
+    "meta-externalagent",
+    "facebot",
+    "twitterbot",
+    "applebot",
+    "slackbot",
+    "linkedinbot",
+    "discordbot",
+    "whatsapp",
+    "telegrambot",
+)
 SEARCH_VERIFY = {
     "googlebot": (".googlebot.com", ".google.com"),
     "bingbot": (".search.msn.com",),
@@ -145,7 +158,7 @@ def exempt_path(path: str) -> bool:
 
 def crawler_kind(user_agent: str) -> str | None:
     ua = (user_agent or "").lower()
-    for name in ALLOWED_CRAWLERS:
+    for name in ALLOWED_CRAWLERS + PREVIEW_CRAWLERS:
         if name in ua:
             return name
     return None

@@ -263,6 +263,31 @@ def test_rate_limit_dicts_are_capped(monkeypatch):
     ratelimit.reset()
 
 
+def test_link_preview_fetchers_use_generous_crawler_tier(client, monkeypatch):
+    _enable_limit(monkeypatch)
+    preview_agents = (
+        "facebookexternalhit/1.1",
+        "meta-externalagent/1.1",
+        "Facebot",
+        "Twitterbot/1.0",
+        "Applebot/0.1",
+        "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)",
+        "LinkedInBot/1.0",
+        "Discordbot/2.0",
+        "WhatsApp/2.23.20.0",
+        "TelegramBot (like TwitterBot)",
+    )
+    for agent in preview_agents:
+        assert ratelimit.classify(agent, "203.0.113.90") == "crawler", agent
+        assert ratelimit.looks_like_bot(agent) is False, agent
+
+    facebook = {"User-Agent": "facebookexternalhit/1.1", "X-Forwarded-For": "203.0.113.91"}
+    twitter = {"User-Agent": "Twitterbot/1.0", "X-Forwarded-For": "203.0.113.92"}
+    for _ in range(30):
+        assert client.get("/", headers=facebook).status_code == 200
+        assert client.get("/", headers=twitter).status_code == 200
+
+
 def test_verified_googlebot_is_exempt(client, monkeypatch):
     _enable_limit(monkeypatch)
     monkeypatch.setattr(ratelimit, "_reverse_dns_ok", lambda ip, suffixes: True)
