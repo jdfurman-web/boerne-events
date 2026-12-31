@@ -1,0 +1,324 @@
+{
+  "events": [
+    {
+      "title": "Bond, Blackjack &#038; Bubbly &#8211; New Year&#8217;s Eve 2027",
+      "start_date": "2026-12-31 18:00:00",
+      "end_date": "2027-01-01 01:00:00",
+      "all_day": false,
+      "url": "https://www.tapatiosprings.com/event/bond-blackjack-bubbly-new-years-eve-2027/",
+      "website": "https://events.ticketleap.com/tickets/tapatio-springs-hill-country-resort/tapatio-new-years-eve-party-2027-casino-royale-celebration",
+      "cost": "",
+      "categories": [
+        {
+          "name": "Eat &amp; Drink",
+          "slug": "eat-drink",
+          "term_group": 0,
+          "term_taxonomy_id": 1312,
+          "taxonomy": "tribe_events_cat",
+          "description": "",
+          "parent": 0,
+          "count": 57,
+          "filter": "raw",
+          "term_order": "0",
+          "id": 1312,
+          "urls": {
+            "self": "https://www.tapatiosprings.com/wp-json/tribe/events/v1/categories/1312",
+            "collection": "https://www.tapatiosprings.com/wp-json/tribe/events/v1/categories"
+          }
+        },
+        {
+          "name": "Hotel Events",
+          "slug": "hotel-events",
+          "term_group": 0,
+          "term_taxonomy_id": 1313,
+          "taxonomy": "tribe_events_cat",
+          "description": "",
+          "parent": 0,
+          "count": 39,
+          "filter": "raw",
+          "term_order": "0",
+          "id": 1313,
+          "urls": {
+            "self": "https://www.tapatiosprings.com/wp-json/tribe/events/v1/categories/1313",
+            "collection": "https://www.tapatiosprings.com/wp-json/tribe/events/v1/categories"
+          }
+        },
+        {
+          "name": "Music",
+          "slug": "music",
+          "term_group": 0,
+          "term_taxonomy_id": 1314,
+          "taxonomy": "tribe_events_cat",
+          "description": "",
+          "parent": 0,
+          "count": 148,
+          "filter": "raw",
+          "term_order": "0",
+          "id": 1314,
+          "urls": {
+            "self": "https://www.tapatiosprings.com/wp-json/tribe/events/v1/categories/1314",
+            "collection": "https://www.tapatiosprings.com/wp-json/tribe/events/v1/categories"
+          }
+        },
+        {
+          "name": "Special Events",
+          "slug": "special-events",
+          "term_group": 0,
+          "term_taxonomy_id": 1315,
+          "taxonomy": "tribe_events_cat",
+          "description": "",
+          "parent": 0,
+          "count": 37,
+          "filter": "raw",
+          "term_order": "0",
+          "id": 1315,
+          "urls": {
+            "self": "https://www.tapatiosprings.com/wp-json/tribe/events/v1/categories/1315",
+            "collection": "https://www.tapatiosprings.com/wp-json/tribe/events/v1/categories"
+          }
+        }
+      ],
+      "venue": {
+        "id": 18163,
+        "author": "40",
+        "status": "publish",
+        "date": "2025-10-13 17:10:18",
+        "date_utc": "2025-10-13 17:10:18",
+        "modified": "2025-10-13 17:10:18",
+        "modified_utc": "2025-10-13 17:10:18",
+        "url": "https://www.tapatiosprings.com/venue/clubhouse/",
+        "venue": "Clubhouse",
+        "slug": "clubhouse",
+        "address": "1 Resort Way",
+        "city": "Boerne",
+        "country": "United States",
+        "province": "TX",
+        "state": "TX",
+        "zip": "78006",
+        "stateprovince": "TX",
+        "show_map": true,
+        "show_map_link": true,
+        "global_id": "www.tapatiosprings.com?id=18163",
+        "global_id_lineage": [
+          "www.tapatiosprings.com?id=18163"
+        ]
+      },
+      "description": " Raise a glass and welcome 2027 in style at Bond, Blackjack &amp; Bubbly! Experience an unforgettable evening of  casino gaming, live by music, decadent dinner bites, flowing bubbly, and fireworks at midnight. Make it a complete getaway wit"
+    },
+    {
+      "title": "Valentine&#8217;s Candlelight &#038; Classics",
+      "start_date": "2027-02-13 18:00:00",
+      "end_date": "2027-02-13 21:30:00",
+      "all_day": false,
+      "url": "https://www.tapatiosprings.com/event/valentines-candlelight-classics/",
+      "website": "",
+      "cost": "$120",
+      "categories": [
+        {
+          "name": "Eat &amp; Drink",
+          "slug": "eat-drink",
+          "term_group": 0,
+          "term_taxonomy_id": 1312,
+          "taxonomy": "tribe_events_cat",
+          "description": "",
+          "parent": 0,
+          "count": 57,
+          "filter": "raw",
+          "term_order": "0",
+          "id": 1312,
+          "urls": {
+            "self": "https://www.tapatiosprings.com/wp-json/tribe/events/v1/categories/1312",
+            "collection": "https://www.tapatiosprings.com/wp-json/tribe/events/v1/categories"
+          }
+        },
+        {
+          "name": "Hotel Events",
+          "slug": "hotel-events",
+          "term_group": 0,
+          "term_taxonomy_id": 1313,
+          "taxonomy": "tribe_events_cat",
+          "description": "",
+          "parent": 0,
+          "count": 39,
+          "filter": "raw",
+          "term_order": "0",
+          "id": 1313,
+          "urls": {
+            "self": "https://www.tapatiosprings.com/wp-json/tribe/events/v1/categories/1313",
+            "collection": "https://www.tapatiosprings.com/wp-json/tribe/events/v1/categories"
+          }
+        },
+        {
+          "name": "Music",
+          "slug": "music",
+          "term_group": 0,
+          "term_taxonomy_id": 1314,
+          "taxonomy": "tribe_events_cat",
+          "description": "",
+          "parent": 0,
+          "count": 148,
+          "filter": "raw",
+          "term_order": "0",
+          "id": 1314,
+          "urls": {
+            "self": "https://www.tapatiosprings.com/wp-json/tribe/events/v1/categories/1314",
+            "collection": "https://www.tapatiosprings.com/wp-json/tribe/events/v1/categories"
+          }
+        },
+        {
+          "name": "Special Events",
+          "slug": "special-events",
+          "term_group": 0,
+          "term_taxonomy_id": 1315,
+          "taxonomy": "tribe_events_cat",
+          "description": "",
+          "parent": 0,
+          "count": 37,
+          "filter": "raw",
+          "term_order": "0",
+          "id": 1315,
+          "urls": {
+            "self": "https://www.tapatiosprings.com/wp-json/tribe/events/v1/categories/1315",
+            "collection": "https://www.tapatiosprings.com/wp-json/tribe/events/v1/categories"
+          }
+        }
+      ],
+      "venue": {
+        "id": 17597,
+        "author": "39",
+        "status": "publish",
+        "date": "2025-07-18 11:30:43",
+        "date_utc": "2025-07-18 11:30:43",
+        "modified": "2025-07-18 11:30:43",
+        "modified_utc": "2025-07-18 11:30:43",
+        "url": "https://www.tapatiosprings.com/venue/bluffs-event-center/",
+        "venue": "Bluffs Event Center",
+        "slug": "bluffs-event-center",
+        "show_map": true,
+        "show_map_link": true,
+        "global_id": "www.tapatiosprings.com?id=17597",
+        "global_id_lineage": [
+          "www.tapatiosprings.com?id=17597"
+        ]
+      },
+      "description": " Celebrate love with an unforgettable evening of fine dining and live music at Tapatio Springs.  Hill Country Serenade  pairs an exquisite Valentine’s dinner with the enchanting sounds of a live string quartet, creating a romantic atmospher"
+    },
+    {
+      "title": "Name That Tune",
+      "start_date": "2027-02-18 18:30:00",
+      "end_date": "2027-02-18 20:30:00",
+      "all_day": false,
+      "url": "https://www.tapatiosprings.com/event/name-that-tune-5/2027-02-18/",
+      "website": "",
+      "cost": "",
+      "categories": [
+        {
+          "name": "Children &amp; Family",
+          "slug": "children-family",
+          "term_group": 0,
+          "term_taxonomy_id": 1311,
+          "taxonomy": "tribe_events_cat",
+          "description": "",
+          "parent": 0,
+          "count": 49,
+          "filter": "raw",
+          "term_order": "0",
+          "id": 1311,
+          "urls": {
+            "self": "https://www.tapatiosprings.com/wp-json/tribe/events/v1/categories/1311",
+            "collection": "https://www.tapatiosprings.com/wp-json/tribe/events/v1/categories"
+          }
+        },
+        {
+          "name": "Eat &amp; Drink",
+          "slug": "eat-drink",
+          "term_group": 0,
+          "term_taxonomy_id": 1312,
+          "taxonomy": "tribe_events_cat",
+          "description": "",
+          "parent": 0,
+          "count": 57,
+          "filter": "raw",
+          "term_order": "0",
+          "id": 1312,
+          "urls": {
+            "self": "https://www.tapatiosprings.com/wp-json/tribe/events/v1/categories/1312",
+            "collection": "https://www.tapatiosprings.com/wp-json/tribe/events/v1/categories"
+          }
+        },
+        {
+          "name": "Hotel Events",
+          "slug": "hotel-events",
+          "term_group": 0,
+          "term_taxonomy_id": 1313,
+          "taxonomy": "tribe_events_cat",
+          "description": "",
+          "parent": 0,
+          "count": 39,
+          "filter": "raw",
+          "term_order": "0",
+          "id": 1313,
+          "urls": {
+            "self": "https://www.tapatiosprings.com/wp-json/tribe/events/v1/categories/1313",
+            "collection": "https://www.tapatiosprings.com/wp-json/tribe/events/v1/categories"
+          }
+        },
+        {
+          "name": "Music",
+          "slug": "music",
+          "term_group": 0,
+          "term_taxonomy_id": 1314,
+          "taxonomy": "tribe_events_cat",
+          "description": "",
+          "parent": 0,
+          "count": 148,
+          "filter": "raw",
+          "term_order": "0",
+          "id": 1314,
+          "urls": {
+            "self": "https://www.tapatiosprings.com/wp-json/tribe/events/v1/categories/1314",
+            "collection": "https://www.tapatiosprings.com/wp-json/tribe/events/v1/categories"
+          }
+        }
+      ],
+      "venue": {
+        "id": 17573,
+        "author": "39",
+        "status": "publish",
+        "date": "2025-07-18 10:58:54",
+        "date_utc": "2025-07-18 10:58:54",
+        "modified": "2025-07-18 10:58:54",
+        "modified_utc": "2025-07-18 10:58:54",
+        "url": "https://www.tapatiosprings.com/venue/la-cascada-table-bar-patio/",
+        "venue": "La Cascada Table &#038; Bar &#8211; Patio",
+        "slug": "la-cascada-table-bar-patio",
+        "show_map": true,
+        "show_map_link": true,
+        "global_id": "www.tapatiosprings.com?id=17573",
+        "global_id_lineage": [
+          "www.tapatiosprings.com?id=17573"
+        ]
+      },
+      "description": "  Location:  La Cascada Table &amp; Bar &#8211; Patio \n Time:  6:30 PM – 8:30 PM \n Details:  Win Gift Card prizes up to $50! \n Every third Thursday of the month, show off your musical knowledge and join us on La Cascada Patio for delicious "
+    },
+    {
+      "title": "Daily Happy Hour",
+      "start_date": "2027-01-02 16:00:00",
+      "end_date": "2027-01-02 18:00:00",
+      "all_day": false,
+      "url": "https://www.tapatiosprings.com/event/daily-happy-hour/2027-01-02/",
+      "website": "",
+      "cost": "",
+      "categories": [
+        {
+          "name": "Eat & Drink"
+        }
+      ],
+      "venue": {
+        "venue": "La Cascada Table & Bar"
+      },
+      "description": "Happy hour"
+    }
+  ],
+  "total": 4
+}

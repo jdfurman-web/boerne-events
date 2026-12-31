@@ -1,0 +1,12 @@
+{
+  "note": "Manual corrections for confirmed listings the venue page leaves blank. Applied after scrape.",
+  "overrides": [
+    {
+      "date": "2026-12-31",
+      "venue": "11th Street Cowboy Bar",
+      "act": "Junior Brown",
+      "time": "Doors 7pm / 8pm",
+      "price": "$25 GA, $35 day of show"
+    }
+  ]
+}

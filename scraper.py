@@ -72,13 +72,13 @@ ICAL_VENUES = [
         "venue": "The Pearl", "area": "San Antonio – Pearl", "category": "Festival/Market",
         "url": "https://events.atpearl.com/events/?ical=1",
         "rest_url": "https://events.atpearl.com/wp-json/tribe/events/v1/events",
-        "include": ["farmers market", "makers market", "night market"],
-        "include_loc": ["stable hall"],
+        "include": ["farmers market", "makers market", "night market", "sternewirth"],
+        "include_loc": ["stable hall", "sternewirth"],
         "exclude": ["two-step", "two step", "latin dance", "watch party", "yoga",
                     "boot camp", "bootcamp", "cycle", "fitness", "tasting",
-                    "sternewirth", "otto", "happy hour", "class at", "pasta",
+                    "otto", "happy hour", "class at", "pasta",
                     "vinyl series", "ice cream", "launch party", "showdown",
-                    "aperitivo", "world cup"],
+                    "aperitivo", "world cup", "ice rink", "run club"],
     },
     {
         "venue": "The Bevy Hotel", "area": "Boerne", "category": "Music",
@@ -147,7 +147,26 @@ SAMS_URL = "https://samsburgerjoint.com/wp-json/wp/v2/pages?slug=calendar"
 FREEROAM_URL = "https://www.freeroambrewing.com/events"
 SIOBHAIN_URL = "https://shoppingwithsiobhain.com/events"
 WHITEWATER_URL = "https://www.whitewaterrocks.com/upcoming-shows"
-TAPATIO_URL = "https://www.tapatioclub.com/Signature_Events/Live_Music_Series_(1)"
+TAPATIO_URL = "https://www.tapatiosprings.com/event-calendar/"
+TAPATIO_REST = "https://www.tapatiosprings.com/wp-json/tribe/events/v1/events"
+TAPATIO_MUSIC_ICAL = "https://www.tapatiosprings.com/tec-events/category/music/?ical=1"
+TAPATIO_CFG = {
+    "venue": "Tapatio Springs Resort",
+    "area": "Boerne",
+    "category": "Music",
+    "url": TAPATIO_URL,
+    "rest_url": TAPATIO_REST,
+    "exclude": ["happy hour", "bootcamp", "boot camp", "stretch", "yoga", "trivia"],
+}
+BENDING_BRANCH_VENUE = "Bending Branch Winery"
+BENDING_BRANCH_URL = "https://bendingbranch.com/events"
+PEARL_VENUE = "The Pearl"
+PEARL_EVENTS_URL = "https://events.atpearl.com/events/"
+PEARL_REST = "https://events.atpearl.com/wp-json/tribe/events/v1/events"
+STABLE_HALL_CALENDAR = "https://www.stablehall.com/calendar"
+LONGHORN_LOCATION_URL = "https://www.banderacowboycapital.com/location/the-longhorn"
+WILDHORSE_LOCATION_URL = "https://www.banderacowboycapital.com/location/wild-horse-saloon"
+EVENT_OVERRIDES_PATH = BASE / "data" / "event_overrides.json"
 CAVE_URL = "https://www.cavewithoutaname.com/event-calendar"
 MARKET_DAYS_URL = "https://boernemarketdays.com/"
 ELEVENTH_STREET_URL = "https://11thstreetcowboybar.com/event-schedule/"
@@ -982,7 +1001,8 @@ def parse_comfort_ics(text):
 
 
 def scrape_comfort():
-    return parse_comfort_ics(fetch_text(COMFORT_ICS, accept="text/calendar,text/html,*/*"))
+    rows = parse_comfort_ics(fetch_text(COMFORT_ICS, accept="text/calendar,text/html,*/*"))
+    return [row for row in rows if row.get("venue") != BENDING_BRANCH_VENUE]
 
 
 def parse_floores(html):
@@ -1333,11 +1353,536 @@ def parse_tapatio(html, status_code=200):
     return rows
 
 
-def scrape_tapatio():
-    import requests
-    headers = {"User-Agent": UA_CHROME, "Accept": "text/html,*/*"}
-    r = requests.get(TAPATIO_URL, timeout=30, headers=headers)
-    return parse_tapatio(r.text, r.status_code)
+def fetch_resilient(url, accept=None, timeout=30):
+    """Fetch a public calendar, retrying with a browser TLS fingerprint on 403."""
+    last_error = None
+    try:
+        response = fetch_response(url, ua=UA_CHROME, accept=accept, timeout=timeout)
+        if not looks_like_challenge(response.status_code, response.text) and response.status_code < 400:
+            return response
+        last_error = RuntimeError("HTTP %s for %s" % (response.status_code, url))
+    except Exception as e:
+        last_error = e
+    try:
+        return fetch_impersonated(url, accept=accept, timeout=timeout)
+    except Exception as e:
+        if last_error:
+            raise RuntimeError("fetch failed (%s); impersonation also failed (%s)" % (last_error, e)) from e
+        raise
+
+
+def _tapatio_music_item(item):
+    title = unescape(item.get("title") or "")
+    cats = []
+    for cat in item.get("categories") or []:
+        cats.append(unescape(cat.get("name") if isinstance(cat, dict) else cat))
+    blob = " ".join([title] + cats).lower()
+    if any(skip in blob for skip in TAPATIO_CFG["exclude"]):
+        return False
+    return "music" in blob or "singer" in blob or "songwriter" in blob or "live music" in blob
+
+
+def parse_tapatio_tribe(payload, today=None):
+    today = today or today_ct()
+    if isinstance(payload, str):
+        payload = json.loads(payload)
+    events = payload.get("events") if isinstance(payload, dict) else payload
+    if not isinstance(events, list):
+        raise RuntimeError("Tapatio Tribe REST payload missing events")
+    rows = []
+    for item in events:
+        if not isinstance(item, dict) or not _tapatio_music_item(item):
+            continue
+        name = unescape(item.get("title") or "")
+        start_s = item.get("start_date") or ""
+        try:
+            start = to_ct(dt.datetime.fromisoformat(start_s.replace(" ", "T")))
+        except Exception:
+            continue
+        if start.date() < today:
+            continue
+        time = "All day" if item.get("all_day") else start.strftime("%-I:%M%p").lower().replace(":00", "")
+        cost = unescape(item.get("cost") or "")
+        price = cost if cost else ""
+        rows.append(event_row(
+            start.strftime("%Y-%m-%d"), "Tapatio Springs Resort", "Boerne", "Music",
+            name, time, item.get("url") or TAPATIO_URL, TAPATIO_URL, price,
+        ))
+    return rows
+
+
+def scrape_tapatio(today=None, getter=None):
+    """Pull dated Tapatio music nights from the official Tribe calendar."""
+    today = today or today_ct()
+    end = today + dt.timedelta(days=HORIZON_DAYS)
+    getter = getter or (lambda url, **kw: fetch_resilient(url, accept=kw.get("accept")))
+    url = "%s?per_page=50&start_date=%s&end_date=%s&categories=music" % (
+        TAPATIO_REST, today.isoformat(), end.isoformat(),
+    )
+    rows = []
+    pages = 0
+    while url and pages < 4:
+        response = getter(url, accept="application/json,*/*")
+        payload = response.json() if hasattr(response, "json") else json.loads(response)
+        rows.extend(parse_tapatio_tribe(payload, today=today))
+        url = payload.get("next_rest_url") if isinstance(payload, dict) else None
+        pages += 1
+    if rows:
+        return rows
+    # Category iCal is a fallback when REST is empty; keep only Music-category titles.
+    try:
+        ical = getter(TAPATIO_MUSIC_ICAL, accept="text/calendar,*/*")
+        text = ical.text if hasattr(ical, "text") else str(ical)
+        if "BEGIN:VCALENDAR" in text:
+            cfg = dict(TAPATIO_CFG)
+            parsed = rows_from_ical_events(cfg, parse_ical(text))
+            return [row for row in parsed if row.get("date", "") >= today.isoformat()]
+    except Exception:
+        pass
+    return rows
+
+
+def parse_bending_branch_events(html, today=None):
+    """Parse Bending Branch Duda event cards. Dates must include an explicit year."""
+    today = today or today_ct()
+    rows = []
+    seen = set()
+    date_re = re.compile(
+        r"(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,\s+"
+        r"(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+"
+        r"(\d{1,2}),\s+(20\d{2})"
+        r"(?:\s*\|\s*(\d{1,2}:\d{2}\s*[AP]M)(?:\s*to\s*(\d{1,2}:\d{2}\s*[AP]M))?)?",
+        re.I,
+    )
+    month_num = {
+        "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+        "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
+    }
+
+    time_re = re.compile(
+        r"(\d{1,2}:\d{2}\s*[AP]M)(?:\s*to\s*(\d{1,2}:\d{2}\s*[AP]M))?",
+        re.I,
+    )
+
+    def add(title, date_text, href=""):
+        title = unescape(title)
+        if not title or title.lower().startswith("closed"):
+            return
+        match = date_re.search(date_text or "")
+        if not match:
+            return
+        day = dt.date(int(match.group(3)), month_num[match.group(1).lower()[:3]], int(match.group(2)))
+        if day < today:
+            return
+        time = ""
+        time_match = None
+        if match.group(4):
+            time_match = match
+            start_t = match.group(4).lower().replace(" ", "")
+            end_t = (match.group(5) or "").lower().replace(" ", "")
+        else:
+            nearby = time_re.search(date_text or "")
+            start_t = nearby.group(1).lower().replace(" ", "") if nearby else ""
+            end_t = (nearby.group(2) or "").lower().replace(" ", "") if nearby else ""
+            time_match = nearby
+        if time_match and start_t:
+            time = start_t.replace(":00", "")
+            if end_t:
+                time = "%s–%s" % (time, end_t.replace(":00", ""))
+        category = "Music" if any(h in title.lower() for h in ["music", "concert", "band"]) else "Festival/Market"
+        key = (day.isoformat(), title.lower())
+        if key in seen:
+            return
+        seen.add(key)
+        rows.append(event_row(
+            day.isoformat(), BENDING_BRANCH_VENUE, "Comfort", category,
+            title, time, href or BENDING_BRANCH_URL, BENDING_BRANCH_URL, "",
+        ))
+
+    for block in re.finditer(
+        r'caption-title[^>]*>([^<]+)</h3>[\s\S]{0,500}?caption-text[^>]*>([\s\S]*?)</div>',
+        html or "",
+        re.I,
+    ):
+        add(block.group(1), unescape(re.sub(r"<[^>]+>", " ", block.group(2))))
+    for block in re.finditer(
+        r'href="([^"]+)"[^>]*>([^<]{3,120})</a>[\s\S]{0,240}?'
+        r'((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,\s+[A-Z][a-z]{2}\s+\d{1,2},\s+20\d{2}'
+        r'(?:\s*-\s*(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,\s+[A-Z][a-z]{2}\s+\d{1,2},\s+20\d{2})?)',
+        html or "",
+        re.I,
+    ):
+        nearby = html[max(0, block.start() - 180):block.end() + 40]
+        add(block.group(2), unescape(re.sub(r"<[^>]+>", " ", nearby)), urljoin(BENDING_BRANCH_URL, block.group(1)))
+    return rows
+
+
+def scrape_bending_branch(today=None, html=None, ics_text=None):
+    today = today or today_ct()
+    rows = []
+    if html is None:
+        html = fetch_text(BENDING_BRANCH_URL, ua=UA_CHROME)
+    rows.extend(parse_bending_branch_events(html, today=today))
+    try:
+        text = ics_text if ics_text is not None else fetch_text(COMFORT_ICS, accept="text/calendar,text/html,*/*")
+        for row in parse_comfort_ics(text):
+            if row.get("venue") == BENDING_BRANCH_VENUE and row.get("date", "") >= today.isoformat():
+                rows.append(row)
+    except Exception:
+        pass
+    return dedupe(rows)
+
+
+def _pearl_cfg():
+    return next(c for c in ICAL_VENUES if c["venue"] == PEARL_VENUE)
+
+
+def parse_stable_hall_calendar(html, today=None):
+    today = today or today_ct()
+    rows = []
+    seen = set()
+    items = re.split(r'class="[^"]*w-dyn-item"', html or "")[1:]
+    for item in items:
+        title_m = re.search(r'class="event-title-2-0">([^<]+)', item)
+        date_m = re.search(
+            r'class="day-txt">((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2},\s+20\d{2})',
+            item,
+        )
+        if not title_m or not date_m:
+            continue
+        try:
+            day = dt.datetime.strptime(date_m.group(1), "%b %d, %Y").date()
+        except ValueError:
+            continue
+        if day < today:
+            continue
+        title = unescape(title_m.group(1))
+        opener_m = re.search(r'class="opener-2-0[^"]*">([^<]+)', item)
+        opener = unescape(opener_m.group(1)) if opener_m else ""
+        if opener and opener.lower() not in title.lower():
+            title = "%s %s" % (title, opener)
+        if "stable hall" not in title.lower():
+            title = "%s at Stable Hall" % title
+        time = ""
+        time_m = re.search(r'class="time-txt space-left">([^<]+)', item)
+        if time_m:
+            raw = unescape(time_m.group(1)).lower().replace(" ", "")
+            time = raw.replace(":00", "")
+        href_m = re.search(r'href="(https://tixr.com/e/[^"]+)"', item)
+        ticket = href_m.group(1) if href_m else STABLE_HALL_CALENDAR
+        sold = "sold out" in item.lower() and "w-condition-invisible" not in (
+            re.search(r'class="sold-out([^"]*)"', item).group(1) if re.search(r'class="sold-out([^"]*)"', item) else ""
+        )
+        price = "Sold out" if sold else "Ticketed"
+        key = (day.isoformat(), title.lower())
+        if key in seen:
+            continue
+        seen.add(key)
+        rows.append(event_row(
+            day.isoformat(), PEARL_VENUE, "San Antonio – Pearl", "Music",
+            title, time, ticket, STABLE_HALL_CALENDAR, price,
+        ))
+    return rows
+
+
+def scrape_pearl(today=None, getter=None, stable_html=None):
+    """Pearl listings: Tribe REST first, then Stable Hall's own calendar."""
+    today = today or today_ct()
+    cfg = _pearl_cfg()
+    getter = getter or (lambda url, **kw: fetch_resilient(url, accept=kw.get("accept")))
+    rows = []
+    errors = []
+    try:
+        end = today + dt.timedelta(days=HORIZON_DAYS)
+        url = "%s?per_page=50&start_date=%s&end_date=%s" % (PEARL_REST, today.isoformat(), end.isoformat())
+        pages = 0
+        while url and pages < 6:
+            response = getter(url, accept="application/json,*/*")
+            payload = response.json() if hasattr(response, "json") else json.loads(response)
+            rows.extend(parse_tribe_rest(payload, cfg, today=today))
+            url = payload.get("next_rest_url") if isinstance(payload, dict) else None
+            pages += 1
+    except Exception as e:
+        errors.append(str(e))
+    try:
+        html = stable_html
+        if html is None:
+            response = getter(STABLE_HALL_CALENDAR, accept="text/html,*/*")
+            html = response.text if hasattr(response, "text") else str(response)
+        rows.extend(parse_stable_hall_calendar(html, today=today))
+    except Exception as e:
+        errors.append(str(e))
+    rows = [row for row in rows if row.get("date", "") >= today.isoformat()]
+    rows = _dedupe_pearl_rows(rows)
+    if not rows and errors:
+        raise RuntimeError("Pearl calendars failed: %s" % "; ".join(errors)[:280])
+    return rows
+
+
+def _norm_event_act(act):
+    text = unescape(act or "").lower()
+    text = text.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
+    text = re.sub(r"\s+at stable hall$", "", text)
+    text = re.sub(r"[^a-z0-9]+", " ", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _dedupe_pearl_rows(rows):
+    """Keep one Pearl row per date when Tribe and Stable Hall titles overlap."""
+    kept = []
+    for row in rows or []:
+        key = _norm_event_act(row.get("act"))
+        date = row.get("date") or ""
+        match = None
+        for existing in kept:
+            if existing.get("date") != date:
+                continue
+            other = _norm_event_act(existing.get("act"))
+            if key == other or (key and other and (key in other or other in key)):
+                match = existing
+                break
+        if match is None:
+            kept.append(row)
+            continue
+        # Prefer the listing that already has a ticket link or a shorter official title.
+        if (not match.get("time") and row.get("time")) or (
+            "tixr.com" in (row.get("ticket") or "") and "tixr.com" not in (match.get("ticket") or "")
+        ):
+            match.update(row)
+        elif not match.get("price") and row.get("price"):
+            match["price"] = row["price"]
+    return kept
+
+
+BANDERA_DETAIL_LINEUP_RE = re.compile(
+    r"(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|"
+    r"Mon|Tue|Wed|Thu|Fri|Sat|Sun)\.?,?\s+"
+    r"(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|"
+    r"Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"
+    r"\.?\s+(\d{1,2})\s*\|\s*"
+    r"(\d{1,2}(?::\d{2})?\s*(?:AM|PM|am|pm))"
+    r"\s*[–—-]\s*([^|]+?)"
+    r"(?=\s*(?:🎸|📅|📍|🎉|#|$|"
+    r"(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|"
+    r"Mon|Tue|Wed|Thu|Fri|Sat|Sun)\.?,?\s+"
+    r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)))",
+    re.I,
+)
+BANDERA_LOCATION_ROW_RE = re.compile(
+    r'hlnk_name_\d+" class="bold" href="([^"]+)">([^<]+)</a>'
+    r'[\s\S]*?<td class="gridViewItemDetailsStyle">([\s\S]*?)</td>',
+    re.I,
+)
+BANDERA_LOCATION_DATE_RE = re.compile(
+    r"(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{1,2})"
+    r"(?:\s*[-–]\s*(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2})?"
+    r",\s+(20\d{2})",
+    re.I,
+)
+
+
+def parse_visit_bandera_location_listings(html):
+    listings = []
+    for href, title, details in BANDERA_LOCATION_ROW_RE.findall(html or ""):
+        text = unescape(re.sub(r"<[^>]+>", " ", details))
+        date_m = BANDERA_LOCATION_DATE_RE.search(text)
+        if not date_m:
+            continue
+        listings.append({
+            "url": href,
+            "title": unescape(title),
+            "details": text,
+            "date_text": date_m.group(0),
+            "range": "-" in date_m.group(0) or "–" in date_m.group(0),
+        })
+    return listings
+
+
+def _bandera_month_num(name):
+    key = (name or "").lower()[:3]
+    return {
+        "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+        "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
+    }.get(key)
+
+
+def parse_bandera_event_detail(html, venue, source_url, today=None, listing_date=None):
+    """Pull explicit dated music acts from a Visit Bandera event page."""
+    today = today or today_ct()
+    text = unescape(re.sub(r"<[^>]+>", " ", html or ""))
+    year = None
+    year_m = re.search(r"\b(20\d{2})\b", text)
+    if year_m:
+        year = int(year_m.group(1))
+    rows = []
+    seen = set()
+    for match in BANDERA_DETAIL_LINEUP_RE.finditer(text):
+        month = _bandera_month_num(match.group(1))
+        day_n = int(match.group(2))
+        if not month or not year:
+            continue
+        try:
+            day = dt.date(year, month, day_n)
+        except ValueError:
+            continue
+        if day < today:
+            continue
+        act = unescape(match.group(4)).strip(" .🎸📅📍🎉")
+        act = re.split(r"\s*(?:🎸|📅|📍|🎉|#)", act)[0].strip(" .")
+        if not act or len(act) > 80 or _bandera_pdf_is_event_filler(act) or _bandera_pdf_is_label_filler(act):
+            continue
+        time = match.group(3).lower().replace(" ", "").replace(":00", "")
+        key = (day.isoformat(), act.lower())
+        if key in seen:
+            continue
+        seen.add(key)
+        rows.append(event_row(
+            day.isoformat(), venue, "Bandera", "Music",
+            act, time, source_url, source_url, "",
+        ))
+    if rows:
+        return rows
+    # Single-night pages often name the band in prose instead of a lineup list.
+    music_m = re.search(
+        r"live music (?:by|from)\s+(.+?)(?:\s+at\s+(\d{1,2}(?::\d{2})?\s*(?:pm|am))|\.|$)",
+        text,
+        re.I,
+    )
+    date_m = re.search(
+        r"(January|February|March|April|May|June|July|August|September|October|November|December)"
+        r"\s+(\d{1,2})(?:,\s+(20\d{2}))?",
+        text,
+        re.I,
+    )
+    day = None
+    if listing_date:
+        day = listing_date
+    elif date_m and (date_m.group(3) or year):
+        try:
+            day = dt.date(int(date_m.group(3) or year), _bandera_month_num(date_m.group(1)), int(date_m.group(2)))
+        except Exception:
+            day = None
+    if music_m and day and day >= today:
+        act = unescape(music_m.group(1)).strip(" .")
+        act = re.split(r"\s*(?:🎸|📅|📍|🎉|#|We'll|We will)", act)[0].strip(" .")
+        time = ""
+        if music_m.group(2):
+            time = music_m.group(2).lower().replace(" ", "").replace(":00", "")
+        else:
+            time_m = re.search(r"(?:started at|start(?:s|ed)? at|at)\s+(\d{1,2}(?::\d{2})?\s*(?:pm|am))", text, re.I)
+            if time_m:
+                time = time_m.group(1).lower().replace(" ", "").replace(":00", "")
+        if act and len(act) <= 80 and not _bandera_pdf_is_event_filler(act):
+            rows.append(event_row(
+                day.isoformat(), venue, "Bandera", "Music",
+                act, time, source_url, source_url, "",
+            ))
+    return rows
+
+
+def _pdf_rows_for_venue(venue, today=None, pdf_bytes=None):
+    today = today or today_ct()
+    if pdf_bytes is None:
+        html = fetch_text(VISIT_BANDERA_WEEKLY_URL, ua=UA_CHROME)
+        pdf_url = discover_visit_bandera_pdf_url(html)
+        pdf_bytes = fetch_bytes(pdf_url)
+    rows = parse_visit_bandera_pdf(pdf_bytes, today=today, source_url=VISIT_BANDERA_WEEKLY_URL)
+    return [row for row in rows if row.get("venue") == venue and row.get("date", "") >= today.isoformat()]
+
+
+def scrape_bandera_location_venue(venue, location_url, today=None, location_html=None, detail_getter=None, pdf_bytes=None):
+    today = today or today_ct()
+    rows = []
+    try:
+        rows.extend(_pdf_rows_for_venue(venue, today=today, pdf_bytes=pdf_bytes))
+    except Exception:
+        pass
+    html = location_html if location_html is not None else fetch_text(location_url, ua=UA_CHROME)
+    listings = parse_visit_bandera_location_listings(html)
+    getter = detail_getter or (lambda url: fetch_text(url, ua=UA_CHROME))
+    month_num = {
+        "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+        "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
+    }
+    for listing in listings:
+        date_m = BANDERA_LOCATION_DATE_RE.search(listing["date_text"])
+        listing_date = None
+        if date_m and not listing["range"]:
+            listing_date = dt.date(int(date_m.group(3)), month_num[date_m.group(1).lower()[:3]], int(date_m.group(2)))
+            if listing_date < today:
+                continue
+        try:
+            detail = getter(listing["url"])
+        except Exception:
+            continue
+        rows.extend(parse_bandera_event_detail(
+            detail, venue, listing["url"], today=today, listing_date=listing_date,
+        ))
+    return _dedupe_bandera_rows(rows)
+
+
+def _dedupe_bandera_rows(rows):
+    kept = []
+    for row in rows or []:
+        key = _norm_event_act(row.get("act"))
+        match = None
+        for existing in kept:
+            if existing.get("date") != row.get("date") or existing.get("venue") != row.get("venue"):
+                continue
+            other = _norm_event_act(existing.get("act"))
+            if key == other or (key and other and (key in other or other in key)):
+                match = existing
+                break
+        if match is None:
+            kept.append(row)
+            continue
+        if not match.get("time") and row.get("time"):
+            match["time"] = row["time"]
+        if not match.get("price") and row.get("price"):
+            match["price"] = row["price"]
+    return kept
+
+
+def scrape_longhorn(today=None, **kwargs):
+    return scrape_bandera_location_venue(LONGHORN_VENUE, LONGHORN_LOCATION_URL, today=today, **kwargs)
+
+
+def scrape_wildhorse(today=None, **kwargs):
+    return scrape_bandera_location_venue(WILDHORSE_VENUE, WILDHORSE_LOCATION_URL, today=today, **kwargs)
+
+
+def load_event_overrides(path=None):
+    path = pathlib.Path(path) if path else EVENT_OVERRIDES_PATH
+    if not path.exists():
+        return []
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    if isinstance(payload, dict):
+        return payload.get("overrides") or []
+    return payload if isinstance(payload, list) else []
+
+
+def apply_event_overrides(events, overrides=None):
+    overrides = load_event_overrides() if overrides is None else overrides
+    if not overrides:
+        return events
+    for event in events:
+        for item in overrides:
+            if (event.get("date") or "") != (item.get("date") or ""):
+                continue
+            if (event.get("venue") or "") != (item.get("venue") or ""):
+                continue
+            if (event.get("act") or "").lower() != (item.get("act") or "").lower():
+                continue
+            if item.get("time"):
+                event["time"] = item["time"]
+            if item.get("price"):
+                event["price"] = item["price"]
+            if item.get("ticket"):
+                event["ticket"] = item["ticket"]
+    return events
 
 
 def parse_cave_month(html):
@@ -2700,6 +3245,7 @@ BANDERA_PDF_EVENT_FILLER_RE = re.compile(
     | \bkrazzy\s+kim\b
     | \bchristmas\s+at\s+11th\b
     | \bclosed\b
+    | \bdoors\s+open\b
     """,
     re.I | re.VERBOSE,
 )
@@ -3929,9 +4475,13 @@ def collect(prev_events=None, prev_health=None):
         if cfg["venue"] == "The Dodging Duck Brewhaus":
             jobs.append((["The Dodging Duck Brewhaus"], scrape_duck))
             continue
+        if cfg["venue"] == "The Pearl":
+            jobs.append((["The Pearl"], scrape_pearl))
+            continue
         jobs.append(([cfg["venue"]], lambda c=cfg: scrape_ical_venue(c)))
     jobs.extend([
-        (["Cocky Rooster Bar", "8th Street Market", "Bending Branch Winery"], scrape_comfort),
+        (["Cocky Rooster Bar", "8th Street Market"], scrape_comfort),
+        ([BENDING_BRANCH_VENUE], scrape_bending_branch),
         (["John T. Floore's Country Store"], scrape_floores),
         ([JOSABIS_VENUE], scrape_josabis),
         (["Sam's Burger Joint"], scrape_sams),
@@ -3949,6 +4499,8 @@ def collect(prev_events=None, prev_health=None):
         ([HELOTES_MP_VENUE], scrape_helotes_marketplace),
         ([BANDERA_MD_VENUE], scrape_bandera_market_days),
         (["11th Street Cowboy Bar"], scrape_11th_street),
+        ([LONGHORN_VENUE], scrape_longhorn),
+        ([WILDHORSE_VENUE], scrape_wildhorse),
         (["Flying L Ranch Resort — Wild West Bar & Grill"], scrape_flying_l),
         ([LUCKENBACH_VENUE], scrape_luckenbach),
         ([HONDOS_VENUE], scrape_hondos),
@@ -3973,6 +4525,7 @@ def collect(prev_events=None, prev_health=None):
     events = apply_groups(events)
     events = [e for e in events if in_window(e, lo, hi)]
     events = dedupe(events)
+    events = apply_event_overrides(events)
 
     # Recount after window/dedupe so health counts match published rows.
     counts = {}

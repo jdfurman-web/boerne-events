@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>The Longhorn at Way Back Texas — Live Music in Bandera, TX</title>
+<meta name="description" content="The Longhorn at Way Back Texas is a Hill Country live music venue in Bandera, TX. Live music Friday and Saturday nights and Saturday and Sunday afternoons." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Smokum&family=Big+Shoulders+Display:wght@500;700;800;900&family=Special+Elite&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg-deep:        #16100a;
+    --bg-wood:        #2a1a10;
+    --bg-wood-2:      #3a2418;
+    --bg-card:        #1f140d;
+    --line:           #4a3320;
+    --gold:           #d4a574;
+    --gold-bright:    #e9c089;
+    --gold-deep:      #b8821c;
+    --cream:          #f5e8d4;
+    --cream-mute:     #d8c5a3;
+    --text:           #e9dcc1;
+    --text-mute:      #b8a786;
+    --shadow:         0 18px 40px rgba(0,0,0,.45);
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:
+      radial-gradient(ellipse at top, #2c1c12 0%, #16100a 65%) no-repeat,
+      var(--bg-deep);
+    color:var(--text);
+    font-family:"Lora", Georgia, "Times New Roman", serif;
+    font-weight:400;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{ color:var(--gold-bright); text-decoration:none; }
+  a:hover{ color:var(--cream); text-decoration:underline; }
+  img{ display:block; max-width:100%; }
+
+  /* ---------- top nav ---------- */
+  .nav{
+    position:sticky; top:0; z-index:30;
+    backdrop-filter: blur(8px);
+    background: rgba(22,16,10,0.82);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    max-width:1180px; margin:0 auto; padding:14px 24px;
+    display:flex; align-items:center; justify-content:space-between; gap:24px;
+  }
+  .nav a.brand{
+    font-family:"Rye", serif;
+    color:var(--gold);
+    letter-spacing:.04em;
+    font-size:20px;
+    line-height:1.1;
+    text-transform: none;
+    font-weight: 400;
+  }
+  .nav a.brand:hover{
+    color: var(--gold);
+    text-decoration: none;
+  }
+  .nav ul{
+    list-style:none; padding:0; margin:0;
+    display:flex; gap:26px; flex-wrap:wrap;
+  }
+  .nav a{
+    color:var(--cream);
+    font-family:"Big Shoulders Display", "Oswald", sans-serif;
+    font-weight: 700;
+    font-size:17px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+  }
+  .nav a:hover{ color:var(--gold-bright); text-decoration:none; }
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;
+    min-height: 86vh;
+    display:flex; align-items:center; justify-content:center;
+    text-align:center;
+    overflow:hidden;
+    isolation:isolate;
+    padding: 80px 24px 100px;
+  }
+  .hero-bg{
+    position:absolute; inset:0;
+    background-image: url('images/dancehall-stage.jpg');
+    background-size:cover; background-position:center;
+    transform: scale(1.05);
+    z-index:-2;
+  }
+  .hero-bg::after{
+    content:""; position:absolute; inset:0;
+    background:
+      radial-gradient(ellipse at center, rgba(0,0,0,.25) 0%, rgba(15,9,5,.85) 70%, rgba(15,9,5,1) 100%),
+      linear-gradient(180deg, rgba(15,9,5,.4) 0%, rgba(15,9,5,.95) 100%);
+  }
+  .hero-content{ max-width:900px; margin:0 auto; }
+  .eyebrow{
+    font-family:"Special Elite", "Courier New", monospace;
+    color: var(--gold);
+    letter-spacing:.35em;
+    text-transform:uppercase;
+    font-size:13px;
+    margin-bottom:18px;
+  }
+  .hero h1{
+    font-family:"Rye", serif;
+    color:var(--cream);
+    font-weight:400;
+    font-size: clamp(44px, 8vw, 96px);
+    line-height: .95;
+    margin: 0 0 18px;
+    text-shadow: 0 2px 12px rgba(0,0,0,.6), 0 0 40px rgba(212,165,116,.18);
+  }
+  .hero h1 .of{
+    display:block;
+    font-family:"Big Shoulders Display", sans-serif;
+    font-weight: 500;
+    color:var(--gold-bright);
+    font-size:.28em;
+    letter-spacing:.5em;
+    margin: 14px 0 6px;
+  }
+  .hero h1 .sub{
+    display:block;
+    font-family:"Smokum", "Rye", serif;
+    font-size:.65em;
+    color:var(--gold-bright);
+    letter-spacing:.06em;
+    line-height: .95;
+  }
+  .hero p.tag{
+    color: var(--cream);
+    font-family:"Lora", serif;
+    font-style: italic;
+    font-size: clamp(17px, 1.6vw, 21px);
+    max-width:640px; margin: 28px auto 0;
+    font-weight:400;
+  }
+  .hero .cta-row{
+    margin-top: 36px;
+    display:flex; gap:14px; justify-content:center; flex-wrap:wrap;
+  }
+  .btn{
+    display:inline-block;
+    font-family:"Big Shoulders Display", "Oswald", sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: .22em;
+    text-transform:uppercase;
+    padding: 14px 28px;
+    border:1px solid var(--gold);
+    color:var(--cream);
+    background: transparent;
+    transition: all .2s ease;
+    cursor:pointer;
+  }
+  .btn:hover{
+    background: var(--gold);
+    color: var(--bg-deep);
+    text-decoration:none;
+  }
+  .btn.solid{
+    background: var(--gold-deep);
+    border-color: var(--gold-deep);
+    color: var(--bg-deep);
+  }
+  .btn.solid:hover{
+    background: var(--gold-bright);
+    border-color: var(--gold-bright);
+  }
+
+  /* ornamental rule */
+  .rule{
+    display:flex; align-items:center; justify-content:center;
+    gap:14px;
+    color:var(--gold);
+    margin: 8px 0 28px;
+  }
+  .rule::before, .rule::after{
+    content:""; height:1px; background:linear-gradient(90deg, transparent, var(--gold-deep), transparent);
+    flex:1; max-width:140px;
+  }
+  .rule .star{ font-size:14px; }
+
+  /* ---------- sections ---------- */
+  section{ padding: 88px 24px; }
+  .container{ max-width: 1180px; margin: 0 auto; }
+  .section-head{
+    text-align:center;
+    margin-bottom: 56px;
+  }
+  .section-head .kicker{
+    font-family:"Special Elite", "Courier New", monospace;
+    color: var(--gold);
+    letter-spacing: .35em;
+    text-transform:uppercase;
+    font-size:13px;
+    margin-bottom:14px;
+  }
+  .section-head h2{
+    font-family:"Smokum", "Rye", serif;
+    color: var(--cream);
+    font-weight:400;
+    font-size: clamp(46px, 7vw, 84px);
+    line-height: .95;
+    letter-spacing: .02em;
+    margin:0;
+  }
+
+  /* ---------- about ---------- */
+  #about{
+    background:
+      linear-gradient(180deg, var(--bg-deep) 0%, #1d130c 100%);
+    border-top:1px solid var(--line);
+  }
+  .about-grid{
+    display:block;
+  }
+  .about-copy{
+    max-width: 860px;
+    margin: 0 auto 56px;
+  }
+  .about-copy h3{
+    font-family:"Rye", serif;
+    font-weight:400;
+    font-size: 34px;
+    color: var(--gold-bright);
+    margin: 0 0 20px;
+    line-height:1.1;
+    text-align: center;
+  }
+  .about-copy p{
+    color: var(--text);
+    font-family: "Lora", Georgia, serif;
+    font-size: 18px;
+    line-height: 1.7;
+    margin: 0 0 18px;
+  }
+  .about-photo{
+    position:relative;
+    border:1px solid var(--line);
+    box-shadow: var(--shadow);
+    width: 100%;
+    margin: 0;
+  }
+  .about-photo img{
+    aspect-ratio: 16/9;
+    object-fit:cover;
+    object-position: center;
+    width:100%;
+    filter: saturate(1.05) contrast(1.05);
+  }
+  @media (max-width: 720px){
+    .about-photo img{ aspect-ratio: 4/3; }
+  }
+  .about-gallery{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-top: 18px;
+  }
+  @media (max-width: 720px){
+    .about-gallery{ grid-template-columns: 1fr; }
+  }
+  .about-gallery figure{
+    margin:0;
+    border:1px solid var(--line);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .about-gallery img{
+    width:100%;
+    aspect-ratio: 4/3;
+    object-fit: cover;
+    display:block;
+    filter: saturate(1.05) contrast(1.03);
+  }
+  .about-photo .caption{
+    position:absolute; left:0; right:0; bottom:0;
+    padding: 16px 18px;
+    background: linear-gradient(180deg, transparent, rgba(0,0,0,.85));
+    color: var(--cream);
+    font-family:"Special Elite", "Courier New", monospace;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    font-size: 12px;
+  }
+
+  /* ---------- calendar ---------- */
+  #calendar{
+    background:
+      linear-gradient(180deg, #1d130c 0%, #150d07 100%);
+  }
+  .month-head{
+    text-align:center;
+    margin-bottom: 36px;
+  }
+  .month-head .month{
+    font-family:"Smokum", "Rye", serif;
+    color: var(--gold-bright);
+    font-size: clamp(64px, 11vw, 130px);
+    line-height: .9;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+  }
+  .month-head .year{
+    font-family:"Big Shoulders Display", "Oswald", sans-serif;
+    font-weight: 700;
+    color: var(--cream-mute);
+    letter-spacing: .45em;
+    font-size: 18px;
+    text-transform:uppercase;
+    margin-top: 10px;
+  }
+  .events{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+  }
+  .event{
+    border:1px solid var(--line);
+    background: linear-gradient(180deg, rgba(58,36,24,.55) 0%, rgba(31,20,13,.85) 100%);
+    padding: 18px 20px 20px;
+    position:relative;
+    transition: transform .15s ease, border-color .15s ease;
+  }
+  .event:hover{
+    transform: translateY(-2px);
+    border-color: var(--gold);
+  }
+  .event .date-row{
+    display:flex; align-items:baseline; gap:12px;
+    border-bottom:1px solid var(--line);
+    padding-bottom: 10px; margin-bottom: 12px;
+  }
+  .event .date{
+    font-family:"Big Shoulders Display", "Oswald", sans-serif;
+    font-weight: 800;
+    color: var(--gold-bright);
+    font-size: 38px;
+    line-height: .9;
+    letter-spacing: -.01em;
+  }
+  .event .day{
+    font-family:"Special Elite", "Courier New", monospace;
+    color: var(--cream-mute);
+    text-transform:uppercase;
+    letter-spacing:.22em;
+    font-size: 12px;
+  }
+  .event .show{
+    display:flex; align-items:baseline; justify-content:space-between;
+    gap: 12px; padding: 6px 0;
+  }
+  .event .show + .show{
+    border-top: 1px dashed rgba(184,130,28,.25);
+    padding-top: 10px; margin-top: 4px;
+  }
+  .event .artist{
+    font-family:"Big Shoulders Display", "Oswald", sans-serif;
+    font-weight: 700;
+    color: var(--cream);
+    font-size: 19px;
+    letter-spacing:.04em;
+    text-transform: uppercase;
+    line-height: 1.1;
+  }
+  .event .time{
+    font-family:"Big Shoulders Display", "Oswald", sans-serif;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing:.06em;
+    font-size: 18px;
+    white-space: nowrap;
+  }
+  .event .badge{
+    display:inline-block;
+    font-family:"Special Elite", "Courier New", monospace;
+    font-size: 10px;
+    letter-spacing: .22em;
+    text-transform:uppercase;
+    color: var(--bg-deep);
+    background: var(--gold-deep);
+    padding: 2px 8px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+  .schedule-note{
+    text-align:center;
+    color: var(--text-mute);
+    font-family: "Lora", serif;
+    font-size: 15px;
+    margin-top: 32px;
+    font-style: italic;
+  }
+
+  /* ---------- hours ---------- */
+  #hours{
+    background: var(--bg-deep);
+    padding: 70px 24px;
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+  }
+  .doors{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+  @media (max-width: 980px){ .doors{ grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px){ .doors{ grid-template-columns: 1fr; } }
+  .door{
+    text-align:center;
+    padding: 26px 16px;
+    border:1px solid var(--line);
+    background: rgba(212,165,116,.04);
+  }
+  .door .day-name{
+    font-family:"Rye", serif;
+    color: var(--gold-bright);
+    font-size: 24px;
+    line-height:1;
+  }
+  .door .when{
+    margin-top: 14px;
+    font-family:"Special Elite", "Courier New", monospace;
+    color: var(--cream);
+    letter-spacing:.3em;
+    text-transform:uppercase;
+    font-size: 12px;
+  }
+  .door .time-big{
+    margin-top: 6px;
+    font-family:"Big Shoulders Display", "Oswald", sans-serif;
+    font-weight: 800;
+    color: var(--cream);
+    font-size: 56px;
+    line-height: .95;
+    letter-spacing: -.01em;
+  }
+  .door .live{
+    margin-top: 14px;
+    font-family:"Special Elite", "Courier New", monospace;
+    color: var(--gold);
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    font-size: 11.5px;
+  }
+
+  /* ---------- contact ---------- */
+  #contact{
+    background:
+      linear-gradient(180deg, #150d07 0%, #1a110a 100%);
+  }
+  .contact-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+  }
+  @media (max-width: 860px){ .contact-grid{ grid-template-columns:1fr; } }
+  .info-card{
+    border:1px solid var(--line);
+    background: rgba(212,165,116,.03);
+    padding: 32px;
+  }
+  .info-card h3{
+    font-family:"Rye", serif;
+    font-weight:400;
+    color: var(--gold-bright);
+    font-size: 26px;
+    margin: 0 0 18px;
+  }
+  .info-card .row{
+    display:flex; gap:14px; align-items:flex-start;
+    padding: 14px 0;
+    border-bottom: 1px dashed rgba(184,130,28,.2);
+  }
+  .info-card .row:last-child{ border-bottom: none; }
+  .info-card .row .label{
+    width: 120px;
+    flex-shrink:0;
+    font-family:"Special Elite", "Courier New", monospace;
+    color: var(--gold);
+    text-transform:uppercase;
+    letter-spacing:.22em;
+    font-size: 12px;
+    padding-top: 3px;
+  }
+  .info-card .row .value{ color: var(--cream); font-family:"Lora", serif; font-size: 16px; line-height: 1.55; }
+  .contact-photo{
+    position:relative;
+    border:1px solid var(--line);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    min-height: 320px;
+    margin: 0;
+  }
+  .contact-photo img{
+    width:100%; height:100%; object-fit: cover;
+    display:block;
+    filter: saturate(1.05) contrast(1.03);
+  }
+  .contact-photo .caption{
+    position:absolute; left:0; right:0; bottom:0;
+    padding: 16px 18px;
+    background: linear-gradient(180deg, transparent, rgba(0,0,0,.85));
+    color: var(--cream);
+    font-family:"Special Elite", "Courier New", monospace;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    font-size: 12px;
+  }
+
+  /* ---------- footer ---------- */
+  footer{
+    background: #0e0905;
+    border-top: 1px solid var(--line);
+    padding: 28px 24px;
+    text-align:center;
+  }
+  footer .foot-inner{
+    max-width: 1180px; margin: 0 auto;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between;
+  }
+  footer .copy{
+    color: var(--text-mute);
+    font-family:"Special Elite", "Courier New", monospace;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    font-size: 12px;
+  }
+  footer .small-brand{
+    font-family:"Rye", serif;
+    color: var(--gold);
+    letter-spacing:.04em;
+    font-size: 20px;
+  }
+
+  /* utility */
+  .center{ text-align:center; }
+  .muted{ color: var(--text-mute); }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a href="#top" class="brand" aria-label="The Longhorn at Way Back Texas">
+      The Longhorn at Way Back Texas
+    </a>
+    <nav>
+      <ul>
+        <li><a href="#about">About</a></li>
+        <li><a href="#calendar">Calendar</a></li>
+        <li><a href="#hours">Hours</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero" aria-label="Welcome">
+    <div class="hero-bg" role="presentation"></div>
+    <div class="hero-content">
+      <div class="eyebrow">Bandera, Texas &nbsp;&middot;&nbsp; Cowboy Capital of the World</div>
+      <h1>
+        The Longhorn
+        <span class="of">— at —</span>
+        <span class="sub">Way Back Texas</span>
+      </h1>
+      <p class="tag">A Hill Country dancehall and amphitheater, right on the Medina River in Bandera, TX. Live music, cold drinks, and plenty of room to dance the night away.</p>
+      <div class="cta-row">
+        <a class="btn solid" href="#calendar">See Upcoming Shows</a>
+        <a class="btn" href="#contact">Find the Venue</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="container">
+      <div class="section-head">
+        <div class="kicker">About the Venue</div>
+        <h2>Built for the Music</h2>
+        <div class="rule" aria-hidden="true"><span class="star">&#10022;</span></div>
+      </div>
+
+      <div class="about-grid">
+        <div class="about-copy">
+          <h3>Way Back Texas is a state of mind.</h3>
+          <p>Located on nearly nine acres in downtown Bandera with frontage on the Medina River, The Longhorn is part dancehall, part amphitheater, part front-porch welcome. The grounds have been home to a watering hole or restaurant since 1947. We just gave it a new chapter.</p>
+          <p>Inside, an 11,000 sq. ft. dancehall finished in authentic materials &mdash; including long-leaf pine, cypress, cedar, and reclaimed barnwood &mdash; houses two indoor bars, a raised seating tier, pool tables, a proper stage and a dance floor that knows what it's there for.</p>
+          <p>Step out on our back porch, and you'll find scenic river views across a tiered outdoor amphitheater, lined with majestic cypress trees.</p>
+          <p>It's a place to hear great music up close, raise a glass with neighbors and travelers, and keep Bandera's honky-tonk lineage going strong.</p>
+        </div>
+
+        <figure class="about-photo">
+          <img src="images/main-bar.jpg" alt="The main bar inside the Longhorn dancehall, with the venue's longhorn skull above the stage." />
+        </figure>
+
+        <div class="about-gallery">
+          <figure>
+            <img src="images/amphitheater.jpg" alt="Concrete steps lead up through the tiered amphitheater toward the dancehall, framed by rust-finished railings and cypress trees." />
+          </figure>
+          <figure>
+            <img src="images/entrance-gate.jpg" alt="The corten steel entrance gate framed against a blue Texas sky." />
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALENDAR -->
+  <section id="calendar">
+    <div class="container">
+      <div class="section-head">
+        <div class="kicker">Live Music</div>
+        <h2>Upcoming Schedule</h2>
+        <div class="rule" aria-hidden="true"><span class="star">&#10022;</span></div>
+      </div>
+
+      <div class="events">
+
+        <article class="event">
+          <div class="date-row"><div class="date">10/23</div><div class="day">Friday</div></div>
+          <div class="show"><span class="artist">Meyer Anderson</span><span class="time">8 PM</span></div>
+        </article>
+
+        <article class="event">
+          <div class="date-row"><div class="date">10/24</div><div class="day">Saturday</div></div>
+          <div class="show"><span class="artist">Brandon Nicholson &amp; Michael Barker</span><span class="time">2 PM</span></div>
+          <div class="show"><span class="artist">Book Wrangler's Ball</span><span class="time">6 PM</span></div>
+        </article>
+
+        <article class="event">
+          <div class="date-row"><div class="date">10/25</div><div class="day">Sunday</div></div>
+          <div class="show"><span class="artist">Dirty Rotten Swing Band ft. Theresa Britt</span><span class="time">3 PM</span></div>
+        </article>
+
+        <article class="event">
+          <div class="date-row"><div class="date">10/29</div><div class="day">Thursday</div></div>
+          <div class="show"><span class="artist">Open Mic Night with Brandon &amp; Josh</span><span class="time">7 PM</span></div>
+        </article>
+
+        <article class="event">
+          <div class="date-row"><div class="date">10/30</div><div class="day">Friday <span class="badge">Private Event</span></div></div>
+          <div class="show"><span class="artist">Private Party</span><span class="time">&nbsp;</span></div>
+        </article>
+
+        <article class="event">
+          <div class="date-row"><div class="date">10/31</div><div class="day">Saturday <span class="badge">Halloween Bash</span></div></div>
+          <div class="show"><span class="artist">Brandon Nicholson</span><span class="time">2 PM</span></div>
+          <div class="show"><span class="artist">Monster Halloween Bash &mdash; Party Starts</span><span class="time">6 PM</span></div>
+          <div class="show"><span class="artist">Rusty Nickels &mdash; Live Music</span><span class="time">8 PM</span></div>
+        </article>
+
+        <article class="event">
+          <div class="date-row"><div class="date">11/1</div><div class="day">Sunday</div></div>
+          <div class="show"><span class="artist">Ricky Adams Band</span><span class="time">3 PM</span></div>
+        </article>
+
+        <article class="event">
+          <div class="date-row"><div class="date">11/5</div><div class="day">Thursday</div></div>
+          <div class="show"><span class="artist">Sam Platts Band</span><span class="time">7 PM</span></div>
+        </article>
+
+        <article class="event">
+          <div class="date-row"><div class="date">11/6</div><div class="day">Friday</div></div>
+          <div class="show"><span class="artist">South Texas Bound</span><span class="time">8 PM</span></div>
+        </article>
+
+        <article class="event">
+          <div class="date-row"><div class="date">11/7</div><div class="day">Saturday</div></div>
+          <div class="show"><span class="artist">Brandon Nicholson</span><span class="time">2 PM</span></div>
+          <div class="show"><span class="artist">Tailgaters</span><span class="time">8 PM</span></div>
+        </article>
+
+        <article class="event">
+          <div class="date-row"><div class="date">11/8</div><div class="day">Sunday</div></div>
+          <div class="show"><span class="artist">Gary Wright</span><span class="time">3 PM</span></div>
+        </article>
+
+        <article class="event">
+          <div class="date-row"><div class="date">11/12</div><div class="day">Thursday</div></div>
+          <div class="show"><span class="artist">Open Mic Night with Brandon &amp; Josh</span><span class="time">7 PM</span></div>
+        </article>
+
+        <article class="event">
+          <div class="date-row"><div class="date">11/13</div><div class="day">Friday</div></div>
+          <div class="show"><span class="artist">Corey Weaver Band</span><span class="time">8 PM</span></div>
+        </article>
+
+        <article class="event">
+          <div class="date-row"><div class="date">11/14</div><div class="day">Saturday <span class="badge">Fundraiser</span></div></div>
+          <div class="show"><span class="artist">Homer Whisenant</span><span class="time">2 PM</span></div>
+          <div class="show"><span class="artist">Angel Tree Fundraiser &mdash; 3 Till Midnight Band</span><span class="time">7 PM</span></div>
+        </article>
+
+        <article class="event">
+          <div class="date-row"><div class="date">11/15</div><div class="day">Sunday</div></div>
+          <div class="show"><span class="artist">Drugstore Cowboys</span><span class="time">3 PM</span></div>
+        </article>
+
+        <article class="event">
+          <div class="date-row"><div class="date">11/19</div><div class="day">Thursday</div></div>
+          <div class="show"><span class="artist">Open Mic Night with Brandon &amp; Josh</span><span class="time">7 PM</span></div>
+        </article>
+
+        <article class="event">
+          <div class="date-row"><div class="date">11/20</div><div class="day">Friday</div></div>
+          <div class="show"><span class="artist">Mario Flores</span><span class="time">8 PM</span></div>
+        </article>
+
+        <article class="event">
+          <div class="date-row"><div class="date">11/21</div><div class="day">Saturday</div></div>
+          <div class="show"><span class="artist">Brandon Nicholson</span><span class="time">2 PM</span></div>
+          <div class="show"><span class="artist">Casey Chesnutt</span><span class="time">8 PM</span></div>
+        </article>
+
+        <article class="event">
+          <div class="date-row"><div class="date">11/22</div><div class="day">Sunday</div></div>
+          <div class="show"><span class="artist">Gary Wright</span><span class="time">3 PM</span></div>
+        </article>
+
+        <article class="event">
+          <div class="date-row"><div class="date">11/25</div><div class="day">Wednesday <span class="badge">Butterball Bash</span></div></div>
+          <div class="show"><span class="artist">Bandera Butterball Bash &mdash; Doors</span><span class="time">4 PM</span></div>
+          <div class="show"><span class="artist">Whiskey 2 Step &mdash; Live Music</span><span class="time">8 PM</span></div>
+        </article>
+
+        <article class="event">
+          <div class="date-row"><div class="date">11/27</div><div class="day">Friday</div></div>
+          <div class="show"><span class="artist">Meyer Anderson</span><span class="time">8 PM</span></div>
+        </article>
+
+        <article class="event">
+          <div class="date-row"><div class="date">11/28</div><div class="day">Saturday</div></div>
+          <div class="show"><span class="artist">Lee Winright</span><span class="time">2 PM</span></div>
+          <div class="show"><span class="artist">Candy Road</span><span class="time">8 PM</span></div>
+        </article>
+
+        <article class="event">
+          <div class="date-row"><div class="date">11/29</div><div class="day">Sunday</div></div>
+          <div class="show"><span class="artist">The Original Backwoods Band</span><span class="time">3 PM</span></div>
+        </article>
+
+      </div>
+
+      <p class="schedule-note">Schedule subject to change. Follow us on Facebook for the latest lineup, weather updates, and special events.</p>
+    </div>
+  </section>
+
+  <!-- HOURS -->
+  <section id="hours">
+    <div class="container">
+      <div class="section-head">
+        <div class="kicker">When We're Open</div>
+        <h2>Doors &amp; Showtimes</h2>
+        <div class="rule" aria-hidden="true"><span class="star">&#10022;</span></div>
+      </div>
+
+      <div class="doors">
+        <div class="door">
+          <div class="day-name">Thursday</div>
+          <div class="when">Doors</div>
+          <div class="time-big">2 PM</div>
+          <div class="live">Live Music &middot; 7 PM</div>
+        </div>
+        <div class="door">
+          <div class="day-name">Friday</div>
+          <div class="when">Doors</div>
+          <div class="time-big">1 PM</div>
+          <div class="live">Live Music &middot; 8 PM</div>
+        </div>
+        <div class="door">
+          <div class="day-name">Saturday</div>
+          <div class="when">Doors</div>
+          <div class="time-big">1 PM</div>
+          <div class="live">Live Music &middot; 2 PM &amp; 8 PM</div>
+        </div>
+        <div class="door">
+          <div class="day-name">Sunday</div>
+          <div class="when">Doors</div>
+          <div class="time-big">2 PM</div>
+          <div class="live">Live Music Matinee &middot; 3 PM</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="container">
+      <div class="section-head">
+        <div class="kicker">Get In Touch</div>
+        <h2>Find Us &amp; Reach Out</h2>
+        <div class="rule" aria-hidden="true"><span class="star">&#10022;</span></div>
+      </div>
+
+      <div class="contact-grid">
+        <div class="info-card">
+          <div class="row">
+            <div class="label">Visit</div>
+            <div class="value">
+              <a href="https://www.google.com/maps/dir/?api=1&destination=1307+Main+Street,+Bandera,+TX+78003" target="_blank" rel="noopener">
+                1307 Main Street<br>Bandera, TX 78003
+              </a>
+              <div style="margin-top:6px; font-size:13px;"><a href="https://www.google.com/maps/dir/?api=1&destination=1307+Main+Street,+Bandera,+TX+78003" target="_blank" rel="noopener">Get directions &rsaquo;</a></div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="label">Bookings</div>
+            <div class="value">For private events, bookings, and press inquiries, message us on Facebook and we'll get back to you.</div>
+          </div>
+          <div class="row">
+            <div class="label">Social</div>
+            <div class="value">Follow us on <a href="https://www.facebook.com/profile.php?id=61584896875630" target="_blank" rel="noopener">Facebook</a> for the most up-to-date schedule, weather updates, and announcements.</div>
+          </div>
+        </div>
+
+        <figure class="contact-photo">
+          <img src="images/dance-floor.jpg" alt="Couples in cowboy hats two-stepping on the dance floor at The Longhorn while a band plays on stage." />
+        </figure>
+      </div>
+    </div>
+  </section>
+
+
+</main>
+
+<footer>
+  <div class="foot-inner">
+    <div class="small-brand">The Longhorn at Way Back Texas</div>
+    <div class="copy">&copy; 2026 &middot; 1307 Main Street &middot; Bandera, TX</div>
+  </div>
+</footer>
+
+</body>
+</html>

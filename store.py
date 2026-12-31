@@ -70,7 +70,7 @@ VENUE_META = {
     },
     "Bending Branch Winery": {
         "town": "Comfort",
-        "source_url": "https://www.comfortchamber.com/events",
+        "source_url": "https://bendingbranch.com/events",
         "website": "https://www.bendingbranch.com/",
         "address": "142 Lindner Branch Trail, Comfort, TX 78013",
     },
@@ -113,7 +113,7 @@ VENUE_META = {
     },
     "Tapatio Springs Resort": {
         "town": "Boerne",
-        "source_url": "https://www.tapatioclub.com/Signature_Events/Live_Music_Series_(1)",
+        "source_url": "https://www.tapatiosprings.com/event-calendar/",
         "website": "https://www.tapatiosprings.com/",
         "address": "1 Resort Way, Boerne, TX 78006",
     },
@@ -205,7 +205,7 @@ VENUE_META = {
     },
     "The Longhorn at Way Back Texas": {
         "town": "Bandera",
-        "source_url": "https://www.banderacowboycapital.com/p/events/weekly-calendar",
+        "source_url": "https://www.banderacowboycapital.com/location/the-longhorn",
         "website": "https://thelonghornatwaybacktexas.com/",
         "address": "1307 Main St, Bandera, TX 78003",
     },
@@ -217,7 +217,7 @@ VENUE_META = {
     },
     "Wildhorse Saloon": {
         "town": "Bandera",
-        "source_url": "https://www.banderacowboycapital.com/p/events/weekly-calendar",
+        "source_url": "https://www.banderacowboycapital.com/location/wild-horse-saloon",
         "website": "https://www.banderacowboycapital.com/location/wild-horse-saloon",
         "address": "134 River Bend Rd, Bandera, TX 78003",
     },
