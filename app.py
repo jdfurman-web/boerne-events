@@ -83,6 +83,9 @@ BEEHIIV_TIMEOUT_SECONDS = 5
 BEEHIIV_UTM_SOURCE = "hillcountrybeat.com"
 PAGE_SIZE = 60
 WORKER_THREADS = 4
+MAX_INFLIGHT = 24
+_inflight = 0
+_inflight_lock = threading.Lock()
 
 
 def admin_token() -> str:
@@ -515,6 +518,27 @@ def _copy_headers(response: Response) -> dict:
 
 @app.middleware("http")
 async def protect_and_cache(request: Request, call_next):
+    global _inflight
+    path = request.url.path or "/"
+    counted = path not in {"/health", "/healthz"}
+    if counted:
+        with _inflight_lock:
+            if _inflight >= MAX_INFLIGHT:
+                return PlainTextResponse(
+                    "Service Unavailable",
+                    status_code=503,
+                    headers={"Retry-After": "1", "Cache-Control": "private, no-store"},
+                )
+            _inflight += 1
+    try:
+        return await _protect_and_cache(request, call_next)
+    finally:
+        if counted:
+            with _inflight_lock:
+                _inflight = max(0, _inflight - 1)
+
+
+async def _protect_and_cache(request: Request, call_next):
     path = request.url.path or "/"
     if ratelimit.rate_limit_enabled() and not ratelimit.exempt_path(path):
         ip = ratelimit.client_ip(request)

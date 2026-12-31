@@ -196,6 +196,73 @@ def test_rate_limit_429_exemptions_and_health(client, monkeypatch):
         assert client.get("/venues", headers=bing).status_code == 200
 
 
+def test_cache_key_ignores_unknown_query_params_and_stays_bounded(client, monkeypatch):
+    _enable_cache(monkeypatch)
+    first = client.get("/")
+    assert first.status_code == 200
+    junk = client.get("/?utm_source=crawl&fbclid=abc&when=&q=")
+    assert junk.status_code == 200
+    assert junk.headers.get("etag") == first.headers.get("etag")
+    assert pagecache.cache_key("/", "q=band&utm_source=x&when=weekend") == "/?q=band&when=weekend"
+    assert pagecache.cache_key("/events.json", "cachebust=1") == "/events.json"
+    assert pagecache.stats()["entries"] == 1
+
+    pagecache.invalidate()
+    for index in range(pagecache.MAX_ENTRIES + 25):
+        pagecache.put(f"/probe/{index}", {
+            "body": b"x" * 32,
+            "status": 200,
+            "headers": {},
+            "media_type": "text/plain",
+            "etag": '"x"',
+            "last_modified": "now",
+        })
+    stats = pagecache.stats()
+    assert stats["entries"] <= pagecache.MAX_ENTRIES
+    assert stats["bytes"] <= pagecache.MAX_BYTES
+    assert pagecache.get("/probe/0") is None
+    assert pagecache.get(f"/probe/{pagecache.MAX_ENTRIES + 24}") is not None
+
+
+def test_client_ip_uses_rightmost_forwarded_hop():
+    class _Client:
+        host = "10.0.0.8"
+
+    class _Request:
+        def __init__(self, forwarded, real_ip=""):
+            self.headers = {"x-forwarded-for": forwarded, "x-real-ip": real_ip}
+            self.client = _Client()
+
+    assert ratelimit.client_ip(_Request("1.1.1.1, 203.0.113.9")) == "203.0.113.9"
+    assert ratelimit.client_ip(_Request("198.51.100.7, 10.0.0.4")) == "198.51.100.7"
+    assert ratelimit.client_ip(_Request("spoofed, 192.0.2.44")) == "192.0.2.44"
+
+
+def test_rate_limit_keys_off_render_appended_client_ip(client, monkeypatch):
+    _enable_limit(monkeypatch)
+    ua = {"User-Agent": "Mozilla/5.0 HillCountryReader"}
+    for _ in range(ratelimit.BROWSER_BURST):
+        headers = {**ua, "X-Forwarded-For": "9.9.9.9, 203.0.113.77"}
+        assert client.get("/venues", headers=headers).status_code == 200
+    blocked = client.get("/venues", headers={**ua, "X-Forwarded-For": "8.8.8.8, 203.0.113.77"})
+    assert blocked.status_code == 429
+    other = client.get("/venues", headers={**ua, "X-Forwarded-For": "9.9.9.9, 203.0.113.78"})
+    assert other.status_code == 200
+
+
+def test_rate_limit_dicts_are_capped(monkeypatch):
+    ratelimit.reset()
+    monkeypatch.setattr(ratelimit, "MAX_TRACKED_IPS", 8)
+    for index in range(20):
+        ratelimit.allow(f"203.0.113.{index}", "browser")
+        ratelimit._dns_cache[f"203.0.113.{index}"] = (time.monotonic() + 60, False)
+        ratelimit._trim_lru(ratelimit._dns_cache, ratelimit.MAX_TRACKED_IPS)
+    counts = ratelimit.tracked_counts()
+    assert counts["buckets"] <= 8
+    assert counts["dns"] <= 8
+    ratelimit.reset()
+
+
 def test_verified_googlebot_is_exempt(client, monkeypatch):
     _enable_limit(monkeypatch)
     monkeypatch.setattr(ratelimit, "_reverse_dns_ok", lambda ip, suffixes: True)

@@ -5,16 +5,24 @@ import hashlib
 import os
 import sys
 import threading
-from email.utils import format_datetime, parsedate_to_datetime
+from collections import OrderedDict
 from datetime import datetime, timezone
+from email.utils import format_datetime, parsedate_to_datetime
+from urllib.parse import parse_qsl, urlencode
 
 HTML_CACHE_CONTROL = "public, max-age=120, stale-while-revalidate=600"
 FEED_CACHE_CONTROL = "public, max-age=180, stale-while-revalidate=600"
 STATIC_CACHE_CONTROL = "public, max-age=86400, stale-while-revalidate=604800"
 PRIVATE_CACHE_CONTROL = "private, no-store"
 
+MAX_ENTRIES = 300
+MAX_BYTES = 50 * 1024 * 1024
+# Query params that change rendered listing HTML. Unknown params are ignored.
+LISTING_QUERY_PARAMS = ("page", "q", "town", "when")
+
 _lock = threading.Lock()
-_entries: dict[str, dict] = {}
+_entries: OrderedDict[str, dict] = OrderedDict()
+_bytes = 0
 _refreshing = False
 
 
@@ -39,14 +47,42 @@ def is_refreshing() -> bool:
 
 
 def invalidate() -> None:
+    global _bytes
     with _lock:
         _entries.clear()
+        _bytes = 0
+
+
+def allowed_query_params(path: str) -> tuple[str, ...]:
+    raw = path or "/"
+    if raw == "/" or raw.startswith("/upcoming/page/"):
+        return LISTING_QUERY_PARAMS
+    slug = raw.strip("/")
+    try:
+        import seo
+        if slug in seo.LANDING_SLUGS:
+            return ("page", "q", "when")
+    except Exception:
+        pass
+    return ()
+
+
+def normalize_query(path: str, query: str) -> str:
+    allowed = set(allowed_query_params(path))
+    if not allowed:
+        return ""
+    kept = []
+    for key, value in parse_qsl((query or "").lstrip("?"), keep_blank_values=False):
+        if key in allowed and value:
+            kept.append((key, value))
+    kept.sort(key=lambda item: (item[0], item[1]))
+    return urlencode(kept)
 
 
 def cache_key(path: str, query: str) -> str:
     path = path or "/"
-    query = (query or "").lstrip("?")
-    return f"{path}?{query}" if query else path
+    normalized = normalize_query(path, query)
+    return f"{path}?{normalized}" if normalized else path
 
 
 def skip_path(path: str) -> bool:
@@ -135,17 +171,48 @@ def not_modified(request_headers, *, etag: str, last_modified: str) -> bool:
     return ims >= current.replace(microsecond=0)
 
 
+def _entry_size(entry: dict) -> int:
+    body = entry.get("body") or b""
+    headers = entry.get("headers") or {}
+    extra = sum(len(str(k)) + len(str(v)) for k, v in headers.items())
+    return len(body) + extra
+
+
+def _evict_if_needed() -> None:
+    global _bytes
+    while _entries and (len(_entries) > MAX_ENTRIES or _bytes > MAX_BYTES):
+        _key, old = _entries.popitem(last=False)
+        _bytes = max(0, _bytes - int(old.get("size") or 0))
+
+
 def get(key: str) -> dict | None:
     with _lock:
         entry = _entries.get(key)
-        return dict(entry) if entry else None
+        if entry is None:
+            return None
+        _entries.move_to_end(key)
+        return dict(entry)
 
 
 def put(key: str, entry: dict) -> None:
+    global _bytes
+    stored = dict(entry)
+    stored["size"] = _entry_size(stored)
     with _lock:
-        _entries[key] = dict(entry)
+        previous = _entries.pop(key, None)
+        if previous is not None:
+            _bytes = max(0, _bytes - int(previous.get("size") or 0))
+        if stored["size"] > MAX_BYTES:
+            return
+        _entries[key] = stored
+        _bytes += stored["size"]
+        _evict_if_needed()
 
 
 def stats() -> dict:
     with _lock:
-        return {"entries": len(_entries), "refreshing": _refreshing}
+        return {
+            "entries": len(_entries),
+            "bytes": _bytes,
+            "refreshing": _refreshing,
+        }
