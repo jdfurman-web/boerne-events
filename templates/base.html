@@ -7,6 +7,8 @@
   <meta name="description" content="{{ og_description or 'Your Texas Hill Country live music and events guide, in one place.' }}">
   {% if robots %}<meta name="robots" content="{{ robots }}">{% endif %}
   <link rel="canonical" href="{{ canonical or og_url or base_url }}">
+  {% if rel_prev %}<link rel="prev" href="{{ base_url }}{{ rel_prev }}">{% endif %}
+  {% if rel_next %}<link rel="next" href="{{ base_url }}{{ rel_next }}">{% endif %}
   <link rel="icon" href="/favicon.ico?v=20261228" sizes="any">
   <link rel="shortcut icon" href="/favicon.ico?v=20261228">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=20261228">

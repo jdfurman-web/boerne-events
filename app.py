@@ -22,6 +22,8 @@ import artists
 import assets
 import catalog
 import db
+import pagecache
+import ratelimit
 import scraper
 import seo
 import store
@@ -79,6 +81,11 @@ STARTUP_REFRESH_DELAY_SECONDS = 20
 STARTUP_REFRESH_MIN_AGE_MIN_DEFAULT = 60
 BEEHIIV_TIMEOUT_SECONDS = 5
 BEEHIIV_UTM_SOURCE = "hillcountrybeat.com"
+PAGE_SIZE = 60
+WORKER_THREADS = 4
+MAX_INFLIGHT = 24
+_inflight = 0
+_inflight_lock = threading.Lock()
 
 
 def admin_token() -> str:
@@ -174,6 +181,12 @@ def ctx(request: Request, **extra):
         "year": today.year,
         "flash": request.query_params.get("flash") or extra.pop("flash", ""),
         "flash_kind": "err" if (request.query_params.get("kind") or extra.pop("flash_kind", "ok")) == "err" else "ok",
+        "page": 1,
+        "pages": 1,
+        "pager_prev": "",
+        "pager_next": "",
+        "rel_prev": "",
+        "rel_next": "",
     }
     data.update(extra)
     return data
@@ -208,21 +221,84 @@ def grouped_listing(events):
     return grouped, pretty_dates, day_rules, date_blocks
 
 
-def listing_payload(upcoming, *, when="", town="", q="", today=None):
+def parse_page(value) -> int:
+    try:
+        page = int(value)
+    except (TypeError, ValueError):
+        return 1
+    return page if page >= 1 else 1
+
+
+def paginate_events(events, page: int, size: int = PAGE_SIZE):
+    rows = list(events or [])
+    total = len(rows)
+    pages = max(1, (total + size - 1) // size) if total else 1
+    page = min(max(1, page), pages)
+    start = (page - 1) * size
+    return rows[start:start + size], page, pages, total
+
+
+def listing_query(*, when="", town="", q="", page=1, include_town=True) -> str:
+    params = []
+    if when:
+        params.append(("when", when))
+    if include_town and town:
+        params.append(("town", town))
+    if q:
+        params.append(("q", q))
+    if page and page > 1:
+        params.append(("page", str(page)))
+    return urlencode(params)
+
+
+def listing_href(path: str, *, when="", town="", q="", page=1, unfiltered_home=False) -> str:
+    if unfiltered_home and not when and not town and not q:
+        if page <= 1:
+            return "/"
+        return f"/upcoming/page/{page}"
+    query = listing_query(when=when, town=town, q=q, page=page, include_town=not path.strip("/"))
+    if path != "/" and town and not when and not q and page <= 1:
+        return path
+    return path + (("?" + query) if query else "")
+
+
+def listing_payload(upcoming, *, when="", town="", q="", today=None, page=1):
     today = today or catalog.today_ct()
     filtered = catalog.filter_events(upcoming, when=when, town=town, q=q, today=today)
-    grouped, pretty_dates, day_rules, date_blocks = grouped_listing(filtered)
+    page_events, page, pages, total = paginate_events(filtered, parse_page(page))
+    grouped, pretty_dates, day_rules, date_blocks = grouped_listing(page_events)
     return {
-        "events": filtered,
+        "events": page_events,
         "grouped": grouped,
         "pretty_dates": pretty_dates,
         "day_rules": day_rules,
         "date_blocks": date_blocks,
-        "filtered_count": len(filtered),
+        "filtered_count": total,
         "when": when,
         "town": town,
         "q": q,
+        "page": page,
+        "pages": pages,
+        "page_size": PAGE_SIZE,
+        "has_more": page < pages,
         "filters_active": bool(when or town or q),
+    }
+
+
+def pager_links(path: str, listing: dict, *, unfiltered_home=False) -> dict:
+    page = listing.get("page") or 1
+    pages = listing.get("pages") or 1
+    kwargs = {
+        "when": listing.get("when") or "",
+        "town": listing.get("town") or "",
+        "q": listing.get("q") or "",
+        "unfiltered_home": unfiltered_home,
+    }
+    return {
+        "pager_prev": listing_href(path, page=page - 1, **kwargs) if page > 1 else "",
+        "pager_next": listing_href(path, page=page + 1, **kwargs) if page < pages else "",
+        "rel_prev": listing_href(path, page=page - 1, **kwargs) if page > 1 else "",
+        "rel_next": listing_href(path, page=page + 1, **kwargs) if page < pages else "",
     }
 
 
@@ -366,25 +442,44 @@ def run_startup_refresh():
     return result
 
 
+def after_data_change() -> None:
+    """Drop rendered pages and rebuild the artist show index after writes."""
+    artists.reset_match_memo()
+    try:
+        artists.rebuild_show_index(store.upcoming_events())
+    except Exception:
+        log.exception("artist show index rebuild failed")
+    pagecache.invalidate()
+
+
 def run_refresh():
     if not _refresh_lock.acquire(blocking=False):
         return {"ok": False, "error": "refresh already running"}
+    pagecache.set_refreshing(True)
     try:
         payload = store.refresh_scrapers()
+        after_data_change()
         return {"ok": True, "count": payload.get("count"), "generated": payload.get("generated")}
     except Exception as exc:
         log.exception("venue scraper refresh failed")
         return {"ok": False, "error": str(exc)[:300]}
     finally:
+        pagecache.set_refreshing(False)
         _refresh_lock.release()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     templates.env.globals["cf_beacon_token"] = cf_beacon_token()
+    try:
+        from anyio.to_thread import current_default_thread_limiter
+        current_default_thread_limiter().total_tokens = WORKER_THREADS
+    except Exception:
+        log.exception("could not cap worker threads")
     assets.ensure_assets()
     db.init_db()
     store.seed_if_empty()
+    after_data_change()
     start_scheduler()
     schedule_startup_refresh()
     yield
@@ -396,34 +491,178 @@ app = FastAPI(title=SITE_NAME, lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=str(BASE / "static")), name="static")
 
 
+async def _read_body(response: Response) -> bytes:
+    body = getattr(response, "body", None)
+    if isinstance(body, (bytes, bytearray)):
+        return bytes(body)
+    chunks = []
+    iterator = getattr(response, "body_iterator", None)
+    if iterator is None:
+        return b""
+    async for chunk in iterator:
+        if isinstance(chunk, bytes):
+            chunks.append(chunk)
+        else:
+            chunks.append(str(chunk).encode("utf-8"))
+    return b"".join(chunks)
+
+
+def _copy_headers(response: Response) -> dict:
+    headers = {}
+    for key, value in response.headers.items():
+        if key.lower() in {"content-length", "content-encoding"}:
+            continue
+        headers[key] = value
+    return headers
+
+
+@app.middleware("http")
+async def protect_and_cache(request: Request, call_next):
+    global _inflight
+    path = request.url.path or "/"
+    counted = path not in {"/health", "/healthz"}
+    if counted:
+        with _inflight_lock:
+            if _inflight >= MAX_INFLIGHT:
+                return PlainTextResponse(
+                    "Service Unavailable",
+                    status_code=503,
+                    headers={"Retry-After": "1", "Cache-Control": "private, no-store"},
+                )
+            _inflight += 1
+    try:
+        return await _protect_and_cache(request, call_next)
+    finally:
+        if counted:
+            with _inflight_lock:
+                _inflight = max(0, _inflight - 1)
+
+
+async def _protect_and_cache(request: Request, call_next):
+    path = request.url.path or "/"
+    if ratelimit.rate_limit_enabled() and not ratelimit.exempt_path(path):
+        ip = ratelimit.client_ip(request)
+        kind = ratelimit.classify(request.headers.get("user-agent") or "", ip)
+        allowed, retry_after = ratelimit.allow(ip, kind)
+        if not allowed:
+            return PlainTextResponse(
+                "Too Many Requests",
+                status_code=429,
+                headers={"Retry-After": str(retry_after), "Cache-Control": "private, no-store"},
+            )
+
+    cacheable = (
+        request.method in {"GET", "HEAD"}
+        and pagecache.cache_enabled()
+        and not pagecache.skip_path(path)
+        and not request.query_params.get("flash")
+        and not path.startswith("/static/")
+    )
+    key = pagecache.cache_key(path, request.url.query)
+    if cacheable:
+        cached = pagecache.get(key)
+        if cached:
+            headers = dict(cached["headers"])
+            if pagecache.not_modified(request.headers, etag=cached["etag"], last_modified=cached["last_modified"]):
+                return Response(status_code=304, headers=headers)
+            body = cached["body"]
+            if request.method == "HEAD":
+                headers["Content-Length"] = str(len(body))
+                body = b""
+            return Response(
+                content=body,
+                status_code=cached["status"],
+                headers=headers,
+                media_type=cached.get("media_type"),
+            )
+
+    response = await call_next(request)
+    if path in {"/health", "/healthz"} or path.startswith("/internal") or path.startswith("/admin"):
+        response.headers["Cache-Control"] = pagecache.PRIVATE_CACHE_CONTROL
+        return response
+
+    if request.method not in {"GET", "HEAD"}:
+        return response
+
+    body = await _read_body(response)
+    headers = _copy_headers(response)
+    media_type = response.media_type
+    status = response.status_code
+    if status == 200 and not request.query_params.get("flash"):
+        etag = pagecache.make_etag(body)
+        last_modified = pagecache.http_date()
+        headers["ETag"] = etag
+        headers["Last-Modified"] = last_modified
+        headers["Cache-Control"] = pagecache.cache_control_for(path)
+        if pagecache.not_modified(request.headers, etag=etag, last_modified=last_modified):
+            return Response(status_code=304, headers=headers)
+        if cacheable:
+            pagecache.put(key, {
+                "body": body,
+                "status": status,
+                "headers": headers,
+                "media_type": media_type,
+                "etag": etag,
+                "last_modified": last_modified,
+            })
+    elif pagecache.skip_path(path):
+        headers["Cache-Control"] = pagecache.PRIVATE_CACHE_CONTROL
+
+    if request.method == "HEAD":
+        headers["Content-Length"] = str(len(body))
+        body = b""
+    return Response(content=body, status_code=status, headers=headers, media_type=media_type)
+
+
+def _home_canonical(base: str, listing: dict) -> str:
+    page = listing.get("page") or 1
+    if listing.get("filters_active"):
+        href = listing_href("/", when=listing.get("when") or "", town=listing.get("town") or "", q=listing.get("q") or "", page=page)
+        return base + href
+    if page > 1:
+        return base + f"/upcoming/page/{page}"
+    return base + "/"
+
+
 @app.get("/", response_class=HTMLResponse)
-def home(request: Request, when: str = "", town: str = "", q: str = ""):
+def home(request: Request, when: str = "", town: str = "", q: str = "", page: int = 1):
     today = catalog.today_ct()
     upcoming = store.upcoming_events(today)
-    listing = listing_payload(upcoming, when=when, town=town, q=q, today=today)
+    listing = listing_payload(upcoming, when=when, town=town, q=q, today=today, page=page)
     featured = store.featured_events(today)
     for event in featured:
         listing["date_blocks"][event["date"]] = catalog.date_block(event["date"])
-    spotlight = catalog.weekend_spotlight(upcoming, featured, today=today, limit=3)
-    for event in spotlight:
-        listing["date_blocks"][event["date"]] = catalog.date_block(event["date"])
+    spotlight = []
+    if listing["page"] == 1 and not listing["filters_active"]:
+        spotlight = catalog.weekend_spotlight(upcoming, featured, today=today, limit=3)
+        for event in spotlight:
+            listing["date_blocks"][event["date"]] = catalog.date_block(event["date"])
     base = public_base(request)
-    listing_events = listing["events"] if listing["filters_active"] else upcoming
+    canonical = _home_canonical(base, listing)
+    pagers = pager_links("/", listing, unfiltered_home=not listing["filters_active"])
     return render(
         request, "home.html",
         **listing,
+        **pagers,
         featured=featured,
         spotlight=spotlight,
         filter_action="/",
         page_slug="",
         home_intro=seo.HOME_INTRO,
         website_jsonld=json_for_script(seo.website_jsonld(base)),
-        itemlist_jsonld=json_for_script(seo.item_list_jsonld(listing_events, base, name="Upcoming Hill Country events")),
+        itemlist_jsonld=json_for_script(seo.item_list_jsonld(listing["events"], base, name="Upcoming Hill Country events")),
         og_title=seo.HOME_TITLE,
         og_description=seo.HOME_DESCRIPTION,
-        og_url=base + "/",
-        canonical=base + "/",
+        og_url=canonical,
+        canonical=canonical,
     )
+
+
+@app.get("/upcoming/page/{page}", response_class=HTMLResponse)
+def upcoming_page(request: Request, page: int, when: str = "", town: str = "", q: str = ""):
+    if page <= 1 and not (when or town or q):
+        return RedirectResponse("/", status_code=301)
+    return home(request, when=when, town=town, q=q, page=page)
 
 
 @app.get("/events.json")
@@ -497,28 +736,31 @@ def event_page(request: Request, slug: str):
     )
 
 
-def town_page(request: Request, when: str = "", q: str = ""):
+def town_page(request: Request, when: str = "", q: str = "", page: int = 1):
     slug = request.url.path.strip("/")
-    page = seo.town_page(slug)
-    if not page:
+    town = seo.town_page(slug)
+    if not town:
         return render(request, "not_found.html", status_code=404, og_title="Event not found")
     today = catalog.today_ct()
     upcoming = store.upcoming_events(today)
-    listing = listing_payload(upcoming, when=when, town=slug, q=q, today=today)
+    listing = listing_payload(upcoming, when=when, town=slug, q=q, today=today, page=page)
     base = public_base(request)
-    canonical = base + "/" + slug
+    path = "/" + slug
+    canonical = base + listing_href(path, when=when, q=q, page=listing["page"])
+    pagers = pager_links(path, listing)
     return render(
         request, "town.html",
         **listing,
-        town_page=page,
+        **pagers,
+        town_page=town,
         page_slug=slug,
-        filter_action="/" + slug,
+        filter_action=path,
         website_jsonld=json_for_script(seo.website_jsonld(base)),
         itemlist_jsonld=json_for_script(
-            seo.item_list_jsonld(listing["events"], base, name=f"Upcoming events in {page['label']}")
+            seo.item_list_jsonld(listing["events"], base, name=f"Upcoming events in {town['label']}")
         ),
-        og_title=page["title"],
-        og_description=page["description"],
+        og_title=town["title"],
+        og_description=town["description"],
         og_url=canonical,
         canonical=canonical,
     )
@@ -548,6 +790,8 @@ def _artist_listing(upcoming, slug: str, today=None):
         "when": "",
         "town": "",
         "q": "",
+        "page": 1,
+        "pages": 1,
         "filters_active": True,
     }
 
@@ -577,6 +821,12 @@ def artist_shows(request: Request, slug: str):
     today = catalog.today_ct()
     upcoming = store.upcoming_events(today)
     listing = _artist_listing(upcoming, artist["slug"], today=today)
+    listing.setdefault("page", 1)
+    listing.setdefault("pages", 1)
+    listing.setdefault("pager_prev", "")
+    listing.setdefault("pager_next", "")
+    listing.setdefault("rel_prev", "")
+    listing.setdefault("rel_next", "")
     base = public_base(request)
     page = f"{base}/artists/{artist['slug']}"
     description = (
@@ -830,6 +1080,7 @@ def admin_approve(request: Request, sub_id: int, token: str = Form("")):
     if not admin_ok(request, token):
         return _admin_denied(request)
     store.approve_submission(sub_id)
+    after_data_change()
     return RedirectResponse("/admin?flash=Submission+approved.&kind=ok", status_code=303)
 
 
@@ -850,6 +1101,8 @@ def admin_feature(request: Request, event_id: int, featured: str = Form("1"), to
     if not admin_ok(request, token):
         return _admin_denied(request)
     ok, message = store.set_featured(event_id, featured == "1")
+    if ok:
+        after_data_change()
     kind = "ok" if ok else "err"
     return RedirectResponse("/admin?flash=" + message.replace(" ", "+") + "&kind=" + kind, status_code=303)
 
@@ -912,6 +1165,9 @@ def sitemap(request: Request):
     urls = ["/", "/venues", "/artists", "/submit", "/sponsor"]
     urls.extend("/" + slug for slug in seo.LANDING_SLUGS)
     urls.extend("/artists/" + artist["slug"] for artist in artists.all_artists())
+    _page_events, _page, pages, _total = paginate_events(upcoming, 1)
+    for page_num in range(2, pages + 1):
+        urls.append(f"/upcoming/page/{page_num}")
     for event in upcoming:
         urls.append("/event/" + event["slug"])
     parts = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']

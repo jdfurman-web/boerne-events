@@ -36,6 +36,8 @@ On first boot the app creates tables and seeds events from `events.json` when th
 - Postgres when `DATABASE_URL` is set (`postgres://` and `postgresql://` are both accepted)
 - Pure-Python scraper for the tracked Hill Country venues
 - Read-only upcoming feed at [`/events.json`](https://hillcountrybeat.com/events.json)
+- The homepage lists the first 60 upcoming events, with crawlable pages at `/?page=N` and `/upcoming/page/N`
+- Public HTML and feeds are cached in process and at the HTTP layer until the next data refresh
 
 ## Run locally
 
@@ -48,7 +50,7 @@ export DISABLE_SCHEDULER=1
 # export BEEHIIV_PUBLICATION_ID="pub_..."
 # Optional: Cloudflare Web Analytics (cookieless JS beacon)
 # export CF_BEACON_TOKEN="..."
-python3 -m uvicorn app:app --host 127.0.0.1 --port 8765
+python3 -m uvicorn app:app --host 127.0.0.1 --port 8765 --workers 1
 ```
 
 Open http://127.0.0.1:8765. `/admin` stays locked (HTTP 503) until `ADMIN_TOKEN` is set.

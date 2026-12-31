@@ -283,6 +283,17 @@ h2 { font-size: clamp(24px, 3vw, 34px); margin: 0 0 8px; }
 .chip.on { background: var(--cedar); border-color: var(--cedar); color: #F7F3EB; }
 .result-count, .muted { color: var(--muted); font-size: 14px; margin: 0; }
 
+.pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 28px;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+  font-weight: 600;
+}
+.pager a { text-decoration: none; }
 .day { margin: 8px 0 18px; }
 .day-rule {
   position: sticky;
