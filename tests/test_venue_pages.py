@@ -23,6 +23,7 @@ FIRST_WAVE = [
     ("Krause's Cafe", "krauses-cafe", "Krause's Cafe is at 148 S Castell Ave, New Braunfels, TX 78130."),
     ("The Dodging Duck Brewhaus", "the-dodging-duck-brewhaus", "The Dodging Duck Brewhaus is at 402 River Rd, Boerne, TX 78006."),
     ("Hondo's on Main", "hondos-on-main", "Hondo's on Main is at 312 W Main St, Fredericksburg, TX 78624."),
+    ("Free Roam Brewing Company", "free-roam-brewing-company", "Free Roam Brewing Company is at 325 S Main St, Boerne, TX 78006."),
 ]
 
 AI_TELLS = (
@@ -130,8 +131,10 @@ def test_acceptance_1_priority_pages_have_unique_seo(client):
         assert _meta(html, prop="og:description") == description
         assert _meta(html, prop="og:url") == f"http://testserver/venues/{slug}"
         assert 'content="index,follow"' in html
-    assert len(set(titles)) == 10
-    assert len(set(descriptions)) == 10
+    assert len(FIRST_WAVE) == 11
+    assert len(venues.FIRST_WAVE) == 11
+    assert len(set(titles)) == 11
+    assert len(set(descriptions)) == 11
 
 
 def test_acceptance_2_legacy_urls_301_once(client):
@@ -179,10 +182,11 @@ def test_acceptance_3_luckenbach_merged_and_towns_link_venues(client):
 def test_acceptance_4_unknown_disabled_and_general_search(client):
     unknown = client.get("/venues/not-a-real-venue")
     assert unknown.status_code == 404
-    disabled = client.get("/venues/free-roam-brewing-company")
+    disabled = client.get("/venues/tapatio-springs-resort")
     assert disabled.status_code == 404
     directory = client.get("/venues").text
-    assert 'href="/?q=Free%20Roam%20Brewing%20Company"' in directory or 'href="/?q=Free Roam Brewing Company"' in directory
+    assert 'href="/?q=Tapatio%20Springs%20Resort"' in directory or 'href="/?q=Tapatio Springs Resort"' in directory
+    assert 'href="/venues/free-roam-brewing-company"' in directory
     blues = client.get("/?q=blues")
     assert blues.status_code == 200
     combined = client.get("/?q=Gruene%20Hall&when=weekend")
@@ -190,6 +194,44 @@ def test_acceptance_4_unknown_disabled_and_general_search(client):
     assert 'href="/venues/gruene-hall"' in combined.text
     town_search = client.get("/?q=Gruene%20Hall&town=gruene")
     assert town_search.status_code == 200
+
+
+def test_free_roam_page_matches_alias_events(client):
+    page = client.get("/venues/free-roam-brewing-company")
+    assert page.status_code == 200
+    html = page.text
+    assert "Free Roam Brewing Company is at 325 S Main St, Boerne, TX 78006." in unescape(html)
+    assert "venue-hero" not in html
+    assert "/static/og-image.jpg" in html
+    graph = next(block for block in _jsonld_blocks(html) if "@graph" in block)
+    assert graph["@graph"][0]["@type"] == "MusicVenue"
+    assert graph["@graph"][0]["@id"].endswith("/venues/free-roam-brewing-company#venue")
+    assert "/venues/free-roam-brewing-company</loc>" in client.get("/sitemap.xml").text
+    assert 'href="/venues/free-roam-brewing-company"' in client.get("/").text
+    assert 'href="/venues/free-roam-brewing-company"' in client.get("/boerne").text
+
+    alias = _insert_event(
+        slug="free-roam-alias-show",
+        act="Alias Night",
+        venue="Free Roam Brewing",
+        area="Boerne",
+        group_name="Boerne",
+    )
+    co = _insert_event(
+        slug="free-roam-co-show",
+        act="Co Night",
+        venue="Free Roam Brewing Co.",
+        area="Boerne",
+        group_name="Boerne",
+    )
+    visible = unescape(client.get("/venues/free-roam-brewing-company").text)
+    assert alias["act"] in visible
+    assert co["act"] in visible
+    event_page = client.get("/event/" + alias["slug"]).text
+    assert 'href="/venues/free-roam-brewing-company"' in event_page
+    redirected = client.get("/?q=Free%20Roam%20Brewing", follow_redirects=False)
+    assert redirected.status_code == 301
+    assert redirected.headers["location"].split("?")[0] == "/venues/free-roam-brewing-company"
 
 
 def test_acceptance_5_exact_venue_match_only(client):

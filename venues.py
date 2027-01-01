@@ -39,6 +39,7 @@ FIRST_WAVE = (
     "Krause's Cafe",
     "The Dodging Duck Brewhaus",
     "Hondo's on Main",
+    "Free Roam Brewing Company",
 )
 
 # Display town used in titles, breadcrumbs, and meta. Postal city stays in the address.
@@ -53,6 +54,7 @@ VENUE_TOWNS = {
     "Krause's Cafe": "New Braunfels",
     "The Dodging Duck Brewhaus": "Boerne",
     "Hondo's on Main": "Fredericksburg",
+    "Free Roam Brewing Company": "Boerne",
 }
 
 VENUE_AREAS = {
@@ -66,13 +68,20 @@ VENUE_AREAS = {
     "Krause's Cafe": "New Braunfels",
     "The Dodging Duck Brewhaus": "Boerne",
     "Hondo's on Main": "Fredericksburg",
+    "Free Roam Brewing Company": "Boerne",
 }
 
 PLACE_SCHEMA_VENUES = {"The Pearl"}
 MARKET_TITLE_VENUES = set()
 
 # Extra stored names that should count as this venue. Empty until a rename is recorded.
-VENUE_ALIASES: dict[str, tuple[str, ...]] = {}
+VENUE_ALIASES: dict[str, tuple[str, ...]] = {
+    "Free Roam Brewing Company": (
+        "Free Roam Brewing",
+        "Free Roam Brewing Co.",
+        "Free Roam Brewing Co",
+    ),
+}
 
 # URL aliases that 301 to the canonical slug.
 SLUG_ALIASES = {
@@ -80,6 +89,7 @@ SLUG_ALIASES = {
     "sam-s-burger-joint": "sams-burger-joint",
     "krause-s-cafe": "krauses-cafe",
     "hondo-s-on-main": "hondos-on-main",
+    "free-roam-brewing": "free-roam-brewing-company",
 }
 
 # Town pages that now live on a venue URL.
@@ -362,6 +372,13 @@ def record_public_redirects() -> None:
             redirect_to=f"/venues/{slug}",
             venue=venue,
         )
+        for alias in VENUE_ALIASES.get(venue) or ():
+            _ensure_slug_row(
+                _history_key("search", alias.casefold()),
+                canonical_slug=slug,
+                redirect_to=f"/venues/{slug}",
+                venue=venue,
+            )
     _ensure_slug_row(
         _history_key("town", "luckenbach"),
         canonical_slug=slug_for("Luckenbach Texas"),

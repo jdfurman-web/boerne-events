@@ -203,6 +203,7 @@ def test_homepage_intro_and_event_internal_links(client):
         "/new-braunfels", "/helotes", "/bandera", "/north-sa",
     ):
         assert f'href="{href}"' in intro.group(1)
+    assert 'href="/venues/free-roam-brewing-company"' in intro.group(1)
     for stage in (
         "Gruene Hall",
         "John T. Floore's Country Store",
