@@ -266,6 +266,18 @@ VENUE_META = {
         "website": "https://alberttexas.com/",
         "address": "5435 S RR 1623, Albert-Stonewall, TX 78671",
     },
+    "The Club at Barons CreekSide": {
+        "town": "Fredericksburg",
+        "source_url": "https://www.baronscreekside.com/the-club.html",
+        "website": "https://www.baronscreekside.com/",
+        "address": "316 Goehmann Ln, Fredericksburg, TX 78624",
+    },
+    "Salvador DOBBS": {
+        "town": "Boerne",
+        "source_url": "https://theboernelife.com/venue/salvador-dobbs/",
+        "website": "https://salvadordobbs.com/",
+        "address": "512 River Rd, Boerne, TX 78006",
+    },
 }
 
 

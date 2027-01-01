@@ -316,6 +316,28 @@ JOSABIS_COMMUNITY_RE = re.compile(
 )
 
 ALBERT_CALENDAR = "https://alberttexas.com/pages/live-music"
+BARONS_VENUE = "The Club at Barons CreekSide"
+BARONS_AREA = "Fredericksburg"
+BARONS_CALENDAR = "https://www.baronscreekside.com/the-club.html"
+# The Club page prints two music windows (6:15-9:15 and 6:30-9:30) without
+# tying either range to a date. Dated lines keep a time when one is present;
+# otherwise listings use 6:30 PM, the window printed directly above the lineup.
+BARONS_DEFAULT_TIME = "6:30pm"
+DOBBS_VENUE = "Salvador DOBBS"
+DOBBS_AREA = "Boerne"
+DOBBS_LIVE_PAGE = "https://theboernelife.com/live-music-boerne/"
+DOBBS_VENUE_PAGE = "https://theboernelife.com/venue/salvador-dobbs/"
+DOBBS_ICAL = "https://theboernelife.com/venue/salvador-dobbs/?ical=1"
+DOBBS_MUSIC_ICAL = (
+    "https://theboernelife.com/?post_type=tribe_events&ical=1"
+    "&eventDisplay=list&tribe_events_cat=music"
+)
+DOBBS_REST = "https://theboernelife.com/wp-json/tribe/events/v1/events"
+DOBBS_VENUE_RE = re.compile(r"salvador\s+dobbs|\bdobbs\b", re.I)
+DOBBS_SKIP_RE = re.compile(
+    r"\b(?:karaoke|trivia|bingo|private|closed|rental)\b",
+    re.I,
+)
 ALBERT_MONTHS = {
     "january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6,
     "july": 7, "august": 8, "september": 9, "october": 10, "november": 11, "december": 12,
@@ -339,7 +361,7 @@ TRACKED_VENUES = [
     "First National Ice Haus", "Wildhorse Saloon",
     "Luckenbach Texas", "Hondo's on Main", "Crossroads Saloon",
     "Rockbox Theater", "Altstadt Brewery", "Hill Top Cafe",
-    "Albert Dance Hall",
+    "Albert Dance Hall", "The Club at Barons CreekSide", "Salvador DOBBS",
 ]
 
 
@@ -4502,6 +4524,446 @@ def scrape_josabis(today=None, html=None, live_html=None):
     return merge_josabis(scraped, seed, today=today)
 
 
+BARONS_LINE_RE = re.compile(
+    r"\b(?:mon(?:day)?|tue(?:s(?:day)?)?|wed(?:nesday)?|thu(?:rs(?:day)?)?|"
+    r"fri(?:day)?|sat(?:urday)?|sun(?:day)?)\s+"
+    r"(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|"
+    r"aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
+    r"\s+(\d{1,2})\s*:\s*(.+)$",
+    re.I,
+)
+BARONS_TIME_RE = re.compile(r"\b(\d{1,2}(?::\d{2})?\s*(?:am|pm))\b", re.I)
+BARONS_COVER_RE = re.compile(r"cover(?:\s+charge)?\s*\$?\s*(\d+(?:\.\d{2})?)", re.I)
+
+
+def _html_plain_text(html):
+    text = re.sub(r"(?i)<br\s*/?>", "\n", html or "")
+    text = re.sub(r"(?i)</(?:p|div|li|h\d|tr)>", "\n", text)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = htmlmod.unescape(text)
+    return re.sub(r"[ \t]+", " ", text)
+
+
+def _html_text_lines(html):
+    return [re.sub(r"\s+", " ", line).strip() for line in _html_plain_text(html).splitlines() if line.strip()]
+
+
+def _infer_month_day(month, day, today):
+    try:
+        candidate = dt.date(today.year, int(month), int(day))
+    except ValueError:
+        return None
+    if candidate < today - dt.timedelta(days=21):
+        try:
+            return dt.date(today.year + 1, int(month), int(day))
+        except ValueError:
+            return None
+    return candidate
+
+
+def _barons_act(label):
+    text = unescape(label or "")
+    text = re.sub(r"^special(?:\s+show)?\s*:\s*", "", text, flags=re.I)
+    presenting = re.search(
+        r"presenting\s+(.+?)(?:\s+at\s+the\s+singer|\s+at\s+the\s+songwriter|$)",
+        text, re.I,
+    )
+    if presenting:
+        text = presenting.group(1)
+    text = BARONS_COVER_RE.sub("", text)
+    text = re.sub(r"\s*/\s*$", "", text)
+    text = re.split(r"\s*:\s*", text, maxsplit=1)[0]
+    text = BARONS_TIME_RE.sub("", text)
+    text = re.sub(
+        r"\s+(?:on\s+jazz\s+piano|blues\s+solo|solo)\s*$",
+        "", text, flags=re.I,
+    )
+    return unescape(text).strip(" ./")
+
+
+def _barons_time(label):
+    match = BARONS_TIME_RE.search(label or "")
+    if match:
+        return _clock_label(match.group(1))
+    return BARONS_DEFAULT_TIME
+
+
+def _barons_price(label):
+    cover = BARONS_COVER_RE.search(label or "")
+    if cover:
+        amount = cover.group(1)
+        return "$%s" % amount.rstrip("0").rstrip(".") if "." in amount else "$%s" % amount
+    if re.search(r"\bno\s+cover\b", label or "", re.I):
+        return "Free"
+    return "Free"
+
+
+def parse_barons_creekside(html, today=None):
+    """Parse The Club at Barons CreekSide Thursday-Saturday lineup."""
+    today = today or today_ct()
+    rows = []
+    seen = set()
+    blob = html or ""
+    if "barons" not in blob.lower() and "the club" not in blob.lower():
+        return rows
+    plain = re.sub(r"\s+", " ", _html_plain_text(blob))
+    scan_re = re.compile(
+        r"\b(?:mon(?:day)?|tue(?:s(?:day)?)?|wed(?:nesday)?|thu(?:rs(?:day)?)?|"
+        r"fri(?:day)?|sat(?:urday)?|sun(?:day)?)\s+"
+        r"(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|"
+        r"aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
+        r"\s+(\d{1,2})\s*:\s*",
+        re.I,
+    )
+    starts = list(scan_re.finditer(plain))
+    chunks = []
+    for idx, match in enumerate(starts):
+        end = starts[idx + 1].start() if idx + 1 < len(starts) else len(plain)
+        rest = plain[match.end():end].strip()
+        rest = re.split(
+            r"\b(?:Recent Posts|Christmas parade|Book your The Club|Open Thu/Fri/Sat)\b",
+            rest, maxsplit=1, flags=re.I,
+        )[0].strip()
+        chunks.append((match, rest))
+    if not chunks:
+        for line in _html_text_lines(blob):
+            match = BARONS_LINE_RE.search(line)
+            if match:
+                chunks.append((match, match.group(3).strip()))
+    for match, rest in chunks:
+        line = "%s %s" % (match.group(0), rest)
+        if re.search(r"sold\s*out", line, re.I):
+            continue
+        month = MONTH_NAME_TO_NUM.get(match.group(1).strip().lower())
+        day = int(match.group(2))
+        if not month or not rest:
+            continue
+        date = _infer_month_day(month, day, today)
+        if not date or date < today:
+            continue
+        act = _barons_act(rest)
+        if not act or re.search(r"\b(?:closed|private)\b", act, re.I):
+            continue
+        key = (date.isoformat(), act.lower())
+        if key in seen:
+            continue
+        seen.add(key)
+        rows.append(event_row(
+            date.isoformat(), BARONS_VENUE, BARONS_AREA, "Music",
+            act, _barons_time(rest), BARONS_CALENDAR, BARONS_CALENDAR,
+            _barons_price(rest),
+        ))
+    return rows
+
+
+def scrape_barons_creekside(today=None, html=None, getter=None):
+    today = today or today_ct()
+    if html is None:
+        try:
+            if getter:
+                response = getter(BARONS_CALENDAR)
+                html = response.text if hasattr(response, "text") else str(response)
+            else:
+                html = fetch_text(BARONS_CALENDAR, ua=UA_HCB)
+        except Exception as e:
+            log("warning: %s fetch failed (%s)" % (BARONS_VENUE, e))
+            return []
+    if not html:
+        log("warning: %s returned an empty page" % BARONS_VENUE)
+        return []
+    return parse_barons_creekside(html, today=today)
+
+
+def is_dobbs_venue_name(value):
+    return bool(DOBBS_VENUE_RE.search(unescape(value or "")))
+
+
+def dobbs_performer(title):
+    text = unescape(title or "")
+    text = re.sub(r"\s+at\s+salvador\s+dobbs\b.*$", "", text, flags=re.I)
+    text = re.sub(r"^live\s+music\s+with\s+", "", text, flags=re.I)
+    text = re.sub(r"\s+live$", "", text, flags=re.I)
+    text = re.sub(
+        r"\s+(?:january|february|march|april|may|june|july|august|"
+        r"september|october|november|december)\s+residency$",
+        "", text, flags=re.I,
+    )
+    return text.strip(" -")
+
+
+def _dobbs_is_music(title, categories=None, location=""):
+    blob = " ".join([title or "", location or ""] + [str(c) for c in (categories or [])])
+    if DOBBS_SKIP_RE.search(blob):
+        return False
+    cats = " ".join(str(c) for c in (categories or [])).lower()
+    title_l = (title or "").lower()
+    if "music" in cats:
+        return True
+    return any(hint in title_l for hint in (
+        "live music", "residency", "band", "duo", "trio", "concert",
+    )) or bool(dobbs_performer(title))
+
+
+def _dobbs_row(date, act, time, ticket, source, price=""):
+    return event_row(date, DOBBS_VENUE, DOBBS_AREA, "Music", act, time, ticket, source, price)
+
+
+def _dobbs_performer_key(act):
+    performer = dobbs_performer(act) or act
+    return catalog.normalize_artist_name(performer) or performer.lower()
+
+
+def dedupe_dobbs_rows(rows, existing=None):
+    """Drop same-venue/date/performer repeats, including older full-title listings."""
+    seen = set()
+    for row in existing or []:
+        if (row.get("venue") or "") != DOBBS_VENUE:
+            continue
+        key = (row.get("date") or "", _dobbs_performer_key(row.get("act") or ""))
+        if key[0] and key[1]:
+            seen.add(key)
+    kept = []
+    for row in rows or []:
+        key = (row.get("date") or "", _dobbs_performer_key(row.get("act") or ""))
+        if not key[0] or not key[1] or key in seen:
+            continue
+        seen.add(key)
+        kept.append(row)
+    return kept
+
+
+def dedupe_dobbs_events(events):
+    """Collapse Salvador DOBBS rows that name the same performer on the same date."""
+    others = [event for event in events if (event.get("venue") or "") != DOBBS_VENUE]
+    dobbs = [event for event in events if (event.get("venue") or "") == DOBBS_VENUE]
+    kept = []
+    for row in dobbs:
+        match_idx = None
+        key = (row.get("date") or "", _dobbs_performer_key(row.get("act") or ""))
+        for idx, existing in enumerate(kept):
+            existing_key = (existing.get("date") or "", _dobbs_performer_key(existing.get("act") or ""))
+            if key == existing_key:
+                match_idx = idx
+                break
+        if match_idx is None:
+            kept.append(row)
+            continue
+        current = kept[match_idx]
+        if catalog.event_richness(row) > catalog.event_richness(current):
+            kept[match_idx] = catalog.merge_duplicate_events(row, current)
+        else:
+            kept[match_idx] = catalog.merge_duplicate_events(current, row)
+    return others + kept
+
+
+def parse_dobbs_tribe(payload, today=None):
+    today = today or today_ct()
+    if isinstance(payload, str):
+        payload = json.loads(payload)
+    events = payload.get("events") if isinstance(payload, dict) else payload
+    if not isinstance(events, list):
+        raise RuntimeError("Salvador DOBBS Tribe REST payload missing events")
+    rows = []
+    seen = set()
+    for item in events:
+        if not isinstance(item, dict):
+            continue
+        title = unescape(item.get("title") or "")
+        venue_info = item.get("venue") or {}
+        location = ""
+        if isinstance(venue_info, dict):
+            location = unescape(venue_info.get("venue") or venue_info.get("address") or "")
+        elif venue_info:
+            location = unescape(venue_info)
+        if not (is_dobbs_venue_name(location) or is_dobbs_venue_name(title)):
+            continue
+        cats = []
+        for cat in item.get("categories") or []:
+            cats.append(unescape(cat.get("name") if isinstance(cat, dict) else cat))
+        if not title or not _dobbs_is_music(title, cats, location):
+            continue
+        start_s = item.get("start_date") or ""
+        try:
+            start = to_ct(dt.datetime.fromisoformat(start_s.replace(" ", "T")))
+        except Exception:
+            continue
+        if start.date() < today:
+            continue
+        act = dobbs_performer(title)
+        if not act:
+            continue
+        time = "All day" if item.get("all_day") else start.strftime("%-I:%M%p").lower().replace(":00", "")
+        cost = unescape(item.get("cost") or "")
+        price = ""
+        if cost:
+            price = "Free" if cost.lower() in ("free", "$0", "$0.00", "0") else cost
+        key = (start.strftime("%Y-%m-%d"), _dobbs_performer_key(act))
+        if key in seen:
+            continue
+        seen.add(key)
+        rows.append(_dobbs_row(
+            start.strftime("%Y-%m-%d"), act, time,
+            item.get("url") or DOBBS_VENUE_PAGE, DOBBS_VENUE_PAGE, price,
+        ))
+    return rows
+
+
+def parse_dobbs_ical(text, today=None):
+    today = today or today_ct()
+    rows = []
+    seen = set()
+    for ev in parse_ical(text):
+        title = ev.get("summary") or ""
+        location = ev.get("location") or ""
+        if not (is_dobbs_venue_name(location) or is_dobbs_venue_name(title)):
+            continue
+        if not _dobbs_is_music(title, ev.get("categories") or [], location):
+            continue
+        start = ev.get("start")
+        if not start or start.date() < today:
+            continue
+        act = dobbs_performer(title)
+        if not act:
+            continue
+        key = (start.strftime("%Y-%m-%d"), _dobbs_performer_key(act))
+        if key in seen:
+            continue
+        seen.add(key)
+        rows.append(_dobbs_row(
+            start.strftime("%Y-%m-%d"), act, fmt_time(ev),
+            ev.get("url") or DOBBS_VENUE_PAGE, DOBBS_VENUE_PAGE, price_from(ev),
+        ))
+    return rows
+
+
+def _jsonld_event_items(html):
+    items = []
+    for block in re.findall(
+        r'<script[^>]*type=["\']application/ld\+json["\'][^>]*>([\s\S]*?)</script>',
+        html or "", re.I,
+    ):
+        try:
+            data = json.loads(block)
+        except Exception:
+            continue
+        stack = data if isinstance(data, list) else [data]
+        while stack:
+            item = stack.pop(0)
+            if isinstance(item, list):
+                stack[0:0] = item
+                continue
+            if not isinstance(item, dict):
+                continue
+            if "@graph" in item and isinstance(item.get("@graph"), list):
+                stack[0:0] = item["@graph"]
+            items.append(item)
+    return items
+
+
+def parse_dobbs_jsonld(html, today=None, source=None):
+    today = today or today_ct()
+    source = source or DOBBS_LIVE_PAGE
+    rows = []
+    seen = set()
+    for item in _jsonld_event_items(html):
+        types = item.get("@type")
+        type_l = " ".join(types) if isinstance(types, list) else str(types or "")
+        if "Event" not in type_l:
+            continue
+        title = unescape(item.get("name") or "")
+        location = item.get("location") or {}
+        loc_name = ""
+        if isinstance(location, dict):
+            loc_name = unescape(location.get("name") or "")
+        elif location:
+            loc_name = unescape(location)
+        if not (is_dobbs_venue_name(loc_name) or is_dobbs_venue_name(title)):
+            continue
+        if not title or not _dobbs_is_music(title, [], loc_name):
+            continue
+        start_s = item.get("startDate") or ""
+        try:
+            start = to_ct(dt.datetime.fromisoformat(start_s.replace("Z", "+00:00")))
+        except Exception:
+            continue
+        if start.date() < today:
+            continue
+        act = dobbs_performer(title)
+        if not act:
+            continue
+        time = "All day" if "T" not in start_s else start.strftime("%-I:%M%p").lower().replace(":00", "")
+        key = (start.strftime("%Y-%m-%d"), _dobbs_performer_key(act))
+        if key in seen:
+            continue
+        seen.add(key)
+        rows.append(_dobbs_row(
+            start.strftime("%Y-%m-%d"), act, time,
+            item.get("url") or source, source, "",
+        ))
+    return rows
+
+
+def _dobbs_fetch(url, getter=None, accept=None):
+    if getter:
+        return getter(url, accept=accept)
+    return fetch(url, ua=UA_BOT, accept=accept)
+
+
+def scrape_dobbs(today=None, getter=None, existing=None):
+    """Pull Salvador DOBBS music nights from The Boerne Life Tribe/iCal/JSON-LD."""
+    today = today or today_ct()
+    end = today + dt.timedelta(days=HORIZON_DAYS)
+    errors = []
+    parsed_ok = False
+
+    rest_url = "%s?per_page=50&start_date=%s&end_date=%s&search=Salvador" % (
+        DOBBS_REST, today.isoformat(), end.isoformat(),
+    )
+    try:
+        response = _dobbs_fetch(rest_url, getter=getter, accept="application/json,*/*")
+        payload = response.json() if hasattr(response, "json") else json.loads(
+            response.text if hasattr(response, "text") else response
+        )
+        rows = parse_dobbs_tribe(payload, today=today)
+        parsed_ok = True
+        if rows:
+            return dedupe_dobbs_rows(rows, existing=existing)
+    except Exception as e:
+        errors.append("tribe: %s" % e)
+        log("warning: %s Tribe REST failed (%s)" % (DOBBS_VENUE, e))
+
+    for ical_url in (DOBBS_ICAL, DOBBS_MUSIC_ICAL):
+        try:
+            response = _dobbs_fetch(ical_url, getter=getter, accept="text/calendar,text/html,*/*")
+            text = response.text if hasattr(response, "text") else str(response)
+            if "BEGIN:VCALENDAR" not in text:
+                raise RuntimeError("iCal endpoint returned HTML")
+            rows = parse_dobbs_ical(text, today=today)
+            parsed_ok = True
+            if rows:
+                return dedupe_dobbs_rows(rows, existing=existing)
+        except Exception as e:
+            errors.append("ical %s: %s" % (ical_url, e))
+            log("warning: %s iCal failed (%s)" % (DOBBS_VENUE, e))
+
+    for page_url in (DOBBS_LIVE_PAGE, DOBBS_VENUE_PAGE):
+        try:
+            response = _dobbs_fetch(page_url, getter=getter, accept="text/html,*/*")
+            html = response.text if hasattr(response, "text") else str(response)
+            rows = parse_dobbs_jsonld(html, today=today, source=page_url)
+            parsed_ok = True
+            if rows:
+                return dedupe_dobbs_rows(rows, existing=existing)
+        except Exception as e:
+            errors.append("jsonld %s: %s" % (page_url, e))
+            log("warning: %s JSON-LD failed (%s)" % (DOBBS_VENUE, e))
+
+    if parsed_ok:
+        return []
+    log("warning: %s fetch failed (%s)" % (DOBBS_VENUE, "; ".join(errors)[:280]))
+    return []
+
+
 def in_window(row, lo, hi):
     return lo <= row.get("date", "") <= hi
 
@@ -4650,6 +5112,8 @@ def collect(prev_events=None, prev_health=None):
         ([ALTSTADT_VENUE], scrape_altstadt),
         ([HILLTOP_VENUE], scrape_hilltop),
         ([ALBERT_VENUE], scrape_albert),
+        ([BARONS_VENUE], scrape_barons_creekside),
+        ([DOBBS_VENUE], scrape_dobbs),
     ])
 
     for venues, fn in jobs:
@@ -4666,6 +5130,7 @@ def collect(prev_events=None, prev_health=None):
     events = apply_groups(events)
     events = [e for e in events if in_window(e, lo, hi)]
     events = dedupe(events)
+    events = dedupe_dobbs_events(events)
     events = apply_event_overrides(events)
 
     # Recount after window/dedupe so health counts match published rows.

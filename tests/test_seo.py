@@ -300,7 +300,7 @@ def test_jsonld_home_towns_venues_and_events(client):
     venue_blocks = _jsonld_blocks(client.get("/venues").text)
     venues = next(block for block in venue_blocks if block.get("@type") == "ItemList")
     items = venues["itemListElement"]
-    assert len(items) == 39
+    assert len(items) == 41
     types = set()
     for entry in items:
         item = entry["item"]
