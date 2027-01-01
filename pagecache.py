@@ -24,6 +24,26 @@ _lock = threading.Lock()
 _entries: OrderedDict[str, dict] = OrderedDict()
 _bytes = 0
 _refreshing = False
+_chicago_date = ""
+
+
+def chicago_today() -> str:
+    try:
+        import catalog
+        return catalog.today_ct().isoformat()
+    except Exception:
+        return datetime.now(timezone.utc).date().isoformat()
+
+
+def expire_if_chicago_date_changed() -> None:
+    """Drop cached HTML when the America/Chicago calendar date rolls over."""
+    global _chicago_date
+    today = chicago_today()
+    with _lock:
+        previous = _chicago_date
+        _chicago_date = today
+    if previous and previous != today:
+        invalidate()
 
 
 def cache_enabled() -> bool:
@@ -186,6 +206,7 @@ def _evict_if_needed() -> None:
 
 
 def get(key: str) -> dict | None:
+    expire_if_chicago_date_changed()
     with _lock:
         entry = _entries.get(key)
         if entry is None:

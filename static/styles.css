@@ -532,6 +532,82 @@ a.artist-name:hover { text-decoration: underline; }
 .directions a { text-decoration: none; }
 .directions a:hover { text-decoration: underline; }
 .event-place { margin: 4px 0 16px; }
+.breadcrumbs { margin: 18px 0 8px; }
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.breadcrumbs li:not(:last-child)::after {
+  content: "→";
+  margin-left: 8px;
+  color: var(--muted);
+}
+.venue-page { padding: 8px 0 28px; }
+.venue-page h1 { margin-bottom: 10px; }
+.venue-intro { max-width: 42rem; }
+.venue-official { margin: 10px 0 0; font-weight: 700; }
+.venue-hero { margin: 22px 0; }
+.venue-hero img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--paper-deep);
+}
+.venue-hero figcaption, .venue-gallery figcaption {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.venue-weekend, .venue-upcoming, .venue-gallery, .venue-nearby, .venue-empty, .venue-past {
+  margin: 28px 0;
+}
+.venue-weekend-range { color: var(--muted); margin-top: 0; }
+.venue-show-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.venue-show-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.venue-show-list a { font-weight: 700; text-decoration: none; }
+.venue-show-list a:hover { text-decoration: underline; }
+.venue-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.venue-gallery-grid img { width: 100%; height: auto; display: block; }
+.venue-nearby ul, .town-venue-list, .browse-venues ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.venue-nearby li, .town-venue-list li { margin: 6px 0; }
+.browse-venues { padding: 8px 0 18px; }
+.browse-venues-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px 20px;
+}
+.browse-venues h3 { margin: 0 0 8px; font-size: 18px; }
+.browse-venues li { margin: 4px 0; }
+.town-venues { padding: 4px 0 8px; }
+.venue-search-link { margin: 0 0 12px; }
+.venue-past summary { cursor: pointer; font-weight: 700; }
+
 .event-place .venue-address { font-size: 16px; color: var(--ink); }
 .status { text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; font-weight: 700; }
 .status.ok { color: var(--cedar); }
@@ -584,7 +660,7 @@ a.artist-name:hover { text-decoration: underline; }
 .source { color: var(--muted); }
 
 @media (max-width: 860px) {
-  .spotlight-grid, .picks-band, .foot-grid, .pair { grid-template-columns: 1fr; }
+  .spotlight-grid, .picks-band, .foot-grid, .pair, .venue-gallery-grid { grid-template-columns: 1fr 1fr; }
   .filter-bar { grid-template-columns: minmax(0, 1fr) auto; }
   .filter-bar select { display: block; grid-column: 1 / -1; }
   .chip-scroll.towns { display: flex; }
@@ -617,6 +693,7 @@ a.artist-name:hover { text-decoration: underline; }
 @media (max-width: 420px) {
   .wrap { width: min(1120px, calc(100% - 24px)); }
   .brand-name { font-size: 28px; }
+  .venue-gallery-grid { grid-template-columns: 1fr; }
   .brand { gap: 8px; }
   .brand-art img { width: 100%; max-height: 160px; }
   .hero:not(.compact) h1 { font-size: 26px; line-height: 1.18; margin-bottom: 10px; }

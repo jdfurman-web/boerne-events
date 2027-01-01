@@ -1,0 +1,2 @@
+{% set vhref = venue_page_href(event.venue) %}
+{% if vhref %}<a href="{{ vhref }}">{{ event.venue }}</a>{% else %}{{ event.venue }}{% endif %}

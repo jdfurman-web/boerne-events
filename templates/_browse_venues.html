@@ -1,0 +1,19 @@
+<section class="wrap browse-venues" aria-labelledby="browse-venues-heading">
+  <div class="section-head">
+    <p class="eyebrow">Rooms on the calendar</p>
+    <h2 id="browse-venues-heading">Browse venues</h2>
+  </div>
+  <div class="browse-venues-grid">
+    {% for section in venue_browse %}
+      <div>
+        <h3>{{ section.town }}</h3>
+        <ul>
+          {% for row in section.venues %}
+            <li><a href="{{ row.href }}">{{ row.venue }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endfor %}
+  </div>
+  <p><a href="/venues">All Hill Country venues</a></p>
+</section>

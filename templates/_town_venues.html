@@ -1,0 +1,10 @@
+{% if town_venue_links %}
+<section class="wrap town-venues" aria-labelledby="town-venues-heading">
+  <h2 id="town-venues-heading">Venues in {{ town_page.label }}</h2>
+  <ul class="town-venue-list">
+    {% for row in town_venue_links %}
+      <li><a href="{{ row.href }}">{{ row.venue }}</a>{% if row.town and row.town != town_page.label %} · {{ row.town }}{% endif %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}

@@ -119,10 +119,10 @@ LANDING_TOWNS = [
         "slug": "gruene",
         "label": "Gruene",
         "group": "Gruene / New Braunfels",
-        "title": "Gruene Hall Live Music & Events Calendar | Hill Country Beat",
+        "title": "Gruene TX Live Music & Events | Hill Country Beat",
         "description": (
-            "Gruene live music and events centered on Gruene Hall, with nearby New Braunfels "
-            "stages, dance-hall nights, and weekend listings updated daily."
+            "Live music and events in Gruene and nearby New Braunfels, with dance-hall nights, "
+            "weekend listings and venues updated daily."
         ),
         "h1": "Gruene live music and events",
         "intro": (
@@ -404,6 +404,16 @@ def event_jsonld(event: dict, *, page_url: str, description: str, image_url: str
     }
     if not music:
         location["@type"] = "Place"
+    try:
+        import venues
+        published = venues.canonical_venue_name(venue_name)
+        if published:
+            origin = origin_from_page_url(page_url) or "https://hillcountrybeat.com"
+            location["@id"] = venues.canonical_url(origin, published) + "#venue"
+            location["@type"] = venues.schema_type(published)
+            location["url"] = venues.canonical_url(origin, published)
+    except Exception:
+        pass
     start_iso = chicago_start_iso(event)
     payload = {
         "@context": "https://schema.org",
@@ -517,6 +527,12 @@ def artists_jsonld(artist_rows, base_url: str) -> dict:
 
 def venues_jsonld(venues, base_url: str) -> dict:
     graph = []
+    published = None
+    try:
+        import venues as venue_pages
+        published = venue_pages
+    except Exception:
+        published = None
     for venue in venues:
         name = venue.get("venue") or ""
         schema_type = venue_schema_type(name)
@@ -528,6 +544,13 @@ def venues_jsonld(venues, base_url: str) -> dict:
         }
         if schema_type == "MusicVenue":
             item["@type"] = ["MusicVenue", "LocalBusiness"]
+        if published and published.is_published(name):
+            item["@id"] = published.canonical_url(base_url, name) + "#venue"
+            item["url"] = published.canonical_url(base_url, name)
+            item["@type"] = published.schema_type(name)
+            website = venue.get("website") or ""
+            if website:
+                item["sameAs"] = [website]
         graph.append(item)
     return {
         "@context": "https://schema.org",
@@ -571,10 +594,22 @@ def robots_txt(base_url: str) -> str:
 
 def llms_txt(base_url: str) -> str:
     base = base_url.rstrip("/")
-    town_lines = "\n".join(
-        f"- [{town['label']}]({base}/{town['slug']}): {town['h1']}"
-        for town in LANDING_TOWNS
-    )
+    town_lines = []
+    for town in LANDING_TOWNS:
+        href = f"{base}/{town['slug']}"
+        if town["slug"] == "luckenbach":
+            href = f"{base}/venues/luckenbach-texas"
+        town_lines.append(f"- [{town['label']}]({href}): {town['h1']}")
+    town_lines = "\n".join(town_lines)
+    venue_lines = ""
+    try:
+        import venues
+        venue_lines = "\n".join(
+            f"- [{name}]({base}{venues.page_path(name)}): {name} schedule and upcoming shows"
+            for name in venues.published_names()
+        )
+    except Exception:
+        venue_lines = ""
     return f"""# Hill Country Beat
 
 > Daily-updated live music, concerts, festivals, markets, and theater across Boerne, Comfort, Luckenbach, Fredericksburg, Gruene, New Braunfels, Helotes, Bandera, and North San Antonio.
@@ -593,6 +628,10 @@ Hill Country Beat is a local Texas Hill Country events calendar. Listings come f
 ## Town calendars
 
 {town_lines}
+
+## Venue schedules
+
+{venue_lines}
 
 ## Bandera honky-tonks
 

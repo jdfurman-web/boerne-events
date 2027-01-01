@@ -32,7 +32,8 @@ def _section_html(html, anchor):
 
 
 def _venue_names(html):
-    return re.findall(r'<article class="venue-row">\s*<div class="venue-copy">\s*<h3>(.*?)</h3>', html, re.S)
+    names = re.findall(r'<article class="venue-row">\s*<div class="venue-copy">\s*<h3>(.*?)</h3>', html, re.S)
+    return [re.sub(r"<[^>]+>", "", name) for name in names]
 
 
 def test_venue_sort_name_ignores_leading_the():
@@ -66,8 +67,13 @@ def test_venues_grouped_in_nav_town_order(client):
         html,
     )
     assert [label for _slug, label in headings] == TOWN_ORDER
-    assert [slug for slug, _label in headings] == [catalog.town_page_slug(town) for town in TOWN_ORDER]
+    expected_hrefs = []
+    for town in TOWN_ORDER:
+        slug = catalog.town_page_slug(town)
+        expected_hrefs.append("venues/luckenbach-texas" if slug == "luckenbach" else slug)
+    assert [slug for slug, _label in headings] == expected_hrefs
     assert 'href="/gruene"' in html
+    assert 'href="/venues/luckenbach-texas"' in html
     assert client.get("/gruene").status_code == 200
     assert client.get("/new-braunfels").status_code == 200
 
@@ -196,7 +202,7 @@ def test_no_upcoming_shows_listed_fallback(client):
     remaining = next(row for row in store.public_venue_rows() if row["venue"] == "Gruene Hall")
     assert remaining["next_show"]
     gruene = re.search(
-        r'<article class="venue-row">\s*<div class="venue-copy">\s*<h3>Gruene Hall</h3>(.*?)</article>',
+        r'<article class="venue-row">\s*<div class="venue-copy">\s*<h3>(?:<a href="/venues/gruene-hall">)?Gruene Hall(?:</a>)?</h3>(.*?)</article>',
         html,
         re.S,
     )

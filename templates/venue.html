@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block head %}
+<script type="application/ld+json">{{ venue_jsonld | safe }}</script>
+{% if hero %}
+<link rel="preload" as="image" href="{{ hero.src }}">
+{% endif %}
+{% endblock %}
+{% block content %}
+<article class="wrap venue-page">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <ol>
+      {% for crumb in breadcrumbs %}
+        <li>
+          {% if crumb.href %}
+            <a href="{{ crumb.href }}">{{ crumb.name }}</a>
+          {% else %}
+            <span aria-current="page">{{ crumb.name }}</span>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  </nav>
+  <p class="eyebrow">Venue schedule</p>
+  <h1>{{ h1 }}</h1>
+  {% if intro %}
+    <p class="lede venue-intro">{{ intro }}</p>
+  {% endif %}
+  {% if place and place.address %}
+    {% include "_directions.html" %}
+  {% endif %}
+  {% if place and place.website %}
+    <p class="venue-official"><a href="{{ place.website }}" target="_blank" rel="noopener">Official website</a></p>
+  {% endif %}
+
+  {% if hero %}
+  <figure class="venue-hero">
+    <img src="{{ hero.src }}" alt="{{ hero.alt }}" width="{{ hero.width }}" height="{{ hero.height }}" loading="eager" fetchpriority="high"{% if hero.srcset %} srcset="{{ hero.srcset }}" sizes="(max-width: 720px) 100vw, 960px"{% endif %}>
+    {% if hero.credit %}<figcaption>Photo: {{ hero.credit }}</figcaption>{% endif %}
+  </figure>
+  {% endif %}
+
+  {% if page == 1 and upcoming_total %}
+  <section class="venue-weekend" id="this-weekend" aria-labelledby="weekend-heading">
+    <h2 id="weekend-heading">This weekend at {{ venue_name }}</h2>
+    <p class="venue-weekend-range">{{ weekend_range }}</p>
+    {% if weekend_events %}
+      <ol class="venue-show-list">
+        {% for event in weekend_events %}
+          <li>
+            <a href="/event/{{ event.slug }}">{{ display_title(event) }}</a>
+            <span>{{ pretty_dates.get(event.date) or event.date }}</span>
+            <span>{{ event.time or 'Time TBA' }}</span>
+            <span>{{ venue_price_label(event) }}</span>
+            {% if venue_subvenue(event, venue_name) %}<span>{{ venue_subvenue(event, venue_name) }}</span>{% endif %}
+          </li>
+        {% endfor %}
+      </ol>
+      {% if weekend_more %}
+        <p><a href="#upcoming-shows">See all weekend shows below</a></p>
+      {% endif %}
+    {% else %}
+      <p>No shows listed for this weekend at {{ venue_name }}.
+        {% if next_show %}
+          Next up: <a href="/event/{{ next_show.slug }}">{{ display_title(next_show) }}</a>
+          on {{ pretty_dates.get(next_show.date) or next_show.date }}.
+        {% endif %}
+      </p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if upcoming_total %}
+  <section class="venue-upcoming" id="upcoming-shows" aria-labelledby="upcoming-heading">
+    <h2 id="upcoming-heading">Upcoming shows at {{ venue_name }}</h2>
+    <p class="result-count">{{ upcoming_total }} upcoming {{ 'show' if upcoming_total == 1 else 'shows' }}{% if pages > 1 %} · page {{ page }} of {{ pages }}{% endif %}</p>
+    {% for date, items in grouped %}
+      <div class="day">
+        <header class="day-rule">
+          <h3 class="day-label">{{ pretty_dates.get(date, date) }}</h3>
+          <span class="day-count">{{ items|length }} {{ 'show' if items|length == 1 else 'shows' }}</span>
+        </header>
+        <ol class="venue-show-list">
+          {% for event in items %}
+            <li>
+              <a href="/event/{{ event.slug }}">{{ display_title(event) }}</a>
+              <span>{{ pretty_dates.get(event.date) or event.date }}</span>
+              <span>{{ event.time or 'Time TBA' }}</span>
+              <span class="{% if is_free(event) %}price-tag free{% endif %}">{{ venue_price_label(event) }}</span>
+              {% if venue_subvenue(event, venue_name) %}<span>{{ venue_subvenue(event, venue_name) }}</span>{% endif %}
+            </li>
+          {% endfor %}
+        </ol>
+      </div>
+    {% endfor %}
+    {% if pages > 1 %}
+    <nav class="pager" aria-label="Venue schedule pages">
+      {% if pager_prev %}<a rel="prev" href="{{ pager_prev }}">Previous</a>{% endif %}
+      <span>Page {{ page }} of {{ pages }}</span>
+      {% if pager_next %}<a rel="next" href="{{ pager_next }}">Next</a>{% endif %}
+    </nav>
+    {% endif %}
+  </section>
+  {% else %}
+  <section class="venue-empty">
+    <p class="empty"><strong>No shows listed right now.</strong></p>
+    <p><a href="/submit">Know about a show? Submit an event.</a></p>
+  </section>
+  {% endif %}
+
+  {% if gallery %}
+  <section class="venue-gallery" aria-labelledby="gallery-heading">
+    <h2 id="gallery-heading">Photos of {{ venue_name }}</h2>
+    <div class="venue-gallery-grid">
+      {% for photo in gallery %}
+        <figure>
+          <img src="{{ photo.src }}" alt="{{ photo.alt }}" width="{{ photo.width }}" height="{{ photo.height }}" loading="lazy" decoding="async"{% if photo.srcset %} srcset="{{ photo.srcset }}" sizes="(max-width: 720px) 50vw, 320px"{% endif %}>
+          {% if photo.credit %}<figcaption>Photo: {{ photo.credit }}</figcaption>{% endif %}
+        </figure>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if page == 1 and past_events %}
+  <details class="venue-past">
+    <summary>Recent past shows</summary>
+    <ul class="venue-show-list">
+      {% for event in past_events %}
+        <li>
+          <a href="/event/{{ event.slug }}">{{ display_title(event) }}</a>
+          <span>{{ past_pretty.get(event.date) or event.date }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+
+  {% if nearby %}
+  <section class="venue-nearby" aria-labelledby="nearby-heading">
+    <h2 id="nearby-heading">Nearby venues</h2>
+    <ul>
+      {% for row in nearby %}
+        <li>
+          <a href="{{ row.href }}">{{ row.venue }}</a>
+          · {{ row.town }}
+          {% if row.next_pretty %} · next show {{ row.next_pretty }}{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <p class="event-backlinks">
+    {% if town_href %}<a href="{{ town_href }}">More in {{ town_label }} →</a>{% endif %}
+    <a href="/venues">All Hill Country venues</a>
+  </p>
+</article>
+
+<section class="wrap picks-band" id="thursday-picks">
+  <div class="picks-copy">
+    <p class="eyebrow">The Thursday letter</p>
+    <h2>Thursday Hill Country Picks</h2>
+    <p>A short weekend edit of live music, markets, and rooms worth the drive, sent once a week.</p>
+  </div>
+  <form class="signup picks-form" method="post" action="/subscribe">
+    <label class="sr" for="venue-email">Email</label>
+    <input id="venue-email" type="email" name="email" required placeholder="you@email.com">
+    <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off">
+    <button type="submit">Get Thursday Picks</button>
+  </form>
+</section>
+{% endblock %}

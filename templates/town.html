@@ -9,9 +9,13 @@
   <h1>{{ town_page.h1 }}</h1>
   <p class="guide-intro">{{ town_page.intro }}</p>
   {% if town_page.nearby %}
-    <p class="town-nearby">Also nearby: <a href="/{{ town_page.nearby.slug }}">{{ town_page.nearby.label }}</a></p>
+    <p class="town-nearby">Also nearby: <a href="{{ town_href(town_page.nearby.slug) }}">{{ town_page.nearby.label }}</a></p>
+  {% endif %}
+  {% if luckenbach_venue_href %}
+    <p class="town-nearby">The Luckenbach calendar now lives on the <a href="{{ luckenbach_venue_href }}">Luckenbach Texas schedule</a>.</p>
   {% endif %}
 </section>
+{% include "_town_venues.html" %}
 {% include "_calendar.html" %}
 <section class="wrap promo">
   <div>

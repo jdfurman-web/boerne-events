@@ -8,6 +8,8 @@ import json
 import pathlib
 import re
 
+from urllib.parse import quote
+
 import catalog
 import db
 import scraper
@@ -282,6 +284,7 @@ def venue_record(venue: str) -> dict:
         "source_url": source_url,
         "website": website,
         "address": address,
+        "photos": meta.get("photos") or {},
         "google_maps": "",
         "apple_maps": "",
         "waze": "",
@@ -444,8 +447,23 @@ def resolve_event_request(slug: str):
                 return "redirect", "/event/" + current["slug"]
             return "page", current
         if current and current.get("status") == "removed":
-            return "redirect", town_redirect_path(current)
-    return "redirect", town_redirect_path(history)
+            return "redirect", venue_or_town_redirect_path(current)
+    return "redirect", venue_or_town_redirect_path(history)
+
+
+def venue_or_town_redirect_path(event_or_row) -> str:
+    """Send removed events to a published venue page when the history names one."""
+    venue = ""
+    if isinstance(event_or_row, dict):
+        venue = (event_or_row.get("venue") or "").strip()
+    try:
+        import venues
+        href = venues.venue_page_href(venue)
+        if href:
+            return href
+    except Exception:
+        pass
+    return town_redirect_path(event_or_row)
 
 
 def mark_past_events_ended(today=None):
@@ -531,7 +549,16 @@ def public_venue_rows():
             "apple_maps": place["apple_maps"],
             "waze": place["waze"],
             "next_show": _next_show_payload(next_by_venue.get(row["venue"])),
+            "page_href": "",
         })
+    try:
+        import venues
+        for row in rows:
+            row["page_href"] = venues.venue_page_href(row["venue"])
+            row["directory_href"] = venues.directory_href(row["venue"])
+    except Exception:
+        for row in rows:
+            row["directory_href"] = "/?q=" + quote(row["venue"])
     return rows
 
 
@@ -757,6 +784,11 @@ def upsert_scraped(payload: dict):
         if row:
             register_event_slug(_row_event(row))
     mark_past_events_ended()
+    try:
+        import venues
+        venues.sync_page_state()
+    except Exception:
+        pass
 
 
 def seed_if_empty():
@@ -769,6 +801,12 @@ def seed_if_empty():
         backfill_issued_slugs()
         db.set_meta("slug_backfill_done", "1")
     mark_past_events_ended()
+    try:
+        import venues
+        venues.record_public_redirects()
+        venues.sync_page_state(launch=True)
+    except Exception:
+        pass
     return seeded
 
 

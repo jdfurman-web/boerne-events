@@ -116,20 +116,20 @@ def test_luckenbach_and_fredericksburg_routes_sitemap_and_nearby(client, monkeyp
         time="9pm",
     )
 
-    luck_page = client.get("/luckenbach")
+    luck_redirect = client.get("/luckenbach", follow_redirects=False)
+    assert luck_redirect.status_code == 301
+    assert luck_redirect.headers["location"].startswith("/venues/luckenbach-texas")
+    luck_page = client.get("/venues/luckenbach-texas")
     fbg_page = client.get("/fredericksburg")
     assert luck_page.status_code == 200
     assert fbg_page.status_code == 200
     luck_html = unescape(luck_page.text)
     fbg_html = unescape(fbg_page.text)
-    luck_meta = seo.town_page("luckenbach")
     fbg_meta = seo.town_page("fredericksburg")
-    assert luck_meta["intro"] in luck_html
+    assert "Luckenbach Texas is at 412 Luckenbach Town Loop, Fredericksburg, TX 78624, in Luckenbach." in luck_html
     assert fbg_meta["intro"] in fbg_html
-    assert "Also nearby:" in luck_html
-    assert 'href="/fredericksburg"' in luck_page.text
     assert "Also nearby:" in fbg_html
-    assert 'href="/luckenbach"' in fbg_page.text
+    assert 'href="/venues/luckenbach-texas"' in fbg_page.text
     assert luck["act"] in luck_html
     assert fbg["act"] not in luck_html
     assert fbg["act"] in fbg_html
@@ -137,9 +137,13 @@ def test_luckenbach_and_fredericksburg_routes_sitemap_and_nearby(client, monkeyp
     assert luck["act"] not in fbg_html
 
     luck_blocks = _jsonld_blocks(luck_page.text)
-    assert any(block.get("@type") == "WebSite" for block in luck_blocks)
-    luck_list = next(block for block in luck_blocks if block.get("@type") == "ItemList")
-    assert luck["act"] in [item.get("name") for item in luck_list["itemListElement"]]
+    luck_graph = next(block for block in luck_blocks if "@graph" in block)
+    luck_names = []
+    for node in luck_graph["@graph"]:
+        if node.get("@type") == "ItemList":
+            for item in node.get("itemListElement") or []:
+                luck_names.append((item.get("item") or {}).get("name") or item.get("name"))
+    assert luck["act"] in luck_names
     fbg_list = next(block for block in _jsonld_blocks(fbg_page.text) if block.get("@type") == "ItemList")
     fbg_names = [item.get("name") for item in fbg_list["itemListElement"]]
     assert fbg["act"] in fbg_names
@@ -147,14 +151,15 @@ def test_luckenbach_and_fredericksburg_routes_sitemap_and_nearby(client, monkeyp
 
     sitemap = client.get("/sitemap.xml")
     assert sitemap.status_code == 200
-    assert "/luckenbach</loc>" in sitemap.text
+    assert "/luckenbach</loc>" not in sitemap.text
+    assert "/venues/luckenbach-texas</loc>" in sitemap.text
     assert "/fredericksburg</loc>" in sitemap.text
     llms = client.get("/llms.txt")
-    assert "/luckenbach" in llms.text
+    assert "/venues/luckenbach-texas" in llms.text
     assert "/fredericksburg" in llms.text
 
     home = client.get("/").text
-    assert 'href="/luckenbach"' in home
+    assert 'href="/venues/luckenbach-texas"' in home
     assert 'href="/fredericksburg"' in home
     venues = unescape(client.get("/venues").text)
     assert LUCKENBACH in venues

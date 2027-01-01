@@ -387,7 +387,8 @@ def test_public_venues_directory_hides_scraper_health(client):
         assert row["town"] in visible
         label = "show" if row["count"] == 1 else "shows"
         assert f'{row["count"]} upcoming {label}' in visible
-        assert f'/?q={quote(row["venue"], safe="")}' in html
+        href = row.get("directory_href") or f'/?q={quote(row["venue"], safe="")}'
+        assert href in html
         if row["website"]:
             assert row["website"] in visible
         assert row["address"] in visible
@@ -425,9 +426,12 @@ def test_public_venues_directory_hides_scraper_health(client):
         assert banned not in lowered
     assert ">error<" not in lowered
     assert ">ok<" not in lowered
-    calendar = client.get("/?q=Gruene Hall")
-    assert calendar.status_code == 200
-    assert "Gruene Hall" in calendar.text
+    calendar = client.get("/?q=Gruene Hall", follow_redirects=False)
+    assert calendar.status_code == 301
+    assert calendar.headers["location"].startswith("/venues/gruene-hall")
+    landed = client.get("/venues/gruene-hall")
+    assert landed.status_code == 200
+    assert "Gruene Hall" in landed.text
 
 
 def test_admin_shows_venue_health_table(client):

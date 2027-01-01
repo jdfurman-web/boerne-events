@@ -40,8 +40,12 @@
   <p class="eyebrow">The Hill Country calendar</p>
   <h1>Your Texas Hill Country live music and events guide, in one place.</h1>
   <p class="lede">{{ upcoming_count }} upcoming {{ 'event' if upcoming_count == 1 else 'events' }} from official venue calendars, kept current for today and the weeks ahead.</p>
-  <p class="guide-intro">Hill Country Beat is the daily calendar for live music, concerts, festivals, markets, and theater across <a href="/boerne">Boerne</a>, <a href="/comfort">Comfort</a>, <a href="/luckenbach">Luckenbach</a>, <a href="/fredericksburg">Fredericksburg</a>, <a href="/gruene">Gruene</a>, <a href="/new-braunfels">New Braunfels</a>, <a href="/helotes">Helotes</a>, <a href="/bandera">Bandera</a>, and <a href="/north-sa">North San Antonio</a>. Flagship stages include Gruene Hall, John T. Floore's Country Store, Krause's Cafe, Singing Water Vineyards, Free Roam Brewing, and Sam's Burger Joint. Open a town page for local listings, weekend shows, and free events worth the drive.</p>
+  <p class="guide-intro">Hill Country Beat is the daily calendar for live music, concerts, festivals, markets, and theater across <a href="/boerne">Boerne</a>, <a href="/comfort">Comfort</a>, <a href="{{ town_href('luckenbach') }}">Luckenbach</a>, <a href="/fredericksburg">Fredericksburg</a>, <a href="/gruene">Gruene</a>, <a href="/new-braunfels">New Braunfels</a>, <a href="/helotes">Helotes</a>, <a href="/bandera">Bandera</a>, and <a href="/north-sa">North San Antonio</a>. Flagship stages include <a href="{{ venue_page_href('Gruene Hall') }}">Gruene Hall</a>, John T. Floore's Country Store, <a href="{{ venue_page_href('Krause\'s Cafe') }}">Krause's Cafe</a>, <a href="{{ venue_page_href('Singing Water Vineyards') }}">Singing Water Vineyards</a>, Free Roam Brewing, and <a href="{{ venue_page_href('Sam\'s Burger Joint') }}">Sam's Burger Joint</a>. Open a town page for local listings, weekend shows, and free events worth the drive.</p>
 </section>
+
+{% if venue_search_href %}
+<p class="wrap venue-search-link">This search matches <a href="{{ venue_search_href }}">{{ venue_search_name }}</a>. Open the venue schedule for dates, times, and prices.</p>
+{% endif %}
 
 {% if spotlight and not filters_active %}
 <section class="wrap spotlight" aria-labelledby="spotlight-heading">
@@ -56,7 +60,7 @@
         <p class="kicker">{% if event.featured %}Featured Pick{% else %}{{ event.category or 'On the calendar' }}{% endif %}</p>
         <h3><a href="/event/{{ event.slug }}">{{ display_title(event) }}</a></h3>
         <p class="spot-when">{{ pretty_dates.get(event.date) or event.date }}{% if event.time %} · {{ event.time }}{% endif %}</p>
-        <p class="spot-where">{{ event.venue }} · {{ city_for(event) }}</p>
+        <p class="spot-where">{% include "_venue_link.html" %} · {{ city_for(event) }}</p>
         <a class="spot-cta" href="/event/{{ event.slug }}">Read the listing →</a>
       </article>
     {% endfor %}
@@ -77,6 +81,10 @@
     <button type="submit">Get Thursday Picks</button>
   </form>
 </section>
+
+{% if not filters_active %}
+{% include "_browse_venues.html" %}
+{% endif %}
 
 {% include "_calendar.html" %}
 
