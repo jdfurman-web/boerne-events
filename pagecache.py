@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import logging
 import os
 import sys
 import threading
@@ -20,6 +21,7 @@ MAX_ENTRIES = 300
 MAX_BYTES = 50 * 1024 * 1024
 # Query params that change rendered listing HTML. Unknown params are ignored.
 LISTING_QUERY_PARAMS = ("page", "q", "town", "when")
+log = logging.getLogger("hillcountrybeat")
 
 _lock = threading.Lock()
 _entries: OrderedDict[str, dict] = OrderedDict()
@@ -49,7 +51,7 @@ def expire_if_chicago_date_changed() -> None:
             import venues
             venues.sync_page_state()
         except Exception:
-            pass
+            log.exception("venue page state sync failed after Chicago date rollover")
 
 
 def cache_enabled() -> bool:
@@ -104,6 +106,8 @@ def allowed_query_params(path: str) -> tuple[str, ...]:
             return ("page", "q", "when")
     except Exception:
         pass
+    if raw.startswith("/venues/") or raw.startswith("/venue/"):
+        return ("page",)
     return ()
 
 

@@ -779,12 +779,7 @@ def content_payload(venue: str, today=None) -> dict:
     photos = photos_for(venue)
     upcoming = upcoming_for_venue(venue, today)
     past = past_for_venue(venue, today)
-    return {
-        "weekend": [
-            event.get("slug") or ""
-            for event in weekend_events(upcoming, today)
-        ],
-        "weekend_range": weekend_range_label(today),
+    payload = {
         "venue": venue,
         "slug": slug_for(venue),
         "address": place.get("address") or "",
@@ -815,6 +810,13 @@ def content_payload(venue: str, today=None) -> dict:
             for event in past
         ],
     }
+    if upcoming:
+        payload["weekend"] = [
+            event.get("slug") or ""
+            for event in weekend_events(upcoming, today)
+        ]
+        payload["weekend_range"] = weekend_range_label(today)
+    return payload
 
 
 def content_hash(venue: str, today=None) -> str:
@@ -1096,8 +1098,10 @@ def venue_event_jsonld(event: dict, *, base_url: str, venue: str, photos: dict |
             price = "0"
         if price is None:
             offers.pop("price", None)
+            offers.pop("priceCurrency", None)
         else:
             offers["price"] = price
+            offers["priceCurrency"] = "USD"
         payload["offers"] = offers
     return payload
 

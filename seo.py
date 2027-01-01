@@ -339,19 +339,19 @@ def chicago_start_iso(event: dict) -> str:
     return chicago_clock_iso(event, catalog.parse_event_time(event.get("time") or ""))
 
 
-def chicago_end_iso(event: dict, start_iso: str) -> str:
-    """Use a stored end clock when present; otherwise repeat startDate."""
+def chicago_end_iso(event: dict, start_iso: str) -> str | None:
+    """Use a stored end clock when the source provides one. Do not invent an end."""
     end_raw = (event.get("end_time") or event.get("endTime") or "").strip()
     parsed_end = catalog.parse_event_time(end_raw) if end_raw else None
     if parsed_end is None:
         parsed_end = catalog.parse_event_end_time(event.get("time") or "")
     if parsed_end is None:
-        return start_iso
+        return None
     date_s = event.get("date") or ""
     try:
         day = dt.date.fromisoformat(date_s)
     except ValueError:
-        return start_iso
+        return None
     hour, minute = parsed_end
     start_parsed = catalog.parse_event_time(event.get("time") or "")
     if start_parsed and (hour, minute) < start_parsed:
@@ -420,7 +420,6 @@ def event_jsonld(event: dict, *, page_url: str, description: str, image_url: str
         "@type": "MusicEvent" if music else "Event",
         "name": event.get("act") or catalog.display_title(event),
         "startDate": start_iso,
-        "endDate": chicago_end_iso(event, start_iso),
         "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
         "eventStatus": "https://schema.org/EventScheduled",
         "location": location,
@@ -433,6 +432,9 @@ def event_jsonld(event: dict, *, page_url: str, description: str, image_url: str
             "url": catalog.safe_http_url(event.get("source") or "") or page_url,
         },
     }
+    end_iso = chicago_end_iso(event, start_iso)
+    if end_iso:
+        payload["endDate"] = end_iso
     matched = artists.performer_jsonld(
         artists.match_event(event),
         base_url=origin_from_page_url(page_url),
@@ -447,13 +449,13 @@ def event_jsonld(event: dict, *, page_url: str, description: str, image_url: str
             "https://schema.org/Discontinued" if ended else "https://schema.org/InStock"
         ),
         "url": ticket_url or page_url,
-        "priceCurrency": "USD",
     }
     price = parse_offer_price(event.get("price") or "")
     if price is None and catalog.is_free(event):
         price = "0"
     if price is not None:
         offer["price"] = price
+        offer["priceCurrency"] = "USD"
     valid_from = chicago_stamp_iso(event.get("created_at") or event.get("first_seen") or "")
     if valid_from:
         offer["validFrom"] = valid_from

@@ -991,3 +991,69 @@ def test_refresh_syncs_venue_pages_once(client, monkeypatch):
     import app as appmod
     appmod.after_data_change()
     assert calls == [1]
+
+
+def _seed_luckenbach_pages():
+    today = catalog.today_ct()
+    db.execute("DELETE FROM events WHERE venue = ?", ("Luckenbach Texas",))
+    for index in range(65):
+        _insert_event(
+            slug=f"alias-page-{index:02d}",
+            act=f"Luck Page {index:02d}",
+            venue="Luckenbach Texas",
+            area="Luckenbach",
+            group_name="Luckenbach",
+            date=(today + dt.timedelta(days=index // 3)).isoformat(),
+        )
+
+
+def test_venue_alias_redirect_cache_keeps_page_query(client, monkeypatch):
+    monkeypatch.setenv("HCB_PAGE_CACHE", "1")
+    _seed_luckenbach_pages()
+    pagecache.invalidate()
+    paged = client.get("/venues/luckenbach?page=2", follow_redirects=False)
+    assert paged.status_code == 301
+    assert paged.headers["location"].split("?")[0] == "/venues/luckenbach-texas/page/2"
+    plain = client.get("/venues/luckenbach", follow_redirects=False)
+    assert plain.status_code == 301
+    assert plain.headers["location"].split("?")[0] == "/venues/luckenbach-texas"
+
+    pagecache.invalidate()
+    plain_first = client.get("/venues/luckenbach", follow_redirects=False)
+    assert plain_first.status_code == 301
+    assert plain_first.headers["location"].split("?")[0] == "/venues/luckenbach-texas"
+    paged_after = client.get("/venues/luckenbach?page=2", follow_redirects=False)
+    assert paged_after.status_code == 301
+    assert paged_after.headers["location"].split("?")[0] == "/venues/luckenbach-texas/page/2"
+    assert pagecache.cache_key("/venues/luckenbach", "page=2") == "/venues/luckenbach?page=2"
+    assert pagecache.cache_key("/venues/luckenbach", "") == "/venues/luckenbach"
+
+
+def test_empty_venue_lastmod_stays_put_across_weekend_days(client, monkeypatch):
+    friday = dt.date(2027, 1, 1)
+    saturday = dt.date(2027, 1, 2)
+    sunday = dt.date(2027, 1, 3)
+    monday = dt.date(2027, 1, 4)
+    db.execute("DELETE FROM events WHERE venue = ?", ("Krause's Cafe",))
+    monkeypatch.setattr(catalog, "today_ct", lambda: friday)
+    venues.sync_page_state(today=friday)
+    db.execute("UPDATE venue_page_state SET lastmod = ? WHERE slug = ?", ("2026-12-30", "krauses-cafe"))
+    for day in (saturday, sunday, monday):
+        monkeypatch.setattr(catalog, "today_ct", lambda day=day: day)
+        venues.sync_page_state(today=day)
+        assert venues.page_lastmod("krauses-cafe") == "2026-12-30"
+        assert "weekend_range" not in venues.content_payload("Krause's Cafe", day)
+
+
+def test_daily_rollover_logs_venue_sync_errors(client, monkeypatch, caplog):
+    pagecache._chicago_date = "2027-01-01"
+    monkeypatch.setattr(pagecache, "chicago_today", lambda: "2027-01-02")
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("rollover sync failed")
+
+    monkeypatch.setattr(venues, "sync_page_state", boom)
+    with caplog.at_level("ERROR"):
+        pagecache.expire_if_chicago_date_changed()
+    assert "venue page state sync failed after Chicago date rollover" in caplog.text
+    assert "rollover sync failed" in caplog.text

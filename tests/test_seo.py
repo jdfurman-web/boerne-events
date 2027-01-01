@@ -5,6 +5,7 @@ from zoneinfo import ZoneInfo
 
 from html import unescape
 
+import artists
 import catalog
 import db
 import seo
@@ -330,7 +331,7 @@ def test_jsonld_home_towns_venues_and_events(client):
     assert start.endswith(expected_offset)
     assert start.startswith(music["date"] + "T20:00:00")
     assert "performer" not in music_ld
-    assert music_ld["endDate"] == music_ld["startDate"]
+    assert "endDate" not in music_ld
     assert music_ld["offers"]["validFrom"]
     assert music_ld["location"]["@type"] == "MusicVenue"
     address = music_ld["location"]["address"]
@@ -360,7 +361,7 @@ def test_jsonld_home_towns_venues_and_events(client):
     assert market_ld["location"]["@type"] == "Place"
     assert market_ld["offers"]["price"] == "0"
     assert market_ld["offers"]["priceCurrency"] == "USD"
-    assert market_ld["endDate"] == market_ld["startDate"]
+    assert "endDate" not in market_ld
     assert market["act"]
 
     farmers = _insert_event(
@@ -448,20 +449,21 @@ def test_offer_price_rules_never_invent_amounts():
 
     unparseable = _event_ld(price="Ticketed", date=catalog.today_ct().isoformat())
     assert "price" not in unparseable["offers"]
-    assert unparseable["offers"]["priceCurrency"] == "USD"
+    assert "priceCurrency" not in unparseable["offers"]
     assert unparseable["offers"]["url"] == "https://example.com/tickets"
     assert unparseable["offers"]["availability"] == "https://schema.org/InStock"
 
     empty = _event_ld(price="", ticket="")
     assert "price" not in empty["offers"]
-    assert empty["offers"]["priceCurrency"] == "USD"
+    assert "priceCurrency" not in empty["offers"]
     assert empty["offers"]["url"] == "https://hillcountrybeat.com/event/jsonld-fixture"
+    assert empty["offers"].get("price") != "0"
 
 
 def test_end_date_fallback_and_stored_end_time():
     day = catalog.today_ct().isoformat()
     fallback = _event_ld(time="8pm")
-    assert fallback["endDate"] == fallback["startDate"]
+    assert "endDate" not in fallback
     assert fallback["startDate"].startswith(day + "T20:00:00")
 
     ranged = _event_ld(time="6pm–9pm")
@@ -511,3 +513,83 @@ def test_performer_only_when_artist_directory_matches(client):
     assert performer["url"] == "https://hillcountrybeat.com/artists/two-tons-of-steel"
     assert performer["url"].startswith("https://")
     assert "https://www.twotons.com/" in performer["sameAs"]
+
+
+def _page_event_ld(html):
+    return next(block for block in _jsonld_blocks(html) if block.get("@type") in {"MusicEvent", "Event"})
+
+
+def _venue_event_ld(html, name):
+    graph = next(block for block in _jsonld_blocks(html) if "@graph" in block)
+    item_list = next(node for node in graph["@graph"] if node.get("@type") == "ItemList")
+    return next(entry["item"] for entry in item_list["itemListElement"] if entry["item"]["name"] == name)
+
+
+def test_schema_omits_unknown_price_and_keeps_free_zero(client):
+    unknown = _insert_event(slug="schema-unknown-price", act="Unknown Price Show", price="Ticketed")
+    free = _insert_event(slug="schema-free-price", act="Free Price Show", price="Free")
+    unknown_ld = _page_event_ld(client.get("/event/schema-unknown-price").text)
+    free_ld = _page_event_ld(client.get("/event/schema-free-price").text)
+    assert "price" not in unknown_ld["offers"]
+    assert "priceCurrency" not in unknown_ld["offers"]
+    assert unknown_ld["offers"].get("price") != "0"
+    assert free_ld["offers"]["price"] == "0"
+    assert free_ld["offers"]["priceCurrency"] == "USD"
+
+    venue_html = client.get("/venues/gruene-hall").text
+    venue_unknown = _venue_event_ld(venue_html, "Unknown Price Show")
+    venue_free = _venue_event_ld(venue_html, "Free Price Show")
+    assert "price" not in venue_unknown["offers"]
+    assert "priceCurrency" not in venue_unknown["offers"]
+    assert venue_free["offers"]["price"] == "0"
+    assert venue_free["offers"]["priceCurrency"] == "USD"
+    home_blocks = _jsonld_blocks(client.get("/").text)
+    assert all(block.get("@type") not in {"MusicEvent", "Event"} for block in home_blocks)
+    assert unknown["slug"] and free["slug"]
+
+
+def test_schema_performer_uses_artist_index_and_hides_404_urls(client, tmp_path, monkeypatch):
+    unmatched = _insert_event(slug="schema-unmatched-headliner", act="Invented Headliner Night")
+    unmatched_ld = _page_event_ld(client.get("/event/schema-unmatched-headliner").text)
+    assert "performer" not in unmatched_ld
+    assert unmatched["act"] == "Invented Headliner Night"
+
+    visible = _insert_event(slug="schema-visible-artist", act="Two Ton Tuesday Holiday Show")
+    visible_ld = _page_event_ld(client.get("/event/schema-visible-artist").text)
+    assert visible_ld["performer"]["name"] == "Two Tons of Steel"
+    assert visible_ld["performer"]["url"].endswith("/artists/two-tons-of-steel")
+    venue_visible = _venue_event_ld(client.get("/venues/gruene-hall").text, "Two Ton Tuesday Holiday Show")
+    assert venue_visible["performer"]["url"].endswith("/artists/two-tons-of-steel")
+    assert visible["slug"]
+
+    override = tmp_path / "artist_visibility.json"
+    monkeypatch.setattr(artists, "VISIBILITY_PATH", override)
+    override.write_text(json.dumps({"force_hide": ["caleb-jolley"], "force_show": []}), encoding="utf-8")
+    artists.reset_cache()
+    hidden_event = _insert_event(slug="schema-hidden-artist", act="Caleb Jolley")
+    assert not artists.artist_is_visible("caleb-jolley")
+    hidden_page = client.get("/artists/caleb-jolley", follow_redirects=False)
+    assert hidden_page.status_code == 404
+    hidden_ld = _page_event_ld(client.get("/event/schema-hidden-artist").text)
+    performer = hidden_ld["performer"]
+    assert performer["name"] == "Caleb Jolley"
+    assert "url" not in performer
+    venue_hidden = _venue_event_ld(client.get("/venues/gruene-hall").text, "Caleb Jolley")
+    assert venue_hidden["performer"]["name"] == "Caleb Jolley"
+    assert "url" not in venue_hidden["performer"]
+    assert hidden_event["slug"]
+
+
+def test_schema_end_date_only_when_source_has_end_time(client):
+    no_end = _insert_event(slug="schema-no-end", act="No End Show", time="8pm")
+    ranged = _insert_event(slug="schema-range-end", act="Range End Show", time="6pm–9pm")
+    no_end_ld = _page_event_ld(client.get("/event/schema-no-end").text)
+    ranged_ld = _page_event_ld(client.get("/event/schema-range-end").text)
+    assert "endDate" not in no_end_ld
+    assert ranged_ld["endDate"] != ranged_ld["startDate"]
+    assert ranged_ld["endDate"].endswith("T21:00:00" + ranged_ld["startDate"][-6:])
+    venue_html = client.get("/venues/gruene-hall").text
+    assert "endDate" not in _venue_event_ld(venue_html, "No End Show")
+    assert "endDate" in _venue_event_ld(venue_html, "Range End Show")
+    assert no_end["slug"] and ranged["slug"]
+    assert "aggregateRating" not in no_end_ld
