@@ -238,6 +238,51 @@ def test_dobbs_title_mention_does_not_override_listed_venue():
     assert scraper.parse_dobbs_jsonld(html, today=TODAY) == []
 
 
+def test_dobbs_filter_skips_food_nights_from_venue_sources():
+    payload = {
+        "events": [
+            {
+                "title": "Pizza Night at Salvador DOBBS",
+                "start_date": "2027-01-06 18:00:00",
+                "all_day": False,
+                "url": "https://theboernelife.com/events/pizza-night/",
+                "categories": [{"name": "Food"}],
+                "venue": {"id": 2257, "venue": "Salvador DOBBS"},
+            },
+            {
+                "title": "Wings Wednesday at Salvador DOBBS",
+                "start_date": "2027-01-07 18:00:00",
+                "all_day": False,
+                "url": "https://theboernelife.com/events/wings-wednesday/",
+                "categories": [{"name": "Food"}],
+                "venue": {"id": 2257, "venue": "Salvador DOBBS"},
+            },
+            {
+                "title": "Live Music with Billy Snipes at Salvador DOBBS",
+                "start_date": "2027-01-02 21:00:00",
+                "all_day": False,
+                "url": "https://theboernelife.com/events/live-music-with-billy-snipes-at-salvador-dobbs/",
+                "categories": [{"name": "Music"}],
+                "venue": {"id": 2257, "venue": "Salvador DOBBS"},
+            },
+        ]
+    }
+    rows = scraper.parse_dobbs_tribe(payload, today=TODAY)
+    assert [row["act"] for row in rows] == ["Billy Snipes"]
+
+
+def test_barons_parser_reads_evening_start_when_range_crosses_midnight():
+    html = """
+    <html><body>
+    <h1>The Club at Barons CreekSide</h1>
+    <p>Fri Jan 1: Late Set 9 - 1am</p>
+    </body></html>
+    """
+    rows = scraper.parse_barons_creekside(html, today=TODAY)
+    assert rows[0]["act"] == "Late Set"
+    assert rows[0]["time"] == "9pm"
+
+
 def test_dobbs_filter_skips_watch_parties_and_food_specials():
     payload = {
         "events": [
@@ -610,3 +655,173 @@ def test_dobbs_shrink_guards_preserve_stored_nine():
         prev,
     )
     assert len(prev[DOBBS]) == 9
+
+
+def _insert_scrape_event(venue, area, act, date, time="9pm"):
+    import db
+    db.execute(
+        """INSERT INTO events(slug, date, venue, area, group_name, category, act, time, ticket, source,
+           price, description, origin, status, featured, created_at)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?, 'scrape', 'live', 0, ?)""",
+        (
+            "%s-%s" % (date, act.lower().replace(" ", "-")),
+            date, venue, area, area, "Music", act, time,
+            "https://example.com", "https://example.com", "", "",
+            store.now_iso(),
+        ),
+    )
+
+
+def _stub_other_scrapers(monkeypatch):
+    noop = lambda *a, **k: []
+    for name in (
+        "scrape_gruene_hall", "scrape_ical_venue", "scrape_bevy", "scrape_duck", "scrape_pearl",
+        "scrape_comfort", "scrape_bending_branch", "scrape_floores", "scrape_josabis", "scrape_sams",
+        "scrape_freeroam", "scrape_siobhain", "scrape_whitewater", "scrape_tapatio", "scrape_cave",
+        "scrape_market_days", "scrape_cibolo_farmers_market", "scrape_boerne_farmers_market",
+        "scrape_gruene_market_days", "scrape_nb_farmers_market", "scrape_fbg_trade_days",
+        "scrape_helotes_marketplace", "scrape_bandera_market_days", "scrape_11th_street",
+        "scrape_longhorn", "scrape_wildhorse", "scrape_flying_l", "scrape_luckenbach",
+        "scrape_hondos", "scrape_crossroads", "scrape_rockbox", "scrape_altstadt",
+        "scrape_hilltop", "scrape_albert", "collect_visit_bandera_pdf",
+    ):
+        if name == "collect_visit_bandera_pdf":
+            monkeypatch.setattr(scraper, name, lambda *a, **k: ([], {}))
+        else:
+            monkeypatch.setattr(scraper, name, noop)
+
+
+def test_collect_uses_db_prev_events_when_events_json_is_stale(client, monkeypatch, tmp_path):
+    today = catalog.today_ct()
+    stored_barons = []
+    stored_dobbs = []
+    for idx in range(14):
+        day = (today + dt.timedelta(days=idx)).isoformat()
+        act = "Barons Stored %d" % (idx + 1)
+        _insert_scrape_event(BARONS, "Fredericksburg", act, day, "6:30pm")
+        stored_barons.append(act)
+    for idx in range(9):
+        day = (today + dt.timedelta(days=idx + 1)).isoformat()
+        act = "Dobbs Stored %d" % (idx + 1)
+        _insert_scrape_event(DOBBS, "Boerne", act, day, "9pm")
+        stored_dobbs.append(act)
+
+    stale = tmp_path / "events.json"
+    stale.write_text('{"events": [], "venue_health": {}}\n', encoding="utf-8")
+    monkeypatch.setattr(scraper, "BASE", tmp_path)
+    _stub_other_scrapers(monkeypatch)
+
+    partial_barons = """
+    <html><body><h1>The Club at Barons CreekSide</h1>
+    <p>Fri Jan 1: Only One Show</p>
+    <p>Sat Jan 2: Only Two Show</p>
+    <p>Thu Jan 7: Only Three Show</p>
+    </body></html>
+    """
+    # Keep the partial Barons dates inside the live window regardless of weekday roll.
+    partial_barons = """
+    <html><body><h1>The Club at Barons CreekSide</h1>
+    <p>%s</p><p>%s</p><p>%s</p>
+    </body></html>
+    """ % tuple(
+        "%s %s %d: Partial Barons %d" % (
+            (today + dt.timedelta(days=offset)).strftime("%a"),
+            (today + dt.timedelta(days=offset)).strftime("%b"),
+            (today + dt.timedelta(days=offset)).day,
+            offset + 1,
+        )
+        for offset in range(3)
+    )
+
+    class FakeResponse:
+        def __init__(self, payload=None, text="", url=""):
+            self._payload = payload
+            self.text = text
+            self.url = url
+
+        def json(self):
+            return self._payload
+
+    partial_tribe = {
+        "events": [
+            {
+                "title": "Live Music with Partial Act %d at Salvador DOBBS" % idx,
+                "start_date": "%s 21:00:00" % (today + dt.timedelta(days=idx + 1)).isoformat(),
+                "all_day": False,
+                "url": "https://theboernelife.com/events/partial-%d/" % idx,
+                "categories": [{"name": "Music"}],
+                "venue": {"id": 2257, "venue": "Salvador DOBBS"},
+            }
+            for idx in range(4)
+        ]
+    }
+
+    def fake_fetch(url, ua=None, accept=None, timeout=30, attempts=3):
+        if "baronscreekside.com" in url:
+            return FakeResponse(text=partial_barons, url=url)
+        if "venue=2257" in url:
+            return FakeResponse(payload=partial_tribe, url=url)
+        raise RuntimeError("unexpected live fetch %s" % url)
+
+    monkeypatch.setattr(scraper, "fetch_polite", fake_fetch)
+    prev_events, prev_health = store.previous_from_db()
+    assert len(prev_events.get(BARONS) or []) == 14
+    assert len(prev_events.get(DOBBS) or []) == 9
+    payload = scraper.collect(prev_events=prev_events, prev_health=prev_health)
+    barons_acts = [row["act"] for row in payload["events"] if row["venue"] == BARONS]
+    dobbs_acts = [row["act"] for row in payload["events"] if row["venue"] == DOBBS]
+    assert payload["venue_health"][BARONS]["status"] == "fallback"
+    assert payload["venue_health"][DOBBS]["status"] == "fallback"
+    assert sorted(barons_acts) == sorted(stored_barons)
+    assert sorted(dobbs_acts) == sorted(stored_dobbs)
+    assert "Partial Barons 1" not in barons_acts
+    assert "Partial Act 0" not in " ".join(dobbs_acts)
+
+
+def test_collect_accepts_one_or_two_cancellations(client, monkeypatch):
+    today = catalog.today_ct()
+    for idx in range(9):
+        _insert_scrape_event(
+            DOBBS, "Boerne", "Dobbs Stored %d" % (idx + 1),
+            (today + dt.timedelta(days=idx + 1)).isoformat(),
+        )
+    _stub_other_scrapers(monkeypatch)
+    monkeypatch.setattr(scraper, "scrape_barons_creekside", lambda *a, **k: [])
+
+    def tribe_with(count):
+        payload = {
+            "events": [
+                {
+                    "title": "Live Music with Kept Act %d at Salvador DOBBS" % idx,
+                    "start_date": "%s 21:00:00" % (today + dt.timedelta(days=idx + 1)).isoformat(),
+                    "all_day": False,
+                    "url": "https://theboernelife.com/events/kept-%d/" % idx,
+                    "categories": [{"name": "Music"}],
+                    "venue": {"id": 2257, "venue": "Salvador DOBBS"},
+                }
+                for idx in range(count)
+            ]
+        }
+
+        class FakeResponse:
+            def __init__(self):
+                self.url = "https://theboernelife.com/wp-json/tribe/events/v1/events/?venue=2257"
+                self.text = ""
+
+            def json(self):
+                return payload
+
+        monkeypatch.setattr(scraper, "fetch_polite", lambda *a, **k: FakeResponse())
+        prev_events, prev_health = store.previous_from_db()
+        return scraper.collect(prev_events=prev_events, prev_health=prev_health)
+
+    eight = tribe_with(8)
+    eight_acts = [row["act"] for row in eight["events"] if row["venue"] == DOBBS]
+    assert eight["venue_health"][DOBBS]["status"] == "ok"
+    assert len(eight_acts) == 8
+    assert "Kept Act 0" in eight_acts
+
+    seven = tribe_with(7)
+    seven_acts = [row["act"] for row in seven["events"] if row["venue"] == DOBBS]
+    assert seven["venue_health"][DOBBS]["status"] == "ok"
+    assert len(seven_acts) == 7

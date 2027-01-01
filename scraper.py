@@ -350,6 +350,10 @@ DOBBS_FILLER_RE = re.compile(
     | \bbilliards?\s+tournament\b
     | \bcornhole(?:\s+tournaments?)?\b
     | \btaco\s+tuesday\b
+    | \bpizza\s+night\b
+    | \bwings?(?:\s+wednesday)?\b
+    | \bcrawfish\b
+    | \bbrunch\b
     | \bhappy\s+hour\b
     | \bburger\s+night\b
     | \b(?:food|drink|dinner)\s+specials?\b
@@ -4667,6 +4671,9 @@ def _barons_time(label):
         # "11 - 2pm" starts in the morning and ends after noon.
         if not start_suffix and end_suffix == "pm" and hour > end_hour:
             suffix = "am"
+        # "9 - 1am" starts in the evening and ends after midnight.
+        elif not start_suffix and end_suffix == "am" and hour > end_hour:
+            suffix = "pm"
         if suffix:
             stamp = "%d:%02d%s" % (hour, minute, suffix) if minute else "%d%s" % (hour, suffix)
             return _clock_label(stamp)
@@ -5146,6 +5153,9 @@ def scrape_dobbs(today=None, getter=None, existing=None, stored=None):
             pages += 1
         if url:
             log("warning: %s Tribe pagination stopped after %d pages" % (DOBBS_VENUE, pages))
+            venue_groups.append(tribe_rows)
+            venue_ok = bool(tribe_rows)
+            raise RuntimeError("Tribe pagination stopped before the full venue feed")
         if not tribe_rows:
             raise RuntimeError("Tribe venue feed returned no Salvador DOBBS events")
         venue_groups.append(tribe_rows)
@@ -5373,8 +5383,8 @@ def collect(prev_events=None, prev_health=None):
         ([ALTSTADT_VENUE], scrape_altstadt),
         ([HILLTOP_VENUE], scrape_hilltop),
         ([ALBERT_VENUE], scrape_albert),
-        ([BARONS_VENUE], scrape_barons_creekside),
-        ([DOBBS_VENUE], scrape_dobbs),
+        ([BARONS_VENUE], lambda stored=prev_events.get(BARONS_VENUE, []): scrape_barons_creekside(stored=stored)),
+        ([DOBBS_VENUE], lambda stored=prev_events.get(DOBBS_VENUE, []): scrape_dobbs(stored=stored)),
     ])
 
     for venues, fn in jobs:
