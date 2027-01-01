@@ -94,6 +94,19 @@ def test_barons_parser_keeps_colon_clock_times_in_the_act_line():
     assert rows[0]["time"] == "7pm"
 
 
+def test_barons_parser_reads_noon_start_for_twelve_to_two():
+    html = """
+    <html><body>
+    <h1>The Club at Barons CreekSide</h1>
+    <p>Fri Jan 1: Midday Set 12–2pm</p>
+    </body></html>
+    """
+    rows = scraper.parse_barons_creekside(html, today=TODAY)
+    assert rows[0]["act"] == "Midday Set"
+    assert rows[0]["time"] == "12pm"
+    assert catalog.parse_event_time("12–2pm") == (12, 0)
+
+
 def test_barons_parser_reads_morning_start_when_range_crosses_noon():
     html = """
     <html><body>
@@ -276,6 +289,10 @@ def test_dobbs_wing_filter_keeps_artist_names_and_drops_food_nights():
     assert scraper._dobbs_is_filler("Wings Wednesday")
     assert scraper._dobbs_is_filler("Wing Night")
     assert scraper._dobbs_is_filler("Boneless Wings")
+    assert scraper._dobbs_is_filler("$1 Wings")
+    assert scraper._dobbs_is_filler("$5 burgers")
+    assert scraper._dobbs_is_filler("2 for 1")
+    assert not scraper._dobbs_is_filler("Wings of Fire")
     payload = {
         "events": [
             {
