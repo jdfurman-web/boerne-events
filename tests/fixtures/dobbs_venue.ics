@@ -1,0 +1,177 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//The Boerne Life - ECPv6.18.6//NONSGML v1.0//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:The Boerne Life
+X-ORIGINAL-URL:https://theboernelife.com
+X-WR-CALDESC:Events for The Boerne Life
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-Robots-Tag:noindex
+X-PUBLISHED-TTL:PT1H
+BEGIN:VTIMEZONE
+TZID:America/Chicago
+BEGIN:DAYLIGHT
+TZOFFSETFROM:-0600
+TZOFFSETTO:-0500
+TZNAME:CDT
+DTSTART:20260308T080000
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:-0500
+TZOFFSETTO:-0600
+TZNAME:CST
+DTSTART:20261101T070000
+END:STANDARD
+BEGIN:DAYLIGHT
+TZOFFSETFROM:-0600
+TZOFFSETTO:-0500
+TZNAME:CDT
+DTSTART:20270314T080000
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:-0500
+TZOFFSETTO:-0600
+TZNAME:CST
+DTSTART:20271107T070000
+END:STANDARD
+BEGIN:DAYLIGHT
+TZOFFSETFROM:-0600
+TZOFFSETTO:-0500
+TZNAME:CDT
+DTSTART:20280312T080000
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:-0500
+TZOFFSETTO:-0600
+TZNAME:CST
+DTSTART:20281105T070000
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270102T210000
+DTEND;TZID=America/Chicago:20270102T233000
+DTSTAMP:20261121T015804Z
+CREATED:20261121T015804Z
+LAST-MODIFIED:20261121T015804Z
+UID:10041544-1798923600-1798932600@theboernelife.com
+SUMMARY:Live Music with Billy Snipes at Salvador DOBBS
+DESCRIPTION:Billy Snipes\, the “Magic Man from the Third Coast\,” brings his Texas Island Country sound and distinctive takes on life in Texas to Salvador DOBBS. The show takes place Saturday\, January 2\, 2027\, from 9 pm to 2 am. Guests must be 21 or older.
+URL:https://theboernelife.com/events/live-music-with-billy-snipes-at-salvador-dobbs/
+LOCATION:Salvador DOBBS\, 512 River Rd\, Boerne\, TX\, 78006\, United States
+CATEGORIES:Music
+ATTACH;FMTTYPE=image/jpeg:https://theboernelife.com/wp-content/uploads/2026/03/billy-snipes-live-at-salvador-dobbs.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270108T210000
+DTEND;TZID=America/Chicago:20270108T233000
+DTSTAMP:20261121T020147Z
+CREATED:20261121T020147Z
+LAST-MODIFIED:20261121T020147Z
+UID:10041545-1799442000-1799451000@theboernelife.com
+SUMMARY:Hogan & Moss January Residency at Salvador DOBBS
+DESCRIPTION:Hogan & Moss bring their blend of scorch folk\, cow punk and desert twang stories and songs to Salvador DOBBS every Friday in January 2027: January 8\, 15\, 22 and 29. Shows run from 9 pm to 2 am. Guests must be 21 or older. Learn more at hoganandmoss.com\, Facebook or YouTube.
+URL:https://theboernelife.com/events/hogan-moss-january-residency-at-salvador-dobbs/2027-01-08/
+LOCATION:Salvador DOBBS\, 512 River Rd\, Boerne\, TX\, 78006\, United States
+CATEGORIES:Music
+ATTACH;FMTTYPE=image/jpeg:https://theboernelife.com/wp-content/uploads/2026/11/hogan-and-moss-january-residency-at-salvador-dobbs.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270109T210000
+DTEND;TZID=America/Chicago:20270109T233000
+DTSTAMP:20261121T020411Z
+CREATED:20261121T020411Z
+LAST-MODIFIED:20261121T020411Z
+UID:10041549-1799528400-1799537400@theboernelife.com
+SUMMARY:Live Music with Brad Blackburn at Salvador DOBBS
+DESCRIPTION:Texas-born\, Boerne-raised singer-songwriter Brad Blackburn blends pop\, rock and folk with soulful guitar and warm melodies. His songwriting and performances have earned recognition at events including CMA Fest\, the ASCAP Foundation Awards and Grammy Block Parties. The show takes place Saturday\, January 9\, 2027\, from 9 pm to 2 am at Salvador DOBBS. Guests must be 21 or older. Find Brad Blackburn at Linktree.
+URL:https://theboernelife.com/events/live-music-with-brad-blackburn-at-salvador-dobbs/
+LOCATION:Salvador DOBBS\, 512 River Rd\, Boerne\, TX\, 78006\, United States
+CATEGORIES:Music
+ATTACH;FMTTYPE=image/jpeg:https://theboernelife.com/wp-content/uploads/2026/11/live-music-with-brad-blackburn-at-salvador-dobbs.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270115T210000
+DTEND;TZID=America/Chicago:20270115T233000
+DTSTAMP:20261121T020147Z
+CREATED:20261121T020147Z
+LAST-MODIFIED:20261121T020147Z
+UID:10041546-1800046800-1800055800@theboernelife.com
+SUMMARY:Hogan & Moss January Residency at Salvador DOBBS
+DESCRIPTION:Hogan & Moss bring their blend of scorch folk\, cow punk and desert twang stories and songs to Salvador DOBBS every Friday in January 2027: January 8\, 15\, 22 and 29. Shows run from 9 pm to 2 am. Guests must be 21 or older. Learn more at hoganandmoss.com\, Facebook or YouTube.
+URL:https://theboernelife.com/events/hogan-moss-january-residency-at-salvador-dobbs/2027-01-15/
+LOCATION:Salvador DOBBS\, 512 River Rd\, Boerne\, TX\, 78006\, United States
+CATEGORIES:Music
+ATTACH;FMTTYPE=image/jpeg:https://theboernelife.com/wp-content/uploads/2026/11/hogan-and-moss-january-residency-at-salvador-dobbs.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270116T210000
+DTEND;TZID=America/Chicago:20270116T233000
+DTSTAMP:20261210T075349Z
+CREATED:20261210T075349Z
+LAST-MODIFIED:20261210T075349Z
+UID:10041700-1800133200-1800142200@theboernelife.com
+SUMMARY:Sean Slater with Brian Heckler at Salvador DOBBS
+DESCRIPTION:Enjoy an evening of live music at Salvador DOBBS on January 16\, 2027\, from 9 pm to midnight\, featuring Sean Slater with Brian Heckler. \nSean Slater performs a mix of nostalgic mellow classic rock\, folk favorites\, and original blues tunes. His musical style blends the swagger of Neil Young\, harmonica accompaniment\, and the smooth acoustic guitar sounds of Jack Johnson and Eric Clapton. \nGuests can enjoy an evening of live music\, cocktails\, and a welcoming atmosphere at this Boerne venue. Admission is for guests ages 21 and older. \nLearn more about Sean Slater at https://seanslatermusic.com/.
+URL:https://theboernelife.com/events/sean-slater-with-brian-heckler-at-salvador-dobbs/
+LOCATION:Salvador DOBBS\, 512 River Rd\, Boerne\, TX\, 78006\, United States
+CATEGORIES:Music
+ATTACH;FMTTYPE=image/jpeg:https://theboernelife.com/wp-content/uploads/2026/12/sean-slater-with-brian-heckler-at-salvador-dobbs.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270122T210000
+DTEND;TZID=America/Chicago:20270122T233000
+DTSTAMP:20261121T020147Z
+CREATED:20261121T020147Z
+LAST-MODIFIED:20261121T020147Z
+UID:10041547-1800651600-1800660600@theboernelife.com
+SUMMARY:Hogan & Moss January Residency at Salvador DOBBS
+DESCRIPTION:Hogan & Moss bring their blend of scorch folk\, cow punk and desert twang stories and songs to Salvador DOBBS every Friday in January 2027: January 8\, 15\, 22 and 29. Shows run from 9 pm to 2 am. Guests must be 21 or older. Learn more at hoganandmoss.com\, Facebook or YouTube.
+URL:https://theboernelife.com/events/hogan-moss-january-residency-at-salvador-dobbs/2027-01-22/
+LOCATION:Salvador DOBBS\, 512 River Rd\, Boerne\, TX\, 78006\, United States
+CATEGORIES:Music
+ATTACH;FMTTYPE=image/jpeg:https://theboernelife.com/wp-content/uploads/2026/11/hogan-and-moss-january-residency-at-salvador-dobbs.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270123T210000
+DTEND;TZID=America/Chicago:20270123T233000
+DTSTAMP:20261210T075556Z
+CREATED:20261210T075556Z
+LAST-MODIFIED:20261210T075556Z
+UID:10041701-1800738000-1800747000@theboernelife.com
+SUMMARY:Bobby Joe and Rock Solid at Salvador DOBBS
+DESCRIPTION:Enjoy a lively night of live music with Bobby Joe and Rock Solid at Salvador DOBBS on January 23\, 2027\, from 9 pm to midnight. Bobby Joe and the band will bring an energetic set of hot tunes while the staff serves up delicious beverages. \nGuests can enjoy an evening of live entertainment\, tasty cocktails\, and a welcoming atmosphere at this Boerne venue. Admission is for guests ages 21 and older. \nFor additional information\, visit https://www.facebook.com/groups/775057994122767.
+URL:https://theboernelife.com/events/bobby-joe-and-rock-solid-at-salvador-dobbs/
+LOCATION:Salvador DOBBS\, 512 River Rd\, Boerne\, TX\, 78006\, United States
+CATEGORIES:Music
+ATTACH;FMTTYPE=image/jpeg:https://theboernelife.com/wp-content/uploads/2026/12/bobby-joe-and-rock-solid-at-salvador-dobbs.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270129T210000
+DTEND;TZID=America/Chicago:20270129T233000
+DTSTAMP:20261121T020147Z
+CREATED:20261121T020147Z
+LAST-MODIFIED:20261121T020147Z
+UID:10041548-1801256400-1801265400@theboernelife.com
+SUMMARY:Hogan & Moss January Residency at Salvador DOBBS
+DESCRIPTION:Hogan & Moss bring their blend of scorch folk\, cow punk and desert twang stories and songs to Salvador DOBBS every Friday in January 2027: January 8\, 15\, 22 and 29. Shows run from 9 pm to 2 am. Guests must be 21 or older. Learn more at hoganandmoss.com\, Facebook or YouTube.
+URL:https://theboernelife.com/events/hogan-moss-january-residency-at-salvador-dobbs/2027-01-29/
+LOCATION:Salvador DOBBS\, 512 River Rd\, Boerne\, TX\, 78006\, United States
+CATEGORIES:Music
+ATTACH;FMTTYPE=image/jpeg:https://theboernelife.com/wp-content/uploads/2026/11/hogan-and-moss-january-residency-at-salvador-dobbs.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270130T210000
+DTEND;TZID=America/Chicago:20270130T233000
+DTSTAMP:20261210T075748Z
+CREATED:20261210T075748Z
+LAST-MODIFIED:20261210T075748Z
+UID:10041702-1801342800-1801351800@theboernelife.com
+SUMMARY:Matt Parker Live at Salvador DOBBS
+DESCRIPTION:Matt Parker returns to the Salvador DOBBS stage on January 30\, 2027\, from 9 pm to midnight\, with a mix of rock\, country\, and Texas blues. Guests can enjoy an evening of live music\, tasty drinks\, and a welcoming atmosphere with the venue’s friendly staff. \nAdmission is for guests ages 21 and older. \nFor more information about Matt Parker and his music\, visit https://www.facebook.com/mpmusictx.
+URL:https://theboernelife.com/events/matt-parker-live-at-salvador-dobbs-3/
+LOCATION:Salvador DOBBS\, 512 River Rd\, Boerne\, TX\, 78006\, United States
+CATEGORIES:Music
+ATTACH;FMTTYPE=image/jpeg:https://theboernelife.com/wp-content/uploads/2026/12/matt-parker-live-at-salvador-dobbs.jpg
+END:VEVENT
+END:VCALENDAR

@@ -220,8 +220,8 @@ def test_venues_jsonld_matches_page_order(client):
     item_list = next(block for block in blocks if block.get("@type") == "ItemList")
     jsonld_names = [entry["item"]["name"] for entry in item_list["itemListElement"]]
     assert page_names == jsonld_names
-    assert len(page_names) == 39
-    assert item_list["numberOfItems"] == 39
+    assert len(page_names) == 41
+    assert item_list["numberOfItems"] == 41
     assert "The Dodging Duck Brewhaus" in page_names
     description = seo.VENUES_DESCRIPTION.lower()
     assert "by town" in description
