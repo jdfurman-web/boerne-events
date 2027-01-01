@@ -447,6 +447,7 @@ def after_data_change() -> None:
     artists.reset_match_memo()
     try:
         artists.rebuild_show_index(store.upcoming_events())
+        artists.rebuild_visibility()
     except Exception:
         log.exception("artist show index rebuild failed")
     pagecache.invalidate()
@@ -630,12 +631,18 @@ def home(request: Request, when: str = "", town: str = "", q: str = "", page: in
     today = catalog.today_ct()
     upcoming = store.upcoming_events(today)
     listing = listing_payload(upcoming, when=when, town=town, q=q, today=today, page=page)
-    featured = store.featured_events(today)
+    featured = [
+        event for event in store.featured_events(today)
+        if artists.event_allows_artist_promotion(event)
+    ]
     for event in featured:
         listing["date_blocks"][event["date"]] = catalog.date_block(event["date"])
     spotlight = []
     if listing["page"] == 1 and not listing["filters_active"]:
-        spotlight = catalog.weekend_spotlight(upcoming, featured, today=today, limit=3)
+        spotlight = [
+            event for event in catalog.weekend_spotlight(upcoming, featured, today=today, limit=3)
+            if artists.event_allows_artist_promotion(event)
+        ]
         for event in spotlight:
             listing["date_blocks"][event["date"]] = catalog.date_block(event["date"])
     base = public_base(request)
@@ -839,11 +846,26 @@ def artists_page(request: Request):
     )
 
 
+def _hidden_artist_page(request: Request, artist: dict | None = None):
+    name = (artist or {}).get("name") or "This artist"
+    return render(
+        request,
+        "artist_hidden.html",
+        status_code=404,
+        artist_name=name,
+        og_title="Artist not on the calendar",
+        og_description="This artist page is off the directory until a Hill Country show is listed again.",
+        robots="noindex",
+    )
+
+
 @app.get("/artists/{slug}", response_class=HTMLResponse)
 def artist_shows(request: Request, slug: str):
     artist = artists.artist_by_slug(slug)
     if not artist:
         return render(request, "not_found.html", status_code=404, og_title="Artist not found")
+    if not artists.artist_is_visible(artist["slug"]):
+        return _hidden_artist_page(request, artist)
     today = catalog.today_ct()
     upcoming = store.upcoming_events(today)
     listing = _artist_listing(upcoming, artist["slug"], today=today)
@@ -1190,7 +1212,7 @@ def sitemap(request: Request):
     lastmod = seo.sitemap_lastmod(db.get_meta("last_refresh"), upcoming)
     urls = ["/", "/venues", "/artists", "/submit", "/sponsor"]
     urls.extend("/" + slug for slug in seo.LANDING_SLUGS)
-    urls.extend("/artists/" + artist["slug"] for artist in artists.all_artists())
+    urls.extend("/artists/" + artist["slug"] for artist in artists.visible_artists())
     _page_events, _page, pages, _total = paginate_events(upcoming, 1)
     for page_num in range(2, pages + 1):
         urls.append(f"/upcoming/page/{page_num}")

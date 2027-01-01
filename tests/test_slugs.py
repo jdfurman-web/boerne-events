@@ -258,15 +258,17 @@ def test_removed_future_event_is_not_deleted(client):
 
 
 def test_backfill_registers_historical_nye_redirects(client):
-    current = next(
-        (
-            event for event in store.live_events()
-            if "pat green" in (event.get("act") or "").lower()
-            and event.get("date") == "2026-12-31"
-            and "early" not in (event.get("act") or "").lower()
-        ),
-        None,
-    )
+    current = store.event_by_slug("2026-12-31-gruene-hall-new-years-eve-countdown-with-pat-green")
+    if current is None:
+        current = next(
+            (
+                event for event in store.live_events()
+                if "pat green" in (event.get("act") or "").lower()
+                and event.get("date") == "2026-12-31"
+                and "early" not in (event.get("act") or "").lower()
+            ),
+            None,
+        )
     # Seed data may not include NYE once the window moved; insert a stand-in.
     if current is None:
         current = _insert_event(

@@ -241,6 +241,13 @@ def test_homepage_card_links_and_unmatched_layout(client):
 
 
 def test_artists_page_seo_sitemap_and_live_counts(client):
+    _insert_event(slug="visible-two-tons", act="Two Tons of Steel")
+    _insert_event(slug="visible-lloyd-maines", act="Lloyd Maines")
+    _insert_event(slug="visible-malpass", act="The Malpass Brothers")
+    _insert_event(slug="visible-mario-flores", act="Mario Flores")
+    _insert_event(slug="visible-texases", act="The Texases")
+    _insert_event(slug="visible-tyce-delk", act="Tyce Delk")
+    artists.reset_match_memo()
     response = client.get("/artists")
     assert response.status_code == 200
     html = response.text
@@ -252,8 +259,9 @@ def test_artists_page_seo_sitemap_and_live_counts(client):
     assert "Headliners" in visible
     blocks = _jsonld_blocks(html)
     item_list = next(block for block in blocks if block.get("@type") == "ItemList")
-    assert item_list["numberOfItems"] == 57
-    assert "Caleb Jolley" in visible
+    visible_artists = artists.visible_artists()
+    assert item_list["numberOfItems"] == len(visible_artists)
+    assert item_list["numberOfItems"] <= len(artists.all_artists())
     caleb = artists.artist_by_slug("caleb-jolley")
     assert caleb is not None
     assert caleb["local"] is True
@@ -262,8 +270,13 @@ def test_artists_page_seo_sitemap_and_live_counts(client):
     assert caleb["facebook"] == "https://www.facebook.com/profile.php?id=100023491400505"
     assert [artist["name"] for artist in artists.match_title("Caleb Jolley")] == ["Caleb Jolley"]
     assert [artist["name"] for artist in artists.match_title("Caleb Jolly")] == ["Caleb Jolley"]
+    if artists.artist_is_visible("caleb-jolley"):
+        assert "Caleb Jolley" in visible
+    else:
+        assert "Caleb Jolley" not in visible
+        assert 'href="/artists/caleb-jolley"' not in html
     names = [entry["name"] for entry in item_list["itemListElement"]]
-    assert names[0] in {artist["name"] for artist in artists.all_artists() if artist["group"] == "B"}
+    assert names[0] in {artist["name"] for artist in visible_artists if artist["group"] == "B"}
     headliners = [artist["name"] for artist in artists.directory_sections([])["headliners"]]
     assert headliners == sorted(headliners, key=catalog.venue_sort_name)
     assert "The Malpass Brothers" in headliners
@@ -288,7 +301,10 @@ def test_artists_page_seo_sitemap_and_live_counts(client):
 
     sitemap = client.get("/sitemap.xml").text
     assert "/artists</loc>" in sitemap
-    assert "/artists/two-tons-of-steel</loc>" in sitemap
+    if artists.artist_is_visible("two-tons-of-steel"):
+        assert "/artists/two-tons-of-steel</loc>" in sitemap
+    if not artists.artist_is_visible("caleb-jolley"):
+        assert "/artists/caleb-jolley</loc>" not in sitemap
     llms = client.get("/llms.txt").text
     assert "/artists" in llms
     home = client.get("/").text
@@ -297,6 +313,14 @@ def test_artists_page_seo_sitemap_and_live_counts(client):
 
 def test_facebook_query_string_urls_escape_in_html_and_jsonld(client):
     facebook = "https://www.facebook.com/profile.php?id=100023491400505"
+    event = _insert_event(
+        slug="artist-caleb-jolley",
+        act="Caleb Jolly",
+        venue="The Bevy Hotel",
+        area="Boerne",
+        group_name="Boerne",
+    )
+    artists.reset_match_memo()
     artists_html = client.get("/artists").text
     assert 'href="https://www.facebook.com/profile.php?id=100023491400505"' in artists_html
     assert 'aria-label="Caleb Jolley on Facebook"' in artists_html
@@ -315,13 +339,6 @@ def test_facebook_query_string_urls_escape_in_html_and_jsonld(client):
     assert "profile.php?id=100023491400505" in artists_script
     assert "</script>" not in artists_script
 
-    event = _insert_event(
-        slug="artist-caleb-jolley",
-        act="Caleb Jolly",
-        venue="The Bevy Hotel",
-        area="Boerne",
-        group_name="Boerne",
-    )
     page = client.get("/event/artist-caleb-jolley")
     assert page.status_code == 200
     html = page.text
@@ -343,6 +360,8 @@ def test_facebook_query_string_urls_escape_in_html_and_jsonld(client):
     assert "profile.php?id=100023491400505" in event_script
     assert event["act"] == "Caleb Jolly"
 
+    _insert_event(slug="visible-carson-jeffrey", act="Carson Jeffrey")
+    artists.reset_match_memo()
     carson = artists.artist_by_slug("carson-jeffrey")
     assert carson["facebook"] == "https://www.facebook.com/profile.php?id=100057953534070"
     listing = client.get("/artists/carson-jeffrey")

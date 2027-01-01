@@ -416,7 +416,7 @@ def test_offer_price_rules_never_invent_amounts():
     door = _event_ld(price="$20 adv / $25 door")
     assert door["offers"]["price"] == "20"
 
-    unparseable = _event_ld(price="Ticketed")
+    unparseable = _event_ld(price="Ticketed", date=catalog.today_ct().isoformat())
     assert "price" not in unparseable["offers"]
     assert unparseable["offers"]["priceCurrency"] == "USD"
     assert unparseable["offers"]["url"] == "https://example.com/tickets"
@@ -466,12 +466,13 @@ def test_scrape_upsert_keeps_first_seen_created_at(client):
     assert refreshed["created_at"] == original
 
 
-def test_performer_only_when_artist_directory_matches():
+def test_performer_only_when_artist_directory_matches(client):
     unmatched = _event_ld(act="Unlisted Porch Trio")
     assert "performer" not in unmatched
     assert unmatched["name"] == "Unlisted Porch Trio"
     assert unmatched["organizer"]["name"] == "Gruene Hall"
 
+    _insert_event(slug="seo-two-tons-visible", act="Two Ton Tuesday Holiday Show")
     matched = _event_ld(act="Two Ton Tuesday Holiday Show")
     performer = matched["performer"]
     assert performer["@type"] == "MusicGroup"
