@@ -535,6 +535,39 @@ def _event_index_key(events) -> tuple:
     )
 
 
+def _visibility_generation(today=None):
+    """Cheap fingerprint so request paths do not reload the full event window."""
+    today = today or catalog.today_ct()
+    start = (today - dt.timedelta(days=RECENT_DAYS)).isoformat()
+    try:
+        import db
+        row = db.query_one(
+            """SELECT COUNT(*) AS n,
+                      COALESCE(MAX(id), 0) AS max_id,
+                      COALESCE(SUM(
+                        LENGTH(COALESCE(act, '')) +
+                        LENGTH(COALESCE(date, '')) +
+                        LENGTH(COALESCE(status, '')) +
+                        LENGTH(COALESCE(venue, ''))
+                      ), 0) AS sig
+               FROM events
+               WHERE status IN ('live', 'ended') AND date >= ?""",
+            (start,),
+        )
+    except Exception:
+        return None
+    if not row:
+        return None
+    return (
+        today.isoformat(),
+        int(row["n"] or 0),
+        int(row["max_id"] or 0),
+        int(row["sig"] or 0),
+        _file_key(visibility_path()),
+        _file_key(artists_path()),
+    )
+
+
 def rebuild_visibility(events=None, today=None) -> dict:
     """Recompute ACTIVE/HIDDEN from current event data and optional overrides."""
     global _visibility, _visibility_key
@@ -564,29 +597,28 @@ def rebuild_visibility(events=None, today=None) -> dict:
         else:
             visible[slug] = bool(active.get(slug))
     _visibility = visible
-    _visibility_key = (
-        today.isoformat(),
-        _event_index_key(window),
-        _file_key(visibility_path()),
-        _file_key(artists_path()),
-    )
+    if events is None:
+        _visibility_key = _visibility_generation(today)
+    else:
+        _visibility_key = (
+            today.isoformat(),
+            _event_index_key(window),
+            _file_key(visibility_path()),
+            _file_key(artists_path()),
+        )
     return _visibility
 
 
 def visibility_map(events=None, today=None) -> dict:
     today = today or catalog.today_ct()
-    window = _visibility_events(events, today)
-    if window is None:
-        return rebuild_visibility(window, today=today)
-    key = (
-        today.isoformat(),
-        _event_index_key(window),
-        _file_key(visibility_path()),
-        _file_key(artists_path()),
-    )
-    if events is None and _visibility is not None and _visibility_key == key:
+    if events is not None:
+        return rebuild_visibility(events, today=today)
+    key = _visibility_generation(today)
+    if key is None:
+        return rebuild_visibility(None, today=today)
+    if _visibility is not None and _visibility_key == key:
         return _visibility
-    return rebuild_visibility(window, today=today)
+    return rebuild_visibility(None, today=today)
 
 
 def artist_is_visible(slug: str, events=None, today=None) -> bool:
