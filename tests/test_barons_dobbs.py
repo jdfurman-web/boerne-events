@@ -82,6 +82,30 @@ def test_barons_parser_returns_empty_for_unrelated_html():
     assert scraper.parse_barons_creekside("<html><body>No club calendar</body></html>", today=TODAY) == []
 
 
+def test_barons_parser_keeps_colon_clock_times_in_the_act_line():
+    html = """
+    <html><body>
+    <h1>The Club at Barons CreekSide</h1>
+    <p>Fri Jan 1: Don Crandall 7:00 pm</p>
+    </body></html>
+    """
+    rows = scraper.parse_barons_creekside(html, today=TODAY)
+    assert rows[0]["act"] == "Don Crandall"
+    assert rows[0]["time"] == "7pm"
+
+
+def test_barons_parser_reads_morning_start_when_range_crosses_noon():
+    html = """
+    <html><body>
+    <h1>The Club at Barons CreekSide</h1>
+    <p>Fri Jan 1: Brunch Set 11 - 2pm</p>
+    </body></html>
+    """
+    rows = scraper.parse_barons_creekside(html, today=TODAY)
+    assert rows[0]["act"] == "Brunch Set"
+    assert rows[0]["time"] == "11am"
+
+
 def test_barons_parser_reads_start_of_time_range_and_strips_it():
     html = """
     <html><body>
@@ -162,9 +186,15 @@ def test_dobbs_ical_and_jsonld_parsers_use_chicago_times():
         (FIX / "dobbs_venue_jsonld.html").read_text(encoding="utf-8"),
         today=TODAY,
         source=scraper.DOBBS_VENUE_PAGE,
+        venue_scoped=True,
     )
+    venue_acts = [row["act"] for row in venue_rows]
     assert venue_rows[0]["act"] == "Billy Snipes"
     assert venue_rows[0]["time"] == "9pm"
+    assert "Sean Slater with Brian Heckler" in venue_acts
+    assert "Bobby Joe and Rock Solid" in venue_acts
+    assert "Matt Parker" in venue_acts
+    assert len(venue_rows) == 9
     assert all(row["venue"] == DOBBS for row in venue_rows)
 
     live_rows = scraper.parse_dobbs_jsonld(
@@ -291,8 +321,7 @@ def test_dobbs_scraper_uses_tribe_fixture_without_network():
 
     rows = scraper.scrape_dobbs(today=TODAY, getter=getter)
     assert any("events/?" in url and "venue=2257" in url for url in fetched)
-    assert any("live-music-boerne" in url for url in fetched)
-    assert any("venue/salvador-dobbs" in url for url in fetched)
+    assert all("live-music-boerne" not in url for url in fetched)
     assert len(rows) == 9
     assert rows[0]["act"] == "Billy Snipes"
 
@@ -343,7 +372,10 @@ def test_dobbs_redirect_that_drops_query_is_not_accepted():
     titles = [row["act"] for row in rows]
     assert "Burger Night at Black Board Bar B Q" not in titles
     assert "Billy Snipes" in titles
-    assert len(rows) >= 2
+    assert "Sean Slater with Brian Heckler" in titles
+    assert "Bobby Joe and Rock Solid" in titles
+    assert "Matt Parker" in titles
+    assert len(rows) == 9
 
     def tribe_only(url, **_kw):
         if "wp-json/tribe/events/v1/events" in url:
@@ -484,3 +516,97 @@ def test_new_scrapers_preserve_cached_events_on_fetch_and_markup_failures():
         ),
         prev,
     )
+
+
+def _stored_dobbs(count=9):
+    rows = []
+    for idx in range(count):
+        rows.append({
+            "date": "2027-01-%02d" % (idx + 2),
+            "venue": DOBBS,
+            "act": "Stored Show %d" % (idx + 1),
+            "area": "Boerne",
+            "category": "Music",
+            "time": "9pm",
+            "ticket": "",
+            "source": "",
+            "price": "",
+        })
+    return rows
+
+
+def test_dobbs_shrink_guards_preserve_stored_nine():
+    stored = _stored_dobbs(9)
+    prev = {DOBBS: stored}
+
+    class FakeResponse:
+        def __init__(self, payload=None, text="", url=""):
+            self._payload = payload
+            self.text = text
+            self.url = url
+
+        def json(self):
+            return self._payload
+
+    def empty_tribe(url, **_kw):
+        if "venue=2257" in url:
+            return FakeResponse(payload={"events": []}, url=url)
+        raise RuntimeError("other sources down")
+
+    _assert_fallback(
+        DOBBS,
+        lambda: scraper.scrape_dobbs(today=TODAY, getter=empty_tribe, stored=stored),
+        prev,
+    )
+
+    def stale_venue_page(url, **_kw):
+        if "venue=2257" in url:
+            raise RuntimeError("tribe down")
+        if "ical=1" in url:
+            raise RuntimeError("ical down")
+        if "venue/salvador-dobbs" in url:
+            return FakeResponse(
+                text="<html><body><h1>Salvador DOBBS</h1><p>Hours and menu</p></body></html>",
+                url=url,
+            )
+        raise RuntimeError("live page down")
+
+    _assert_fallback(
+        DOBBS,
+        lambda: scraper.scrape_dobbs(today=TODAY, getter=stale_venue_page, stored=stored),
+        prev,
+    )
+
+    live_html = (FIX / "boernelife_live_music_jsonld.html").read_text(encoding="utf-8")
+
+    def general_only(url, **_kw):
+        if "live-music-boerne" in url:
+            return FakeResponse(text=live_html, url=url)
+        raise RuntimeError("structured sources down")
+
+    _assert_fallback(
+        DOBBS,
+        lambda: scraper.scrape_dobbs(today=TODAY, getter=general_only, stored=stored),
+        prev,
+    )
+
+    shrunk = {
+        "events": [
+            event for event in _dobbs_tribe()["events"]
+            if "Billy Snipes" in event.get("title", "")
+            or "Brad Blackburn" in event.get("title", "")
+            or "Sean Slater" in event.get("title", "")
+        ]
+    }
+
+    def half_or_less(url, **_kw):
+        if "venue=2257" in url:
+            return FakeResponse(payload=shrunk, url=url)
+        raise RuntimeError("skip")
+
+    _assert_fallback(
+        DOBBS,
+        lambda: scraper.scrape_dobbs(today=TODAY, getter=half_or_less, stored=stored),
+        prev,
+    )
+    assert len(prev[DOBBS]) == 9

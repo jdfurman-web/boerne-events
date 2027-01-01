@@ -4644,9 +4644,9 @@ def _barons_act(label):
         text = presenting.group(1)
     text = BARONS_COVER_RE.sub("", text)
     text = re.sub(r"\s*/\s*$", "", text)
-    text = re.split(r"\s*:\s*", text, maxsplit=1)[0]
     text = BARONS_RANGE_RE.sub("", text)
     text = BARONS_TIME_RE.sub("", text)
+    text = re.split(r"\s*:\s*", text, maxsplit=1)[0]
     text = re.sub(
         r"\s+(?:on\s+jazz\s+piano|blues\s+solo|solo)\s*$",
         "", text, flags=re.I,
@@ -4660,7 +4660,13 @@ def _barons_time(label):
     if range_match:
         hour = int(range_match.group(1))
         minute = int(range_match.group(2) or 0)
-        suffix = (range_match.group(3) or range_match.group(6) or "").lower()
+        start_suffix = (range_match.group(3) or "").lower()
+        end_hour = int(range_match.group(4))
+        end_suffix = (range_match.group(6) or "").lower()
+        suffix = start_suffix or end_suffix
+        # "11 - 2pm" starts in the morning and ends after noon.
+        if not start_suffix and end_suffix == "pm" and hour > end_hour:
+            suffix = "am"
         if suffix:
             stamp = "%d:%02d%s" % (hour, minute, suffix) if minute else "%d%s" % (hour, suffix)
             return _clock_label(stamp)
@@ -4746,7 +4752,37 @@ def parse_barons_creekside(html, today=None):
     return rows
 
 
-def scrape_barons_creekside(today=None, html=None, getter=None):
+def _stored_future_rows(venue, stored=None, today=None):
+    today = today or today_ct()
+    if stored is None:
+        previous, _health = load_previous()
+        stored = previous.get(venue) or []
+    return [row for row in stored if (row.get("date") or "") >= today.isoformat()]
+
+
+def _guard_scrape_result(venue, rows, stored=None, today=None, only_general=False):
+    today = today or today_ct()
+    stored_count = len(_stored_future_rows(venue, stored=stored, today=today))
+    count = len(rows or [])
+    if count == 0:
+        log("warning: %s shrink guard tripped (empty result; stored future %d)" % (venue, stored_count))
+        raise RuntimeError("%s scrape returned no events" % venue)
+    if only_general and stored_count > count:
+        log(
+            "warning: %s shrink guard tripped (general live-music page only: %d < stored %d)"
+            % (venue, count, stored_count)
+        )
+        raise RuntimeError("%s scrape kept only the partial live-music page" % venue)
+    if stored_count and count < (stored_count * 0.5):
+        log(
+            "warning: %s shrink guard tripped (%d events < 50%% of stored future %d)"
+            % (venue, count, stored_count)
+        )
+        raise RuntimeError("%s scrape shrank below half of stored events" % venue)
+    return rows
+
+
+def scrape_barons_creekside(today=None, html=None, getter=None, stored=None):
     today = today or today_ct()
     if html is None:
         try:
@@ -4770,6 +4806,7 @@ def scrape_barons_creekside(today=None, html=None, getter=None):
         html, re.I,
     ):
         raise RuntimeError("%s lineup markup missing" % BARONS_VENUE)
+    _guard_scrape_result(BARONS_VENUE, rows, stored=stored, today=today)
     return rows
 
 
@@ -4809,9 +4846,11 @@ def _dobbs_looks_like_performer(title):
     return bool(re.search(r"[A-Za-z]", act))
 
 
-def _dobbs_is_music(title, categories=None, location=""):
+def _dobbs_is_music(title, categories=None, location="", venue_scoped=False):
     if _dobbs_is_filler(title, categories):
         return False
+    if venue_scoped:
+        return _dobbs_looks_like_performer(title) or bool(dobbs_performer(title))
     cats = " ".join(str(c) for c in (categories or [])).lower()
     title_l = (title or "").lower()
     if "music" in cats:
@@ -4902,7 +4941,7 @@ def parse_dobbs_tribe(payload, today=None):
         cats = []
         for cat in item.get("categories") or []:
             cats.append(unescape(cat.get("name") if isinstance(cat, dict) else cat))
-        if not title or not _dobbs_is_music(title, cats, location):
+        if not title or not _dobbs_is_music(title, cats, location, venue_scoped=True):
             continue
         start_s = item.get("start_date") or ""
         try:
@@ -4930,7 +4969,7 @@ def parse_dobbs_tribe(payload, today=None):
     return rows
 
 
-def parse_dobbs_ical(text, today=None):
+def parse_dobbs_ical(text, today=None, venue_scoped=False):
     today = today or today_ct()
     rows = []
     seen = set()
@@ -4939,7 +4978,9 @@ def parse_dobbs_ical(text, today=None):
         location = ev.get("location") or ""
         if not is_dobbs_venue_name(location):
             continue
-        if not _dobbs_is_music(title, ev.get("categories") or [], location):
+        if not _dobbs_is_music(
+            title, ev.get("categories") or [], location, venue_scoped=venue_scoped,
+        ):
             continue
         start = ev.get("start")
         if not start or start.date() < today:
@@ -4982,9 +5023,11 @@ def _jsonld_event_items(html):
     return items
 
 
-def parse_dobbs_jsonld(html, today=None, source=None):
+def parse_dobbs_jsonld(html, today=None, source=None, venue_scoped=None):
     today = today or today_ct()
     source = source or DOBBS_LIVE_PAGE
+    if venue_scoped is None:
+        venue_scoped = source == DOBBS_VENUE_PAGE
     rows = []
     seen = set()
     for item in _jsonld_event_items(html):
@@ -5001,7 +5044,7 @@ def parse_dobbs_jsonld(html, today=None, source=None):
             loc_name = unescape(location)
         if not is_dobbs_venue_name(loc_name):
             continue
-        if not title or not _dobbs_is_music(title, [], loc_name):
+        if not title or not _dobbs_is_music(title, [], loc_name, venue_scoped=venue_scoped):
             continue
         start_s = item.get("startDate") or ""
         try:
@@ -5069,7 +5112,7 @@ def _merge_dobbs_rows(groups):
     return dedupe_dobbs_rows(merged)
 
 
-def scrape_dobbs(today=None, getter=None, existing=None):
+def scrape_dobbs(today=None, getter=None, existing=None, stored=None):
     """Pull Salvador DOBBS music nights from every Boerne Life venue source."""
     today = today or today_ct()
     end = today + dt.timedelta(days=HORIZON_DAYS)
@@ -5077,6 +5120,8 @@ def scrape_dobbs(today=None, getter=None, existing=None):
     venue_groups = []
     extra_groups = []
     venue_ok = False
+    tribe_ok = False
+    venue_jsonld_ok = False
 
     rest_url = "%s?venue=%s&per_page=50&start_date=%s&end_date=%s" % (
         DOBBS_REST, DOBBS_TRIBE_VENUE_ID, today.isoformat(), end.isoformat(),
@@ -5099,8 +5144,16 @@ def scrape_dobbs(today=None, getter=None, existing=None):
             if url and ("venue=%s" % DOBBS_TRIBE_VENUE_ID) not in url:
                 raise RuntimeError("Tribe next page dropped venue query")
             pages += 1
+        if url:
+            log("warning: %s Tribe pagination stopped after %d pages" % (DOBBS_VENUE, pages))
+        if not tribe_rows:
+            raise RuntimeError("Tribe venue feed returned no Salvador DOBBS events")
         venue_groups.append(tribe_rows)
         venue_ok = True
+        tribe_ok = True
+        rows = dedupe_dobbs_rows(tribe_rows, existing=existing)
+        _guard_scrape_result(DOBBS_VENUE, rows, stored=stored, today=today)
+        return rows
     except Exception as e:
         errors.append("tribe: %s" % e)
         log("warning: %s Tribe REST failed (%s)" % (DOBBS_VENUE, e))
@@ -5112,7 +5165,7 @@ def scrape_dobbs(today=None, getter=None, existing=None):
         text = response.text if hasattr(response, "text") else str(response)
         if "BEGIN:VCALENDAR" not in text:
             raise RuntimeError("iCal endpoint returned HTML")
-        venue_groups.append(parse_dobbs_ical(text, today=today))
+        venue_groups.append(parse_dobbs_ical(text, today=today, venue_scoped=True))
         venue_ok = True
     except Exception as e:
         errors.append("venue ical: %s" % e)
@@ -5125,8 +5178,14 @@ def scrape_dobbs(today=None, getter=None, existing=None):
             raise RuntimeError("venue page returned empty HTML")
         if "application/ld+json" not in html.lower() and "salvador" not in html.lower():
             raise RuntimeError("venue page markup changed")
-        venue_groups.append(parse_dobbs_jsonld(html, today=today, source=DOBBS_VENUE_PAGE))
+        venue_rows = parse_dobbs_jsonld(
+            html, today=today, source=DOBBS_VENUE_PAGE, venue_scoped=True,
+        )
+        if not venue_rows:
+            raise RuntimeError("venue page JSON-LD missing Salvador DOBBS events")
+        venue_groups.append(venue_rows)
         venue_ok = True
+        venue_jsonld_ok = True
     except Exception as e:
         errors.append("venue jsonld: %s" % e)
         log("warning: %s venue JSON-LD failed (%s)" % (DOBBS_VENUE, e))
@@ -5158,6 +5217,11 @@ def scrape_dobbs(today=None, getter=None, existing=None):
             "%s venue sources failed: %s" % (DOBBS_VENUE, "; ".join(errors)[:280])
         )
     rows = _merge_dobbs_rows(venue_groups + extra_groups)
+    structured = any(group for group in venue_groups)
+    only_general = (not structured) and bool(rows)
+    _guard_scrape_result(
+        DOBBS_VENUE, rows, stored=stored, today=today, only_general=only_general,
+    )
     return dedupe_dobbs_rows(rows, existing=existing)
 
 
