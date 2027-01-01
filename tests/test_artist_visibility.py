@@ -46,10 +46,10 @@ def _write_overrides(path: Path, *, force_hide=None, force_show=None):
     artists.reset_cache()
 
 
-def test_override_file_ships_empty():
+def test_override_file_ships_walt_force_show_only():
     payload = json.loads(artists.visibility_path().read_text(encoding="utf-8"))
     assert payload.get("force_hide") == []
-    assert payload.get("force_show") == []
+    assert payload.get("force_show") == ["walt-wilkins"]
 
 
 def test_alias_slugs_resolve_to_the_same_artist():
@@ -216,6 +216,35 @@ def test_refresh_rebuilds_visibility_and_invalidates_cached_artist_page(client, 
     assert fresh.status_code == 404
     assert '<meta name="robots" content="noindex">' in fresh.text
     assert "/artists/caleb-jolley</loc>" not in client.get("/sitemap.xml").text
+
+
+def test_force_show_keeps_artist_visible_without_recent_shows(client):
+    db.execute(
+        "DELETE FROM events WHERE act LIKE ? OR act LIKE ?",
+        ("%Walt Wilkins%", "%walt wilkins%"),
+    )
+    artists.reset_match_memo()
+    window = store.events_in_artist_window()
+    assert not any(
+        artist["slug"] == "walt-wilkins"
+        for event in window
+        for artist in artists.match_title(event.get("act") or "")
+    )
+
+    assert artists.artist_is_visible("walt-wilkins")
+    listing = client.get("/artists/walt-wilkins")
+    assert listing.status_code == 200
+    assert "Walt Wilkins" in listing.text
+    alias = client.get("/artists/walt-wilkins-at-hill-top-cafe")
+    assert alias.status_code == 200
+
+    index = client.get("/artists")
+    assert index.status_code == 200
+    assert "Walt Wilkins" in index.text
+    assert 'href="/artists/walt-wilkins"' in index.text
+
+    sitemap = client.get("/sitemap.xml").text
+    assert "/artists/walt-wilkins</loc>" in sitemap
 
 
 def test_force_show_and_force_hide_overrides(client, tmp_path, monkeypatch):
