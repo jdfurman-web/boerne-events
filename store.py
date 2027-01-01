@@ -823,11 +823,6 @@ def upsert_scraped(payload: dict):
         if row:
             register_event_slug(_row_event(row))
     mark_past_events_ended()
-    try:
-        import venues
-        venues.sync_page_state()
-    except Exception:
-        pass
 
 
 def seed_if_empty():

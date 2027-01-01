@@ -240,6 +240,11 @@ def connect():
 
 
 def reset_connections():
+    try:
+        import venues
+        venues._page_state_ready = False
+    except Exception:
+        pass
     global _sqlite, _pg
     if _sqlite is not None:
         try:
