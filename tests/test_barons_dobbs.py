@@ -82,15 +82,51 @@ def test_barons_parser_returns_empty_for_unrelated_html():
     assert scraper.parse_barons_creekside("<html><body>No club calendar</body></html>", today=TODAY) == []
 
 
-def test_barons_fetch_failure_logs_warning_and_returns_empty(capsys):
+def test_barons_parser_reads_start_of_time_range_and_strips_it():
+    html = """
+    <html><body>
+    <h1>The Club at Barons CreekSide</h1>
+    <p>Fri Jan 1: Don Crandall 7-10 pm</p>
+    </body></html>
+    """
+    rows = scraper.parse_barons_creekside(html, today=TODAY)
+    assert len(rows) == 1
+    assert rows[0]["act"] == "Don Crandall"
+    assert rows[0]["time"] == "7pm"
+
+
+def test_barons_stale_dates_roll_only_when_weekday_matches():
+    html = """
+    <html><body>
+    <h1>The Club at Barons CreekSide</h1>
+    <p>Fri Jan 1: Don Crandall</p>
+    <p>Sat Jan 2: Doug &amp; Randy</p>
+    </body></html>
+    """
+    kept = scraper.parse_barons_creekside(html, today=dt.date(2027, 2, 15))
+    assert kept == []
+    rolled = scraper.parse_barons_creekside(
+        """
+        <html><body>
+        <h1>The Club at Barons CreekSide</h1>
+        <p>Sat Jan 1: New Year Set</p>
+        </body></html>
+        """,
+        today=dt.date(2027, 2, 15),
+    )
+    assert [row["date"] for row in rolled] == ["2028-01-01"]
+    assert rolled[0]["act"] == "New Year Set"
+
+
+def test_barons_fetch_failure_raises_for_fallback():
     def getter(_url, **_kw):
         raise RuntimeError("club page down")
 
-    rows = scraper.scrape_barons_creekside(today=TODAY, getter=getter)
-    assert rows == []
-    err = capsys.readouterr().err
-    assert "warning: The Club at Barons CreekSide fetch failed" in err
-    assert "club page down" in err
+    try:
+        scraper.scrape_barons_creekside(today=TODAY, getter=getter)
+        assert False, "expected Barons fetch failure to raise"
+    except RuntimeError as e:
+        assert "club page down" in str(e)
 
 
 def test_dobbs_tribe_parser_keeps_music_and_extracts_performers():
@@ -145,8 +181,64 @@ def test_dobbs_ical_and_jsonld_parsers_use_chicago_times():
 def test_dobbs_venue_name_match_is_tolerant():
     assert scraper.is_dobbs_venue_name("Salvador DOBBS")
     assert scraper.is_dobbs_venue_name("Salvador Dobbs")
-    assert scraper.is_dobbs_venue_name("Live music at DOBBS")
+    assert scraper.is_dobbs_venue_name("DOBBS")
     assert not scraper.is_dobbs_venue_name("The Bevy Hotel")
+
+
+def test_dobbs_title_mention_does_not_override_listed_venue():
+    payload = {
+        "events": [{
+            "title": "Dobbs Tribute Night at The Bevy Hotel",
+            "start_date": "2027-01-03 19:00:00",
+            "all_day": False,
+            "url": "https://theboernelife.com/events/dobbs-tribute/",
+            "cost": "",
+            "categories": [{"name": "Music"}],
+            "venue": {"id": 99, "venue": "The Bevy Hotel"},
+        }]
+    }
+    assert scraper.parse_dobbs_tribe(payload, today=TODAY) == []
+    html = """
+    <script type="application/ld+json">
+    {"@type":"Event","name":"Dobbs Tribute Night at The Bevy Hotel",
+     "startDate":"2027-01-03T19:00:00-06:00",
+     "location":{"@type":"Place","name":"The Bevy Hotel"}}
+    </script>
+    """
+    assert scraper.parse_dobbs_jsonld(html, today=TODAY) == []
+
+
+def test_dobbs_filter_skips_watch_parties_and_food_specials():
+    payload = {
+        "events": [
+            {
+                "title": "Cowboys Watch Party at Salvador DOBBS",
+                "start_date": "2027-01-04 19:00:00",
+                "all_day": False,
+                "url": "https://theboernelife.com/events/cowboys-watch-party/",
+                "categories": [{"name": "Music"}],
+                "venue": {"id": 2257, "venue": "Salvador DOBBS"},
+            },
+            {
+                "title": "Taco Tuesday at Salvador DOBBS",
+                "start_date": "2027-01-05 17:00:00",
+                "all_day": False,
+                "url": "https://theboernelife.com/events/taco-tuesday/",
+                "categories": [{"name": "Food"}],
+                "venue": {"id": 2257, "venue": "Salvador DOBBS"},
+            },
+            {
+                "title": "Live Music with Billy Snipes at Salvador DOBBS",
+                "start_date": "2027-01-02 21:00:00",
+                "all_day": False,
+                "url": "https://theboernelife.com/events/live-music-with-billy-snipes-at-salvador-dobbs/",
+                "categories": [{"name": "Music"}],
+                "venue": {"id": 2257, "venue": "Salvador DOBBS"},
+            },
+        ]
+    }
+    rows = scraper.parse_dobbs_tribe(payload, today=TODAY)
+    assert [row["act"] for row in rows] == ["Billy Snipes"]
 
 
 def test_dobbs_dedupes_existing_venue_date_performer():
@@ -177,9 +269,10 @@ def test_dobbs_scraper_uses_tribe_fixture_without_network():
     fetched = []
 
     class FakeResponse:
-        def __init__(self, payload=None, text=""):
+        def __init__(self, payload=None, text="", url=""):
             self._payload = payload
             self.text = text
+            self.url = url
 
         def json(self):
             return self._payload
@@ -187,25 +280,104 @@ def test_dobbs_scraper_uses_tribe_fixture_without_network():
     def getter(url, **_kw):
         fetched.append(url)
         if "wp-json/tribe/events/v1/events" in url:
-            return FakeResponse(payload=payload)
-        raise AssertionError("unexpected fallback fetch: %s" % url)
+            return FakeResponse(payload=payload, url=url)
+        if "ical=1" in url:
+            return FakeResponse(text=(FIX / "dobbs_venue.ics").read_text(encoding="utf-8"), url=url)
+        if "venue/salvador-dobbs" in url:
+            return FakeResponse(text=(FIX / "dobbs_venue_jsonld.html").read_text(encoding="utf-8"), url=url)
+        if "live-music-boerne" in url:
+            return FakeResponse(text=(FIX / "boernelife_live_music_jsonld.html").read_text(encoding="utf-8"), url=url)
+        raise AssertionError("unexpected fetch: %s" % url)
 
     rows = scraper.scrape_dobbs(today=TODAY, getter=getter)
-    assert fetched and "search=Salvador" in fetched[0]
+    assert any("events/?" in url and "venue=2257" in url for url in fetched)
+    assert any("live-music-boerne" in url for url in fetched)
+    assert any("venue/salvador-dobbs" in url for url in fetched)
     assert len(rows) == 9
     assert rows[0]["act"] == "Billy Snipes"
 
 
-def test_dobbs_fetch_failure_logs_warning_and_returns_empty(capsys):
+def test_dobbs_redirect_that_drops_query_is_not_accepted():
+    unrelated = {
+        "events": [{
+            "title": "Burger Night at Black Board Bar B Q",
+            "start_date": "2027-01-02 17:00:00",
+            "venue": {"id": 2343, "venue": "Black Board Bar B Q"},
+            "categories": [],
+        }],
+        "total": 1221,
+    }
+    venue_payload = _dobbs_tribe()
+
+    class FakeResponse:
+        def __init__(self, payload=None, text="", url=""):
+            self._payload = payload
+            self.text = text
+            self.url = url
+
+        def json(self):
+            return self._payload
+
+    def getter(url, **_kw):
+        if "wp-json/tribe/events/v1/events" in url and "venue=2257" in url:
+            # Simulate a 301 that drops the query and returns the unfiltered feed.
+            return FakeResponse(
+                payload=unrelated,
+                url="https://theboernelife.com/wp-json/tribe/events/v1/events",
+            )
+        if "ical=1" in url:
+            return FakeResponse(text="<html>not a calendar</html>", url=url.split("?")[0])
+        if "venue/salvador-dobbs" in url:
+            return FakeResponse(
+                text=(FIX / "dobbs_venue_jsonld.html").read_text(encoding="utf-8"),
+                url=url,
+            )
+        if "live-music-boerne" in url:
+            return FakeResponse(
+                text=(FIX / "boernelife_live_music_jsonld.html").read_text(encoding="utf-8"),
+                url=url,
+            )
+        raise AssertionError(url)
+
+    rows = scraper.scrape_dobbs(today=TODAY, getter=getter)
+    titles = [row["act"] for row in rows]
+    assert "Burger Night at Black Board Bar B Q" not in titles
+    assert "Billy Snipes" in titles
+    assert len(rows) >= 2
+
+    def tribe_only(url, **_kw):
+        if "wp-json/tribe/events/v1/events" in url:
+            return FakeResponse(
+                payload=unrelated,
+                url="https://theboernelife.com/wp-json/tribe/events/v1/events",
+            )
+        raise RuntimeError("other sources down")
+
+    try:
+        scraper.scrape_dobbs(today=TODAY, getter=tribe_only)
+        assert False, "dropped-query Tribe payload must not count as valid data"
+    except RuntimeError as e:
+        assert "venue sources failed" in str(e) or "dropped venue query" in str(e)
+
+    # A correctly filtered trailing-slash response is accepted.
+    def good(url, **_kw):
+        if "venue=2257" in url:
+            return FakeResponse(payload=venue_payload, url=url)
+        raise RuntimeError("skip")
+
+    kept = scraper.scrape_dobbs(today=TODAY, getter=good)
+    assert len(kept) == 9
+
+
+def test_dobbs_fetch_failure_raises_for_fallback():
     def getter(_url, **_kw):
         raise RuntimeError("boerne life down")
 
-    rows = scraper.scrape_dobbs(today=TODAY, getter=getter)
-    assert rows == []
-    err = capsys.readouterr().err
-    assert "warning:" in err
-    assert "Salvador DOBBS" in err
-    assert "fetch failed" in err
+    try:
+        scraper.scrape_dobbs(today=TODAY, getter=getter)
+        assert False, "expected DOBBS fetch failure to raise"
+    except RuntimeError as e:
+        assert "venue sources failed" in str(e)
 
 
 def test_new_venues_are_registered_without_seo_pages(client):
@@ -226,40 +398,89 @@ def test_new_venues_are_registered_without_seo_pages(client):
     assert client.get("/venues/salvador-dobbs").status_code == 404
 
 
-def test_new_scrapers_fail_soft_without_crashing_refresh():
-    prev = {
-        BARONS: [{
-            "date": "2027-01-02", "venue": BARONS, "act": "Cached Club Show",
-            "area": "Fredericksburg", "category": "Music", "time": "6:30pm",
-            "ticket": "", "source": "", "price": "Free",
-        }],
-        DOBBS: [],
+def _cached(venue, act, area):
+    return {
+        "date": "2027-01-02", "venue": venue, "act": act,
+        "area": area, "category": "Music", "time": "9pm",
+        "ticket": "", "source": "", "price": "Free",
     }
-    rows, health = scraper.run_job(
-        [BARONS],
-        lambda: scraper.scrape_barons_creekside(
-            today=TODAY, getter=lambda *_a, **_k: (_ for _ in ()).throw(RuntimeError("403")),
-        ),
-        prev,
-        {},
-        "2027-01-01",
-        "2027-02-20",
-        "2027-01-01T07:00:00-06:00",
-    )
-    # Fetch failure returns [] so the refresh continues; cached fallback is unused.
-    assert rows == []
-    assert health[BARONS]["status"] == "ok"
 
-    empty, empty_health = scraper.run_job(
-        [DOBBS],
-        lambda: scraper.scrape_dobbs(
-            today=TODAY, getter=lambda *_a, **_k: (_ for _ in ()).throw(RuntimeError("403")),
-        ),
+
+def _assert_fallback(venue, fn, prev):
+    rows, health = scraper.run_job(
+        [venue],
+        fn,
         prev,
-        {},
+        {venue: {"last_ok": "2026-12-28T06:00:00-06:00"}},
         "2027-01-01",
         "2027-02-20",
         "2027-01-01T07:00:00-06:00",
     )
-    assert empty == []
-    assert empty_health[DOBBS]["status"] == "ok"
+    assert health[venue]["status"] == "fallback"
+    assert rows[0]["act"] == prev[venue][0]["act"]
+
+
+def test_new_scrapers_preserve_cached_events_on_fetch_and_markup_failures():
+    prev = {
+        BARONS: [_cached(BARONS, "Cached Club Show", "Fredericksburg")],
+        DOBBS: [_cached(DOBBS, "Cached Dobbs Show", "Boerne")],
+    }
+
+    def boom(message):
+        def getter(*_a, **_k):
+            raise RuntimeError(message)
+        return getter
+
+    class EmptyResponse:
+        text = ""
+        url = ""
+
+        def json(self):
+            return {}
+
+    _assert_fallback(
+        BARONS,
+        lambda: scraper.scrape_barons_creekside(today=TODAY, getter=boom("403")),
+        prev,
+    )
+    _assert_fallback(
+        BARONS,
+        lambda: scraper.scrape_barons_creekside(today=TODAY, getter=boom("timeout")),
+        prev,
+    )
+    _assert_fallback(
+        BARONS,
+        lambda: scraper.scrape_barons_creekside(today=TODAY, getter=lambda *_a, **_k: EmptyResponse()),
+        prev,
+    )
+    _assert_fallback(
+        BARONS,
+        lambda: scraper.scrape_barons_creekside(
+            today=TODAY,
+            getter=lambda *_a, **_k: type("R", (), {"text": "<html>changed club markup</html>"})(),
+        ),
+        prev,
+    )
+    _assert_fallback(
+        DOBBS,
+        lambda: scraper.scrape_dobbs(today=TODAY, getter=boom("403")),
+        prev,
+    )
+    _assert_fallback(
+        DOBBS,
+        lambda: scraper.scrape_dobbs(today=TODAY, getter=boom("timeout")),
+        prev,
+    )
+    _assert_fallback(
+        DOBBS,
+        lambda: scraper.scrape_dobbs(today=TODAY, getter=lambda *_a, **_k: EmptyResponse()),
+        prev,
+    )
+    _assert_fallback(
+        DOBBS,
+        lambda: scraper.scrape_dobbs(
+            today=TODAY,
+            getter=lambda url, **_k: type("R", (), {"text": "<html>changed calendar</html>", "url": url, "json": lambda self: {}})(),
+        ),
+        prev,
+    )
