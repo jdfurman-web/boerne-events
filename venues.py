@@ -412,7 +412,17 @@ def redirect_search_path(q: str, page: int = 1) -> str:
     venue = venue_for_search_query(q)
     if not venue:
         return ""
-    return page_path(venue, page=page)
+    upcoming = upcoming_for_venue(venue)
+    pages = max(1, (len(upcoming) + PAGE_SIZE - 1) // PAGE_SIZE) if upcoming else 1
+    try:
+        page_num = int(page or 1)
+    except (TypeError, ValueError):
+        page_num = 1
+    if page_num < 1:
+        page_num = 1
+    if page_num > pages:
+        page_num = pages
+    return page_path(venue, page=page_num)
 
 
 def keep_tracking_params(query: str) -> str:
@@ -434,12 +444,11 @@ def strip_utm_query(query: str) -> str:
 
 
 def with_tracking(path: str, query: str) -> str:
-    """Keep non-tracking query params. Never copy utm_* onto a redirect Location."""
-    extra = strip_utm_query(query)
+    """Carry this request's utm_* params. Drop q and page once they are in the path."""
+    extra = keep_tracking_params(query)
     if not extra:
-        return path
-    join = "&" if "?" in path else "?"
-    return path + join + extra
+        return path.split("?")[0]
+    return path.split("?")[0] + "?" + extra
 
 
 def display_town(venue: str) -> str:
@@ -533,7 +542,13 @@ def page_title(venue: str, *, year: int, page: int = 1, market: bool = False) ->
         if len(title) > TITLE_SOFT_LIMIT:
             title = core
     if page and page > 1:
-        title = f"{title} | Page {page}"
+        marker = " | Page "
+        if marker not in title:
+            if " | " in title:
+                head, tail = title.split(" | ", 1)
+                title = f"{head} | Page {page} | {tail}"
+            else:
+                title = f"{title} | Page {page}"
     return title
 
 
@@ -765,6 +780,7 @@ def content_payload(venue: str, today=None) -> dict:
     upcoming = upcoming_for_venue(venue, today)
     past = past_for_venue(venue, today)
     return {
+        "today": today.isoformat(),
         "venue": venue,
         "slug": slug_for(venue),
         "address": place.get("address") or "",
@@ -803,7 +819,13 @@ def content_hash(venue: str, today=None) -> str:
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
 
+_page_state_ready = False
+
+
 def ensure_page_state_table() -> None:
+    global _page_state_ready
+    if _page_state_ready:
+        return
     db.execute(
         """CREATE TABLE IF NOT EXISTS venue_page_state (
              slug TEXT PRIMARY KEY,
@@ -812,6 +834,7 @@ def ensure_page_state_table() -> None:
              lastmod TEXT NOT NULL
            )"""
     )
+    _page_state_ready = True
 
 
 def sync_page_state(today=None, *, launch: bool = False) -> bool:
@@ -838,6 +861,17 @@ def sync_page_state(today=None, *, launch: bool = False) -> bool:
                 (venue, digest, stamp if not launch else today.isoformat(), slug),
             )
             changed = True
+        elif (row.get("lastmod") or "") < today.isoformat() and not launch:
+            db.execute(
+                "UPDATE venue_page_state SET lastmod = ? WHERE slug = ?",
+                (today.isoformat(), slug),
+            )
+            changed = True
+    try:
+        import pagecache
+        pagecache.evict_not_found()
+    except Exception:
+        log.exception("venue 404 cache eviction failed")
     return changed
 
 

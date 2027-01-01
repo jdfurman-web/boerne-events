@@ -296,7 +296,10 @@ def test_acceptance_7_pagination_covers_every_event_once(client):
         second = client.get(f"/venues/{slug}/page/2")
         assert second.status_code == 200
         assert _canonical(second.text) == f"http://testserver/venues/{slug}/page/2"
-        assert " | Page 2" in _title(second.text)
+        title = _title(second.text)
+        assert " | Page 2" in title
+        assert title.index("Schedule") < title.index("Page 2")
+        assert title.index("Page 2") < title.index("Hill Country Beat")
         assert f"{venue} Schedule and Upcoming Shows" in second.text
         found = []
         for page in (first.text, second.text):
@@ -695,11 +698,13 @@ def test_cached_redirect_does_not_leak_utm_query(client, monkeypatch):
     tracked = client.get("/venues/luckenbach?utm_source=facebook", follow_redirects=False)
     assert tracked.status_code == 301
     assert tracked.headers["location"].split("?")[0] == "/venues/luckenbach-texas"
-    assert "utm_source" not in tracked.headers["location"]
+    assert tracked.headers["location"] == "/venues/luckenbach-texas?utm_source=facebook"
     plain = client.get("/venues/luckenbach", follow_redirects=False)
     assert plain.status_code == 301
     assert plain.headers["location"] == "/venues/luckenbach-texas"
     assert "utm_source" not in plain.headers["location"]
+    other = client.get("/venues/luckenbach?utm_source=newsletter", follow_redirects=False)
+    assert other.headers["location"] == "/venues/luckenbach-texas?utm_source=newsletter"
 
 
 def test_cached_alias_redirect_and_unknown_404(client, monkeypatch):
@@ -788,3 +793,99 @@ def test_acceptance_17_public_copy_avoids_ai_tells(client):
     assert "that's not" not in blob
     for _name, _slug, intro in FIRST_WAVE:
         assert intro.lower() in blob
+
+
+def test_venue_search_redirect_strips_q_and_page_but_keeps_utm(client):
+    plain = client.get("/?q=Gruene%20Hall", follow_redirects=False)
+    assert plain.status_code == 301
+    assert plain.headers["location"] == "/venues/gruene-hall"
+    paged = client.get("/?q=Gruene%20Hall&page=2&utm_source=facebook", follow_redirects=False)
+    assert paged.status_code == 301
+    assert paged.headers["location"].startswith("/venues/gruene-hall")
+    assert "q=" not in paged.headers["location"]
+    assert "page=" not in paged.headers["location"]
+    assert "utm_source=facebook" in paged.headers["location"]
+
+
+def test_venue_search_page_99_clamps_to_last_page(client):
+    today = catalog.today_ct()
+    db.execute("DELETE FROM events WHERE venue = ?", ("Gruene Hall",))
+    for index in range(65):
+        _insert_event(
+            slug=f"clamp-gruene-{index:02d}",
+            act=f"Clamp Act {index:02d}",
+            date=(today + dt.timedelta(days=index // 3)).isoformat(),
+        )
+    response = client.get("/?q=Gruene%20Hall&page=99", follow_redirects=False)
+    assert response.status_code == 301
+    assert response.headers["location"] == "/venues/gruene-hall/page/2"
+    landed = client.get(response.headers["location"], follow_redirects=False)
+    assert landed.status_code == 200
+
+
+def test_404_cache_evicted_when_venue_becomes_valid(client, monkeypatch):
+    monkeypatch.setenv("HCB_PAGE_CACHE", "1")
+    pagecache.invalidate()
+    missing = client.get("/venues/tapatio-springs-resort", follow_redirects=False)
+    assert missing.status_code == 404
+    cached = client.get("/venues/tapatio-springs-resort", follow_redirects=False)
+    assert cached.status_code == 404
+    monkeypatch.setattr(venues, "FIRST_WAVE", venues.FIRST_WAVE + ("Tapatio Springs Resort",))
+    venues.reset_slug_cache()
+    monkeypatch.setitem(venues.VENUE_TOWNS, "Tapatio Springs Resort", "Boerne")
+    monkeypatch.setitem(venues.VENUE_AREAS, "Tapatio Springs Resort", "Boerne")
+    venues.sync_page_state()
+    opened = client.get("/venues/tapatio-springs-resort", follow_redirects=False)
+    assert opened.status_code == 200
+
+
+def test_page_state_schema_runs_once_per_process(client, monkeypatch):
+    venues._page_state_ready = False
+    calls = []
+    original = db.execute
+
+    def wrapped(sql, params=()):
+        if "CREATE TABLE IF NOT EXISTS venue_page_state" in str(sql):
+            calls.append(sql)
+        return original(sql, params)
+
+    monkeypatch.setattr(db, "execute", wrapped)
+    client.get("/venues/gruene-hall")
+    client.get("/sitemap.xml")
+    client.get("/venues")
+    assert len(calls) == 1
+
+
+def test_sitemap_lastmod_rolls_with_chicago_day(client, monkeypatch):
+    venues.sync_page_state()
+    db.execute("UPDATE venue_page_state SET lastmod = ?", ("2026-12-31",))
+    xml = client.get("/sitemap.xml").text
+    stamp = re.search(r"/venues/gruene-hall</loc><lastmod>([^<]+)</lastmod>", xml).group(1)
+    assert stamp == catalog.today_ct().isoformat()
+
+
+def test_sitemap_logs_venue_row_failures(client, monkeypatch, caplog):
+    def boom():
+        raise RuntimeError("sitemap venue rows failed")
+
+    monkeypatch.setattr(venues, "published_sitemap_rows", boom)
+    with caplog.at_level("ERROR"):
+        response = client.get("/sitemap.xml")
+    assert response.status_code == 200
+    assert "venue sitemap rows failed" in caplog.text
+
+
+def test_refresh_syncs_venue_pages_once(client, monkeypatch):
+    calls = []
+    original = venues.sync_page_state
+
+    def wrapped(*args, **kwargs):
+        calls.append(1)
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(venues, "sync_page_state", wrapped)
+    store.upsert_scraped({"events": [], "venue_health": {}})
+    assert calls == []
+    import app as appmod
+    appmod.after_data_change()
+    assert calls == [1]

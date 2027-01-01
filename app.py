@@ -581,6 +581,9 @@ async def _protect_and_cache(request: Request, call_next):
         cached = pagecache.get(redirect_key) or pagecache.get(key)
         if cached:
             headers = dict(cached["headers"])
+            if int(cached.get("status") or 0) == 301:
+                target = (cached.get("redirect_path") or headers.get("location") or "").split("?")[0]
+                headers["location"] = venues.with_tracking(target, request.url.query)
             if pagecache.not_modified(request.headers, etag=cached["etag"], last_modified=cached["last_modified"]):
                 return Response(status_code=304, headers=headers)
             body = cached["body"]
@@ -616,14 +619,20 @@ async def _protect_and_cache(request: Request, call_next):
         if status == 200 and pagecache.not_modified(request.headers, etag=etag, last_modified=last_modified):
             return Response(status_code=304, headers=headers)
         if cacheable:
-            store_key = redirect_key if status in {301, 404} else key
+            store_key = key if status == 200 else path
+            stored_headers = dict(headers)
+            redirect_path = ""
+            if status == 301:
+                redirect_path = (stored_headers.get("location") or "").split("?")[0]
+                stored_headers["location"] = redirect_path
             pagecache.put(store_key, {
                 "body": body,
                 "status": status,
-                "headers": headers,
+                "headers": stored_headers,
                 "media_type": media_type,
                 "etag": etag,
                 "last_modified": last_modified,
+                "redirect_path": redirect_path,
             })
     elif pagecache.skip_path(path):
         headers["Cache-Control"] = pagecache.PRIVATE_CACHE_CONTROL
@@ -1409,10 +1418,12 @@ def sitemap(request: Request):
     parts = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     directory_lastmod = lastmod
     try:
+        venues.sync_page_state()
         venue_rows = venues.published_sitemap_rows()
         if venue_rows:
             directory_lastmod = max(row["lastmod"] for row in venue_rows)
     except Exception:
+        log.exception("venue sitemap rows failed")
         venue_rows = []
     for path in urls:
         stamp = directory_lastmod if path == "/venues" else lastmod

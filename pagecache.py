@@ -74,6 +74,20 @@ def invalidate() -> None:
         _bytes = 0
 
 
+def evict_not_found() -> int:
+    """Drop cached 404s so a newly valid venue or alias is not stuck behind a miss."""
+    global _bytes
+    removed = 0
+    with _lock:
+        stale = [key for key, entry in _entries.items() if int(entry.get("status") or 0) == 404]
+        for key in stale:
+            old = _entries.pop(key, None)
+            if old is not None:
+                _bytes = max(0, _bytes - int(old.get("size") or 0))
+                removed += 1
+    return removed
+
+
 def allowed_query_params(path: str) -> tuple[str, ...]:
     raw = path or "/"
     if raw == "/" or raw.startswith("/upcoming/page/"):
