@@ -332,6 +332,23 @@ def upcoming_events(today=None):
     return [e for e in live_events() if e["date"] >= today.isoformat()]
 
 
+ARTIST_RECENT_DAYS = 90
+
+
+def events_in_artist_window(today=None, days=None):
+    """Live and ended events from the last `days` Chicago dates through upcoming."""
+    today = today or catalog.today_ct()
+    window = ARTIST_RECENT_DAYS if days is None else int(days)
+    start = (today - dt.timedelta(days=window)).isoformat()
+    rows = db.query(
+        """SELECT * FROM events
+           WHERE status IN ('live', 'ended') AND date >= ?
+           ORDER BY date, time, venue, act""",
+        (start,),
+    )
+    return [_row_event(r) for r in rows]
+
+
 def event_by_slug(slug: str):
     row = db.query_one(
         "SELECT * FROM events WHERE slug = ? AND status IN ('live', 'ended')",

@@ -382,12 +382,15 @@ h2 { font-size: clamp(24px, 3vw, 34px); margin: 0 0 8px; }
 }
 .artist-link-row:last-child { margin-bottom: 0; }
 .artist-name {
+  color: inherit;
+}
+a.artist-name {
   font-weight: 700;
   text-decoration: none;
   color: var(--ink);
   overflow-wrap: anywhere;
 }
-.artist-name:hover { text-decoration: underline; }
+a.artist-name:hover { text-decoration: underline; }
 .local-badge {
   display: inline-flex;
   align-items: center;

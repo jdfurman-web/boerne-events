@@ -38,6 +38,7 @@ On first boot the app creates tables and seeds events from `events.json` when th
 - Read-only upcoming feed at [`/events.json`](https://hillcountrybeat.com/events.json)
 - The homepage lists the first 60 upcoming events, with crawlable pages at `/?page=N` and `/upcoming/page/N`
 - Public HTML and feeds are cached in process and at the HTTP layer until the next data refresh
+- Artist pages stay public while the calendar has an upcoming show at a covered Hill Country venue, or a show in the last 90 Chicago days. Otherwise `/artists/<slug>` returns 404 with `noindex` until a local show appears again. Optional `data/artist_visibility.json` can `force_hide` or `force_show` a slug.
 
 ## Run locally
 

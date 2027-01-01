@@ -1,6 +1,7 @@
 """Artist directory loader and alias matching for Hill Country Beat."""
 from __future__ import annotations
 
+import datetime as dt
 import json
 import logging
 import pathlib
@@ -11,6 +12,8 @@ import catalog
 
 BASE = pathlib.Path(__file__).parent
 ARTISTS_PATH = BASE / "data" / "artists.json"
+VISIBILITY_PATH = BASE / "data" / "artist_visibility.json"
+RECENT_DAYS = 90
 LINK_FIELDS = ("website", "instagram", "facebook", "spotify", "x", "youtube")
 UI_LINK_FIELDS = ("website", "instagram", "facebook", "spotify")
 SAME_AS_FIELDS = ("instagram", "facebook", "spotify", "x", "youtube")
@@ -40,28 +43,43 @@ _cache_key: tuple | None = None
 _match_memo: dict[str, list] = {}
 _show_index: dict | None = None
 _show_index_key: tuple | None = None
+_visibility: dict | None = None
+_visibility_key: tuple | None = None
+_overrides: dict | None = None
+_overrides_key: tuple | None = None
 
 
 def reset_cache() -> None:
     """Drop the in-memory artist directory. Tests use this after swapping files."""
     global _cache, _cache_key, _match_memo, _show_index, _show_index_key
+    global _visibility, _visibility_key, _overrides, _overrides_key
     _cache = None
     _cache_key = None
     _match_memo = {}
     _show_index = None
     _show_index_key = None
+    _visibility = None
+    _visibility_key = None
+    _overrides = None
+    _overrides_key = None
 
 
 def reset_match_memo() -> None:
     """Drop per-title match results and the upcoming-show index after a data refresh."""
-    global _match_memo, _show_index, _show_index_key
+    global _match_memo, _show_index, _show_index_key, _visibility, _visibility_key
     _match_memo = {}
     _show_index = None
     _show_index_key = None
+    _visibility = None
+    _visibility_key = None
 
 
 def artists_path() -> pathlib.Path:
     return pathlib.Path(ARTISTS_PATH)
+
+
+def visibility_path() -> pathlib.Path:
+    return pathlib.Path(VISIBILITY_PATH)
 
 
 def normalize(text: str) -> str:
@@ -193,6 +211,11 @@ def _load_directory(path: pathlib.Path) -> dict:
             continue
         artists.append(artist)
         by_slug[artist["slug"]] = artist
+    for artist in artists:
+        for alias in artist.get("aliases") or []:
+            alias_slug = catalog.slugify(alias)
+            if alias_slug and alias_slug not in by_slug:
+                by_slug[alias_slug] = artist
     return {"artists": artists, "by_slug": by_slug}
 
 
@@ -281,7 +304,7 @@ def match_title(title: str) -> list[dict]:
 
 
 def match_event(event: dict) -> list[dict]:
-    return match_title(event_match_text(event or {}))
+    return [annotate_artist(artist) for artist in match_title(event_match_text(event or {}))]
 
 
 def _show_sort_key(event: dict):
@@ -336,7 +359,10 @@ def performer_jsonld(matched, *, base_url: str = "") -> dict | list | None:
             "name": artist.get("name") or "",
         }
         slug = str(artist.get("slug") or "").strip()
-        if slug:
+        visible = artist.get("visible")
+        if visible is None:
+            visible = artist_is_visible(slug) if slug else True
+        if slug and visible:
             path = f"/artists/{slug}"
             item["url"] = f"{base}{path}" if base else path
         same_as = []
@@ -365,7 +391,7 @@ def directory_sections(events) -> dict:
     upcoming = list(events or [])
     indexed = shows_by_artist(upcoming)
     rows = []
-    for artist in all_artists():
+    for artist in visible_artists():
         shows = list(indexed.get(artist["slug"]) or [])
         next_show = None
         if shows:
@@ -391,3 +417,212 @@ def directory_sections(events) -> dict:
     locals_.sort(key=lambda row: sort_name(row["name"]))
     headliners.sort(key=lambda row: sort_name(row["name"]))
     return {"locals": locals_, "headliners": headliners, "artists": locals_ + headliners}
+
+
+def _file_key(path: pathlib.Path) -> tuple:
+    try:
+        stat = path.stat()
+        return (str(path), stat.st_mtime_ns, stat.st_size)
+    except OSError:
+        return (str(path), None, None)
+
+
+def _override_tokens(payload, key: str) -> set[str]:
+    raw = []
+    if isinstance(payload, dict):
+        raw = payload.get(key) or []
+    if isinstance(raw, str):
+        raw = [raw]
+    tokens = set()
+    for value in raw or []:
+        text = str(value or "").strip()
+        if text:
+            tokens.add(text)
+            tokens.add(catalog.slugify(text))
+            tokens.add(normalize(text))
+    return tokens
+
+
+def load_visibility_overrides() -> dict:
+    """Read optional force_hide / force_show lists. Missing file means no overrides."""
+    global _overrides, _overrides_key
+    path = visibility_path()
+    key = _file_key(path)
+    if _overrides is not None and _overrides_key == key:
+        return _overrides
+    payload = {}
+    try:
+        if path.is_file():
+            raw = path.read_text(encoding="utf-8").strip()
+            if raw:
+                loaded = json.loads(raw)
+                if isinstance(loaded, dict):
+                    payload = loaded
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        log.warning("artist visibility overrides could not be loaded: %s", type(exc).__name__)
+        payload = {}
+    _overrides = {
+        "force_hide": _override_tokens(payload, "force_hide"),
+        "force_show": _override_tokens(payload, "force_show"),
+    }
+    _overrides_key = key
+    return _overrides
+
+
+def _artist_override_keys(artist: dict) -> set[str]:
+    keys = {
+        str(artist.get("slug") or "").strip(),
+        catalog.slugify(artist.get("name") or ""),
+        normalize(artist.get("name") or ""),
+    }
+    for alias in artist.get("aliases") or []:
+        keys.add(catalog.slugify(alias))
+        keys.add(normalize(alias))
+        keys.add(str(alias).strip())
+    return {key for key in keys if key}
+
+
+def _override_hit(artist: dict, tokens: set[str]) -> bool:
+    return bool(tokens and (_artist_override_keys(artist) & tokens))
+
+
+def covered_venue(event: dict) -> bool:
+    """True when the event is at a venue this calendar covers."""
+    venue = str((event or {}).get("venue") or "").strip()
+    if not venue:
+        return False
+    try:
+        import store
+        if venue in store.VENUE_META:
+            return True
+    except Exception:
+        pass
+    town = catalog.town_for(event or {})
+    covered_towns = {label for _slug, label in catalog.TOWNS}
+    covered_towns.update(catalog.TOWN_SLUGS.values())
+    return town in covered_towns
+
+
+def _event_day(event: dict) -> dt.date | None:
+    raw = str((event or {}).get("date") or "").strip()
+    try:
+        return dt.date.fromisoformat(raw[:10])
+    except ValueError:
+        return None
+
+
+def _visibility_events(events=None, today=None):
+    if events is not None:
+        return list(events)
+    try:
+        import store
+        return store.events_in_artist_window(today)
+    except Exception:
+        log.exception("artist visibility events could not be loaded")
+        return None
+
+
+def _event_index_key(events) -> tuple:
+    return tuple(
+        (
+            event.get("slug") or "",
+            event.get("date") or "",
+            event.get("act") or "",
+            event.get("venue") or "",
+            event.get("status") or "",
+        )
+        for event in events or []
+    )
+
+
+def rebuild_visibility(events=None, today=None) -> dict:
+    """Recompute ACTIVE/HIDDEN from current event data and optional overrides."""
+    global _visibility, _visibility_key
+    today = today or catalog.today_ct()
+    window = _visibility_events(events, today)
+    if window is None:
+        visible = {artist["slug"]: True for artist in all_artists()}
+        _visibility = visible
+        _visibility_key = None
+        return _visibility
+    overrides = load_visibility_overrides()
+    active = {artist["slug"]: False for artist in all_artists()}
+    horizon = today - dt.timedelta(days=RECENT_DAYS)
+    for event in window:
+        day = _event_day(event)
+        if day is None or day < horizon or not covered_venue(event):
+            continue
+        for artist in match_title(event_match_text(event)):
+            active[artist["slug"]] = True
+    visible = {}
+    for artist in all_artists():
+        slug = artist["slug"]
+        if _override_hit(artist, overrides["force_show"]):
+            visible[slug] = True
+        elif _override_hit(artist, overrides["force_hide"]):
+            visible[slug] = False
+        else:
+            visible[slug] = bool(active.get(slug))
+    _visibility = visible
+    _visibility_key = (
+        today.isoformat(),
+        _event_index_key(window),
+        _file_key(visibility_path()),
+        _file_key(artists_path()),
+    )
+    return _visibility
+
+
+def visibility_map(events=None, today=None) -> dict:
+    today = today or catalog.today_ct()
+    window = _visibility_events(events, today)
+    if window is None:
+        return rebuild_visibility(window, today=today)
+    key = (
+        today.isoformat(),
+        _event_index_key(window),
+        _file_key(visibility_path()),
+        _file_key(artists_path()),
+    )
+    if events is None and _visibility is not None and _visibility_key == key:
+        return _visibility
+    return rebuild_visibility(window, today=today)
+
+
+def artist_is_visible(slug: str, events=None, today=None) -> bool:
+    artist = artist_by_slug(slug)
+    if not artist:
+        return False
+    try:
+        mapping = visibility_map(events, today=today)
+    except Exception:
+        log.exception("artist visibility lookup failed")
+        return True
+    return bool(mapping.get(artist["slug"]))
+
+
+def visible_artists(events=None, today=None) -> list[dict]:
+    mapping = visibility_map(events, today=today)
+    return [artist for artist in all_artists() if mapping.get(artist["slug"])]
+
+
+def hidden_artists(events=None, today=None) -> list[dict]:
+    mapping = visibility_map(events, today=today)
+    return [artist for artist in all_artists() if not mapping.get(artist["slug"])]
+
+
+def annotate_artist(artist: dict) -> dict:
+    row = dict(artist or {})
+    slug = str(row.get("slug") or "").strip()
+    visible = artist_is_visible(slug) if slug else False
+    row["visible"] = visible
+    row["href"] = f"/artists/{row['slug']}" if visible and row.get("slug") else ""
+    return row
+
+
+def event_allows_artist_promotion(event: dict) -> bool:
+    """Skip featured/spotlight rows whose directory artists are all hidden."""
+    matched = match_title(event_match_text(event or {}))
+    if not matched:
+        return True
+    return any(artist_is_visible(artist["slug"]) for artist in matched)

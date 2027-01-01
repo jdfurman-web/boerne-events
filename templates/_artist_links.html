@@ -4,7 +4,11 @@
   <p class="artist-links-label">Artist links</p>
   {% for artist in matched %}
     <div class="artist-link-row">
-      <a class="artist-name" href="{{ artist.href }}">{{ artist.name }}</a>
+      {% if artist.href and (artist.visible is not defined or artist.visible) %}
+        <a class="artist-name" href="{{ artist.href }}">{{ artist.name }}</a>
+      {% else %}
+        <span class="artist-name">{{ artist.name }}</span>
+      {% endif %}
       {% if artist.local %}<span class="local-badge">Local</span>{% endif %}
       {% if artist.ui_links %}
         <span class="artist-icons">
