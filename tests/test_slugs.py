@@ -176,7 +176,9 @@ def test_removed_event_301s_to_town_page(client):
     )
     response = client.get("/event/removed-bandera-show", follow_redirects=False)
     assert response.status_code == 301
-    assert response.headers["location"] == "/bandera"
+    assert response.headers["location"] == "/venues/11th-street-cowboy-bar"
+    landed = client.get(response.headers["location"], follow_redirects=False)
+    assert landed.status_code == 200
     missing = client.get("/event/never-issued-slug-xyz", follow_redirects=False)
     assert missing.status_code == 404
 

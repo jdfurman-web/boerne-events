@@ -605,13 +605,14 @@ async def _protect_and_cache(request: Request, call_next):
     headers = _copy_headers(response)
     media_type = response.media_type
     status = response.status_code
-    if status == 200 and not request.query_params.get("flash"):
-        etag = pagecache.make_etag(body)
+    cache_statuses = {200, 301, 404}
+    if status in cache_statuses and not request.query_params.get("flash"):
+        etag = pagecache.make_etag(body or str(status).encode("ascii"))
         last_modified = pagecache.http_date()
         headers["ETag"] = etag
         headers["Last-Modified"] = last_modified
-        headers["Cache-Control"] = pagecache.cache_control_for(path)
-        if pagecache.not_modified(request.headers, etag=etag, last_modified=last_modified):
+        headers["Cache-Control"] = pagecache.cache_control_for_status(path, status)
+        if status == 200 and pagecache.not_modified(request.headers, etag=etag, last_modified=last_modified):
             return Response(status_code=304, headers=headers)
         if cacheable:
             pagecache.put(key, {

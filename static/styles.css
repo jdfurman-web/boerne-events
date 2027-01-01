@@ -660,7 +660,8 @@ a.artist-name:hover { text-decoration: underline; }
 .source { color: var(--muted); }
 
 @media (max-width: 860px) {
-  .spotlight-grid, .picks-band, .foot-grid, .pair, .venue-gallery-grid { grid-template-columns: 1fr 1fr; }
+  .spotlight-grid, .picks-band, .foot-grid, .pair { grid-template-columns: 1fr; }
+  .venue-gallery-grid { grid-template-columns: 1fr 1fr; }
   .filter-bar { grid-template-columns: minmax(0, 1fr) auto; }
   .filter-bar select { display: block; grid-column: 1 / -1; }
   .chip-scroll.towns { display: flex; }

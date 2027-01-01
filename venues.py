@@ -134,6 +134,48 @@ def _history_key(kind: str, value: str) -> str:
     return f"venue:{kind}:{value}"
 
 
+def _history_matches(row, *, canonical_slug="", redirect_to="", venue="") -> bool:
+    if not row:
+        return False
+    if canonical_slug and (row.get("canonical_slug") or "") != canonical_slug:
+        return False
+    if redirect_to and (row.get("redirect_to") or "") != redirect_to:
+        return False
+    if venue and (row.get("venue") or "") != venue:
+        return False
+    return True
+
+
+def _ensure_slug_row(key: str, *, canonical_slug="", redirect_to="", venue="", town="") -> None:
+    row = db.query_one("SELECT * FROM slug_history WHERE slug = ?", (key,))
+    if _history_matches(row, canonical_slug=canonical_slug, redirect_to=redirect_to, venue=venue):
+        return
+    store.record_slug(
+        key,
+        canonical_slug=canonical_slug,
+        redirect_to=redirect_to,
+        venue=venue,
+        town=town,
+    )
+
+
+def load_published_slugs() -> None:
+    """Fill the in-memory slug maps from storage or defaults. Never writes."""
+    if _SLUG_CACHE and _NAME_BY_SLUG:
+        return
+    reset_slug_cache()
+    for venue in FIRST_WAVE:
+        slug = default_slug(venue)
+        try:
+            row = db.query_one("SELECT * FROM slug_history WHERE slug = ?", (_history_key("page", venue),))
+        except Exception:
+            row = None
+        if row and (row.get("canonical_slug") or "").strip():
+            slug = row["canonical_slug"].strip()
+        _SLUG_CACHE[venue] = slug
+        _NAME_BY_SLUG[slug] = venue
+
+
 def persist_published_slugs() -> None:
     """Issue each published slug once so a later display-name change keeps the URL."""
     reset_slug_cache()
@@ -145,7 +187,7 @@ def persist_published_slugs() -> None:
             slug = (row.get("canonical_slug") or "").strip()
         if not slug:
             slug = default_slug(venue)
-            store.record_slug(
+            _ensure_slug_row(
                 key,
                 canonical_slug=slug,
                 redirect_to=f"/venues/{slug}",
@@ -154,7 +196,7 @@ def persist_published_slugs() -> None:
             )
         _SLUG_CACHE[venue] = slug
         _NAME_BY_SLUG[slug] = venue
-        store.record_slug(
+        _ensure_slug_row(
             _history_key("slug", slug),
             canonical_slug=slug,
             redirect_to=f"/venues/{slug}",
@@ -162,7 +204,7 @@ def persist_published_slugs() -> None:
             town=VENUE_TOWNS.get(venue) or "",
         )
         for alias in _url_aliases_for(venue, slug):
-            store.record_slug(
+            _ensure_slug_row(
                 _history_key("alias", alias),
                 canonical_slug=slug,
                 redirect_to=f"/venues/{slug}",
@@ -194,7 +236,7 @@ def slug_for(venue: str) -> str:
             return slug_for(canonical)
         return ""
     try:
-        persist_published_slugs()
+        load_published_slugs()
     except Exception:
         return default_slug(name)
     return _SLUG_CACHE.get(name) or default_slug(name)
@@ -215,10 +257,11 @@ def venue_page_href(venue: str) -> str:
     return page_path(canonical_venue_name(venue) or venue)
 
 
-def town_href(slug: str) -> str:
+def town_href(slug: str, keep_filters: bool = False) -> str:
+    keep_filters = bool(keep_filters)
     raw = (slug or "").strip().strip("/")
     venue = TOWN_VENUE_REDIRECTS.get(raw)
-    if venue and is_published(venue):
+    if venue and is_published(venue) and not keep_filters:
         return page_path(venue)
     return f"/{raw}" if raw else "/"
 
@@ -255,18 +298,24 @@ def known_venue_for_slug(slug: str) -> str:
         return ""
     if raw in _NAME_BY_SLUG:
         return _NAME_BY_SLUG[raw]
-    persist_published_slugs()
+    try:
+        load_published_slugs()
+    except Exception:
+        pass
     if raw in _NAME_BY_SLUG:
         return _NAME_BY_SLUG[raw]
-    history = db.query_one("SELECT * FROM slug_history WHERE slug = ?", (_history_key("alias", raw),))
-    if history and history.get("venue") in FIRST_WAVE:
-        return history["venue"]
-    history = db.query_one("SELECT * FROM slug_history WHERE slug = ?", (_history_key("slug", raw),))
-    if history and history.get("venue") in FIRST_WAVE:
-        return history["venue"]
+    try:
+        history = db.query_one("SELECT * FROM slug_history WHERE slug = ?", (_history_key("alias", raw),))
+        if history and history.get("venue") in FIRST_WAVE:
+            return history["venue"]
+        history = db.query_one("SELECT * FROM slug_history WHERE slug = ?", (_history_key("slug", raw),))
+        if history and history.get("venue") in FIRST_WAVE:
+            return history["venue"]
+    except Exception:
+        pass
     target = SLUG_ALIASES.get(raw)
     if target:
-        return known_venue_for_slug(target)
+        return _NAME_BY_SLUG.get(target) or known_venue_for_slug(target)
     return ""
 
 
@@ -301,25 +350,26 @@ def record_public_redirects() -> None:
     persist_published_slugs()
     for venue in FIRST_WAVE:
         slug = slug_for(venue)
-        store.record_slug(
+        _ensure_slug_row(
             _history_key("legacy-venue", slug),
             canonical_slug=slug,
             redirect_to=f"/venues/{slug}",
             venue=venue,
         )
-        store.record_slug(
+        _ensure_slug_row(
             _history_key("search", venue.casefold()),
             canonical_slug=slug,
             redirect_to=f"/venues/{slug}",
             venue=venue,
         )
-    store.record_slug(
+    _ensure_slug_row(
         _history_key("town", "luckenbach"),
         canonical_slug=slug_for("Luckenbach Texas"),
         redirect_to=page_path("Luckenbach Texas"),
         venue="Luckenbach Texas",
         town="Luckenbach",
     )
+    store.rewrite_stored_venue_redirects()
 
 
 def lookup_recorded_redirect(key: str) -> str:
@@ -1024,7 +1074,7 @@ def directory_href(venue: str) -> str:
 
 
 def published_sitemap_rows() -> list[dict]:
-    persist_published_slugs()
+    load_published_slugs()
     ensure_page_state_table()
     rows = []
     for venue in FIRST_WAVE:

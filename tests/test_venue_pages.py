@@ -583,6 +583,100 @@ def test_acceptance_16_cache_invalidation_and_existing_suites(client, monkeypatc
     assert redirected.status_code == 301
 
 
+def test_filtered_luckenbach_chip_keeps_town_query(client):
+    home = client.get("/?when=weekend").text
+    assert 'href="/luckenbach?when=weekend"' in home
+    assert 'href="/venues/luckenbach-texas?when=weekend"' not in home
+    search = client.get("/?q=blues").text
+    assert 'href="/luckenbach?q=blues"' in search
+    unfiltered = client.get("/").text
+    assert 'href="/venues/luckenbach-texas"' in unfiltered
+
+
+def test_alias_and_unknown_venue_hits_do_not_write(client, monkeypatch):
+    writes = []
+    original = db.execute
+
+    def wrapped(sql, params=()):
+        text = " ".join(str(sql).split()).lower()
+        if text.startswith(("insert", "update", "delete", "replace")):
+            writes.append(text)
+        return original(sql, params)
+
+    monkeypatch.setattr(db, "execute", wrapped)
+    for path in (
+        "/venues/sam-s-burger-joint",
+        "/venues/not-a-real-venue",
+        "/venues/sam-s-burger-joint",
+        "/venues/not-a-real-venue",
+        "/venue/gruene-hall",
+    ):
+        client.get(path, follow_redirects=False)
+    assert writes == []
+
+
+def test_cached_alias_redirect_and_unknown_404(client, monkeypatch):
+    monkeypatch.setenv("HCB_PAGE_CACHE", "1")
+    pagecache.invalidate()
+    first = client.get("/venues/sam-s-burger-joint", follow_redirects=False)
+    assert first.status_code == 301
+    assert first.headers["location"].split("?")[0] == "/venues/sams-burger-joint"
+    assert "max-age=60" in first.headers.get("cache-control", "")
+    second = client.get("/venues/sam-s-burger-joint", follow_redirects=False)
+    assert second.status_code == 301
+    assert second.headers.get("etag") == first.headers.get("etag")
+    missing = client.get("/venues/not-a-real-venue", follow_redirects=False)
+    assert missing.status_code == 404
+    assert "max-age=60" in missing.headers.get("cache-control", "")
+    again = client.get("/venues/not-a-real-venue", follow_redirects=False)
+    assert again.status_code == 404
+    assert again.headers.get("etag") == missing.headers.get("etag")
+
+
+def test_stored_event_redirects_are_single_hop(client):
+    bardy = client.get("/event/2026-12-30-luckenbach-texas-john-bardy", follow_redirects=False)
+    assert bardy.status_code == 301
+    assert bardy.headers["location"] == "/venues/luckenbach-texas"
+    landed = client.get(bardy.headers["location"], follow_redirects=False)
+    assert landed.status_code == 200
+
+    rows = db.query("SELECT slug, redirect_to, venue FROM slug_history WHERE redirect_to != ''")
+    assert rows
+    venue_landings = []
+    for row in rows:
+        target = (row.get("redirect_to") or "").split("?")[0]
+        if not target.startswith("/"):
+            continue
+        response = client.get(target, follow_redirects=False)
+        assert response.status_code not in {301, 302, 307, 308}, (row["slug"], target, response.status_code)
+        if (row.get("venue") or "") in venues.FIRST_WAVE and not target.startswith("/event/"):
+            venue_landings.append(target)
+            assert target.startswith("/venues/"), (row["slug"], target)
+    assert any(path == "/venues/luckenbach-texas" for path in venue_landings)
+
+
+def test_phone_css_keeps_footer_single_column():
+    css = (pathlib.Path(__file__).resolve().parents[1] / "static" / "styles.css").read_text(encoding="utf-8")
+    block = css.split("@media (max-width: 860px)", 1)[1].split("@media", 1)[0]
+    assert ".spotlight-grid, .picks-band, .foot-grid, .pair { grid-template-columns: 1fr; }" in block
+    assert ".venue-gallery-grid { grid-template-columns: 1fr 1fr; }" in block
+    assert ".spotlight-grid, .picks-band, .foot-grid, .pair, .venue-gallery-grid" not in css
+
+
+def test_browse_heading_says_venues_not_rooms(client):
+    home = client.get("/").text
+    assert "Venues on the calendar" in home
+    assert "Rooms on the calendar" not in home
+    templates = pathlib.Path(__file__).resolve().parents[1] / "templates"
+    for path in templates.glob("*.html"):
+        text = path.read_text(encoding="utf-8").lower()
+        assert "rooms on the calendar" not in text
+        assert "tracked room" not in text
+        assert "hill country rooms" not in text
+        assert "local rooms" not in text
+        assert "rooms worth the drive" not in text
+
+
 def test_acceptance_17_public_copy_avoids_ai_tells(client):
     pages = [client.get(f"/venues/{slug}").text for _name, slug, _intro in FIRST_WAVE]
     pages.append(client.get("/").text)

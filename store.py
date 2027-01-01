@@ -439,7 +439,7 @@ def resolve_event_request(slug: str):
                 return "redirect", "/event/" + current["slug"]
     redirect_to = (history.get("redirect_to") or "").strip()
     if redirect_to:
-        return "redirect", redirect_to
+        return "redirect", finalize_stored_redirect(history, redirect_to)
     if history.get("event_id"):
         current = event_by_id(history["event_id"])
         if current and current.get("status") in {"live", "ended"}:
@@ -449,6 +449,45 @@ def resolve_event_request(slug: str):
         if current and current.get("status") == "removed":
             return "redirect", venue_or_town_redirect_path(current)
     return "redirect", venue_or_town_redirect_path(history)
+
+
+def finalize_stored_redirect(history, redirect_to: str) -> str:
+    """Collapse town fallbacks onto a published venue page so the hop is final."""
+    target = (redirect_to or "").strip()
+    if not target or target.startswith("/event/") or target.startswith("/venues/"):
+        return target
+    venue = ""
+    if isinstance(history, dict):
+        venue = (history.get("venue") or "").strip()
+    href = venue_or_town_redirect_path({"venue": venue, "town": (history or {}).get("town") if isinstance(history, dict) else ""})
+    if href.startswith("/venues/"):
+        return href
+    if target.rstrip("/") == "/luckenbach":
+        try:
+            import venues
+            return venues.page_path("Luckenbach Texas") or target
+        except Exception:
+            return target
+    return target
+
+
+def rewrite_stored_venue_redirects() -> int:
+    """Point stored event fallbacks at the final venue URL in one hop."""
+    updated = 0
+    rows = db.query("SELECT * FROM slug_history WHERE redirect_to != ''")
+    for row in rows:
+        slug = (row.get("slug") or "").strip()
+        if slug.startswith("venue:"):
+            continue
+        current = (row.get("redirect_to") or "").strip()
+        final = finalize_stored_redirect(row, current)
+        if final and final != current:
+            db.execute(
+                "UPDATE slug_history SET redirect_to = ? WHERE slug = ?",
+                (final, slug),
+            )
+            updated += 1
+    return updated
 
 
 def venue_or_town_redirect_path(event_or_row) -> str:
@@ -976,7 +1015,7 @@ def backfill_issued_slugs(path=None):
                          act=excluded.act"""
                 ),
                 (
-                    slug, None, slug, town_redirect_path(item),
+                    slug, None, slug, venue_or_town_redirect_path(item),
                     item.get("venue") or "", catalog.town_for(item),
                     date, item.get("act") or "", stamp,
                 ),

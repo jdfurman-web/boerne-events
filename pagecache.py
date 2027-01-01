@@ -11,6 +11,7 @@ from email.utils import format_datetime, parsedate_to_datetime
 from urllib.parse import parse_qsl, urlencode
 
 HTML_CACHE_CONTROL = "public, max-age=120, stale-while-revalidate=600"
+REDIRECT_CACHE_CONTROL = "public, max-age=60, stale-while-revalidate=300"
 FEED_CACHE_CONTROL = "public, max-age=180, stale-while-revalidate=600"
 STATIC_CACHE_CONTROL = "public, max-age=86400, stale-while-revalidate=604800"
 PRIVATE_CACHE_CONTROL = "private, no-store"
@@ -137,6 +138,12 @@ def cache_control_for(path: str) -> str:
     if is_feed_path(path):
         return FEED_CACHE_CONTROL
     return HTML_CACHE_CONTROL
+
+
+def cache_control_for_status(path: str, status: int) -> str:
+    if status in {301, 302, 307, 308, 404}:
+        return REDIRECT_CACHE_CONTROL
+    return cache_control_for(path)
 
 
 def make_etag(body: bytes) -> str:
