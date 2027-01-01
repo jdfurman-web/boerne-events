@@ -271,6 +271,35 @@ def test_dobbs_filter_skips_food_nights_from_venue_sources():
     assert [row["act"] for row in rows] == ["Billy Snipes"]
 
 
+def test_dobbs_wing_filter_keeps_artist_names_and_drops_food_nights():
+    assert not scraper._dobbs_is_filler("Wings of Fire")
+    assert scraper._dobbs_is_filler("Wings Wednesday")
+    assert scraper._dobbs_is_filler("Wing Night")
+    assert scraper._dobbs_is_filler("Boneless Wings")
+    payload = {
+        "events": [
+            {
+                "title": "Wings of Fire at Salvador DOBBS",
+                "start_date": "2027-01-08 20:00:00",
+                "all_day": False,
+                "url": "https://theboernelife.com/events/wings-of-fire/",
+                "categories": [{"name": "Music"}],
+                "venue": {"id": 2257, "venue": "Salvador DOBBS"},
+            },
+            {
+                "title": "Wings Wednesday at Salvador DOBBS",
+                "start_date": "2027-01-07 18:00:00",
+                "all_day": False,
+                "url": "https://theboernelife.com/events/wings-wednesday/",
+                "categories": [{"name": "Food"}],
+                "venue": {"id": 2257, "venue": "Salvador DOBBS"},
+            },
+        ]
+    }
+    rows = scraper.parse_dobbs_tribe(payload, today=TODAY)
+    assert [row["act"] for row in rows] == ["Wings of Fire"]
+
+
 def test_barons_parser_reads_evening_start_when_range_crosses_midnight():
     html = """
     <html><body>

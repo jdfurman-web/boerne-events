@@ -351,7 +351,8 @@ DOBBS_FILLER_RE = re.compile(
     | \bcornhole(?:\s+tournaments?)?\b
     | \btaco\s+tuesday\b
     | \bpizza\s+night\b
-    | \bwings?(?:\s+wednesday)?\b
+    | \b(?:boneless\s+)?wings?\s+(?:night|wednesday|specials?)\b
+    | \bboneless\s+wings\b
     | \bcrawfish\b
     | \bbrunch\b
     | \bhappy\s+hour\b

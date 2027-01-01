@@ -552,7 +552,7 @@ def page_title(venue: str, *, year: int, page: int = 1, market: bool = False) ->
     return title
 
 
-def meta_description(venue: str, *, empty: bool = False) -> str:
+def meta_description(venue: str, *, empty: bool = False, page: int = 1) -> str:
     town = display_town(venue)
     if empty:
         place = store.venue_record(venue)
@@ -567,10 +567,13 @@ def meta_description(venue: str, *, empty: bool = False) -> str:
             "No shows are listed right now. Find directions and upcoming events at nearby Hill Country venues."
         )
     city = town or "the Texas Hill Country"
-    return (
+    text = (
         f"See the {venue} schedule for upcoming live music and events in {city}, TX. "
         "Find dates, show times, prices and this weekend's lineup."
     )
+    if page and page > 1:
+        return f"{text} Page {page}."
+    return text
 
 
 def h1_text(venue: str) -> str:

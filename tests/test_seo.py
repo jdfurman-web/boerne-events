@@ -474,6 +474,29 @@ def test_end_date_fallback_and_stored_end_time():
     stored = _event_ld(time="8pm", end_time="11pm")
     assert stored["endDate"].startswith(day + "T23:00:00")
 
+    inferred = _event_ld(time="6:30–10:30pm")
+    assert inferred["startDate"].startswith(day + "T18:30:00")
+    assert inferred["endDate"].startswith(day + "T22:30:00")
+
+
+def test_tba_and_all_day_start_dates_are_date_only(client):
+    day = catalog.today_ct().isoformat()
+    tba = _event_ld(time="TBA")
+    all_day = _event_ld(time="All day")
+    assert tba["startDate"] == day
+    assert all_day["startDate"] == day
+    assert "T" not in tba["startDate"]
+
+    _insert_event(slug="schema-tba-start", act="TBA Start Show", time="TBA")
+    _insert_event(slug="schema-all-day-start", act="All Day Start Show", time="All day")
+    tba_ld = _page_event_ld(client.get("/event/schema-tba-start").text)
+    all_day_ld = _page_event_ld(client.get("/event/schema-all-day-start").text)
+    assert tba_ld["startDate"] == day
+    assert all_day_ld["startDate"] == day
+    venue_html = client.get("/venues/gruene-hall").text
+    assert _venue_event_ld(venue_html, "TBA Start Show")["startDate"] == day
+    assert _venue_event_ld(venue_html, "All Day Start Show")["startDate"] == day
+
 
 def test_valid_from_uses_created_at_and_omits_when_missing():
     missing = _event_ld()
@@ -574,6 +597,7 @@ def test_schema_performer_uses_artist_index_and_hides_404_urls(client, tmp_path,
     performer = hidden_ld["performer"]
     assert performer["name"] == "Caleb Jolley"
     assert "url" not in performer
+    assert "sameAs" not in performer
     venue_hidden = _venue_event_ld(client.get("/venues/gruene-hall").text, "Caleb Jolley")
     assert venue_hidden["performer"]["name"] == "Caleb Jolley"
     assert "url" not in venue_hidden["performer"]
