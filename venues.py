@@ -423,8 +423,19 @@ def keep_tracking_params(query: str) -> str:
     return urlencode(kept)
 
 
+def strip_utm_query(query: str) -> str:
+    kept = []
+    for key, value in parse_qsl((query or "").lstrip("?"), keep_blank_values=False):
+        if key.lower().startswith("utm_"):
+            continue
+        if value:
+            kept.append((key, value))
+    return urlencode(kept)
+
+
 def with_tracking(path: str, query: str) -> str:
-    extra = keep_tracking_params(query)
+    """Keep non-tracking query params. Never copy utm_* onto a redirect Location."""
+    extra = strip_utm_query(query)
     if not extra:
         return path
     join = "&" if "?" in path else "?"

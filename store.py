@@ -931,6 +931,13 @@ def backfill_issued_slugs(path=None):
     inserted = 0
     redirected = 0
     stamp = now_iso()
+    # Warm the venue slug cache before the write transaction. A DB read from
+    # inside db.tx() would wait forever on the connection lock.
+    try:
+        import venues
+        venues.load_published_slugs()
+    except Exception:
+        pass
     with db.tx() as conn:
         for item in load_slug_backfill(path):
             slug = (item.get("slug") or "").strip()
@@ -1015,7 +1022,7 @@ def backfill_issued_slugs(path=None):
                          act=excluded.act"""
                 ),
                 (
-                    slug, None, slug, venue_or_town_redirect_path(item),
+                    slug, None, slug, town_redirect_path(item),
                     item.get("venue") or "", catalog.town_for(item),
                     date, item.get("act") or "", stamp,
                 ),

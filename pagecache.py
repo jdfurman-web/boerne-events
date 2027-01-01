@@ -106,6 +106,18 @@ def cache_key(path: str, query: str) -> str:
     return f"{path}?{normalized}" if normalized else path
 
 
+def full_query_cache_key(path: str, query: str) -> str:
+    """Cache key that keeps the full query string, used for redirects and 404s."""
+    path = path or "/"
+    kept = []
+    for key, value in parse_qsl((query or "").lstrip("?"), keep_blank_values=False):
+        if value:
+            kept.append((key, value))
+    kept.sort(key=lambda item: (item[0], item[1]))
+    normalized = urlencode(kept)
+    return f"{path}?{normalized}" if normalized else path
+
+
 def skip_path(path: str) -> bool:
     raw = path or "/"
     if raw in {"/health", "/healthz"}:

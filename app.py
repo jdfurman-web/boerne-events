@@ -576,8 +576,9 @@ async def _protect_and_cache(request: Request, call_next):
         and not path.startswith("/static/")
     )
     key = pagecache.cache_key(path, request.url.query)
+    redirect_key = pagecache.full_query_cache_key(path, request.url.query)
     if cacheable:
-        cached = pagecache.get(key)
+        cached = pagecache.get(redirect_key) or pagecache.get(key)
         if cached:
             headers = dict(cached["headers"])
             if pagecache.not_modified(request.headers, etag=cached["etag"], last_modified=cached["last_modified"]):
@@ -615,7 +616,8 @@ async def _protect_and_cache(request: Request, call_next):
         if status == 200 and pagecache.not_modified(request.headers, etag=etag, last_modified=last_modified):
             return Response(status_code=304, headers=headers)
         if cacheable:
-            pagecache.put(key, {
+            store_key = redirect_key if status in {301, 404} else key
+            pagecache.put(store_key, {
                 "body": body,
                 "status": status,
                 "headers": headers,

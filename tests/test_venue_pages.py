@@ -657,6 +657,51 @@ def test_alias_and_unknown_venue_hits_do_not_write(client, monkeypatch):
     assert writes == []
 
 
+def test_startup_backfill_completes_on_populated_db(tmp_path, monkeypatch):
+    import threading
+
+    db_path = tmp_path / "backfill.db"
+    monkeypatch.setenv("HCB_SQLITE", str(db_path))
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    db.SQLITE_PATH = db_path
+    db.reset_connections()
+    db.init_db()
+    store.seed_if_empty()
+    db.execute("DELETE FROM meta WHERE key = ?", ("slug_backfill_done",))
+    venues.reset_slug_cache()
+
+    finished = []
+    errors = []
+
+    def run():
+        try:
+            store.seed_if_empty()
+            finished.append(True)
+        except Exception as exc:
+            errors.append(exc)
+
+    thread = threading.Thread(target=run)
+    thread.start()
+    thread.join(8)
+    db.reset_connections()
+    assert not thread.is_alive(), "startup backfill deadlocked"
+    assert errors == []
+    assert finished == [True]
+
+
+def test_cached_redirect_does_not_leak_utm_query(client, monkeypatch):
+    monkeypatch.setenv("HCB_PAGE_CACHE", "1")
+    pagecache.invalidate()
+    tracked = client.get("/venues/luckenbach?utm_source=facebook", follow_redirects=False)
+    assert tracked.status_code == 301
+    assert tracked.headers["location"].split("?")[0] == "/venues/luckenbach-texas"
+    assert "utm_source" not in tracked.headers["location"]
+    plain = client.get("/venues/luckenbach", follow_redirects=False)
+    assert plain.status_code == 301
+    assert plain.headers["location"] == "/venues/luckenbach-texas"
+    assert "utm_source" not in plain.headers["location"]
+
+
 def test_cached_alias_redirect_and_unknown_404(client, monkeypatch):
     monkeypatch.setenv("HCB_PAGE_CACHE", "1")
     pagecache.invalidate()
@@ -717,6 +762,16 @@ def test_browse_heading_says_venues_not_rooms(client):
         assert "hill country rooms" not in text
         assert "local rooms" not in text
         assert "rooms worth the drive" not in text
+    llms = client.get("/llms.txt").text.lower()
+    assert "tracked hill country rooms" not in llms
+    assert "tracked hill country venues" in llms
+    for town in seo.LANDING_TOWNS:
+        blob = f"{town['description']} {town['intro']}".lower()
+        assert "front street rooms" not in blob
+        assert "songwriter rooms" not in blob
+        assert "flagship room" not in blob
+        assert "those rooms" not in blob
+        assert "two rooms" not in blob
 
 
 def test_acceptance_17_public_copy_avoids_ai_tells(client):

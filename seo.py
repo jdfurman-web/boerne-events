@@ -67,7 +67,7 @@ LANDING_TOWNS = [
         "title": "Comfort TX Live Music, Wine & Events | Hill Country Beat",
         "description": (
             "Comfort, Texas live music, wine, and events at Singing Water Vineyards, "
-            "Bending Branch Winery, 8th Street Market, and Front Street rooms nearby."
+            "Bending Branch Winery, 8th Street Market, and Front Street venues nearby."
         ),
         "h1": "Comfort live music, wine, and events",
         "intro": (
@@ -107,7 +107,7 @@ LANDING_TOWNS = [
         ),
         "h1": "Fredericksburg live music and events",
         "intro": (
-            "Fredericksburg keeps a Main Street calendar of songwriter rooms, dance halls, "
+            "Fredericksburg keeps a Main Street calendar of songwriter stages, dance halls, "
             "and brewery sets. Hondo's on Main, Crossroads Saloon, Rockbox Theater, "
             "Altstadt Brewery, Hill Top Cafe, and Albert Dance Hall near town fill the "
             "local listings. Check tonight, this weekend, or free shows before you drive "
@@ -127,7 +127,7 @@ LANDING_TOWNS = [
         "h1": "Gruene live music and events",
         "intro": (
             "Gruene is the historic dance-hall district on the Guadalupe, with Gruene Hall as "
-            "the flagship room for Texas country, Americana, and touring acts. This page lists "
+            "the flagship stage for Texas country, Americana, and touring acts. This page lists "
             "Gruene and New Braunfels shows together, including Krause's Cafe, Brauntex Theatre, "
             "and Whitewater Amphitheater. Filter by weekend, free admission, or live music."
         ),
@@ -145,7 +145,7 @@ LANDING_TOWNS = [
         "intro": (
             "New Braunfels pairs river-town nights with a deep live-music bench, from Krause's "
             "Cafe and Brauntex Theatre downtown to Whitewater Amphitheater and Gruene Hall. "
-            "This calendar gathers those rooms in one New Braunfels view, with the same Gruene "
+            "This calendar gathers those stages in one New Braunfels view, with the same Gruene "
             "listings under a distinct local heading. Search artists or jump to this weekend."
         ),
     },
@@ -196,7 +196,7 @@ LANDING_TOWNS = [
         ),
         "h1": "North San Antonio live music and events",
         "intro": (
-            "North San Antonio coverage focuses on The Pearl and Sam's Burger Joint, two rooms "
+            "North San Antonio coverage focuses on The Pearl and Sam's Burger Joint, two venues "
             "that pull Hill Country crowds in for markets, touring acts, and weeknight music. "
             "This page keeps those listings separate from Boerne and Helotes while staying on "
             "the same daily calendar. Filter free shows, live music, or this weekend."
@@ -619,7 +619,7 @@ Hill Country Beat is a local Texas Hill Country events calendar. Listings come f
 ## Primary sources
 
 - [Upcoming events JSON]({base}/events.json): Machine-readable upcoming events feed
-- [Venue directory]({base}/venues): Tracked Hill Country rooms, markets, and stages
+- [Venue directory]({base}/venues): Tracked Hill Country venues, markets, and stages
 - [Artist directory]({base}/artists): Local artists and headliners with upcoming shows
 - [Submit a Hill Country event]({base}/submit): Community desk for editorial review
 - [Thursday Picks newsletter]({base}/subscribe): Weekly Hill Country picks signup
