@@ -252,19 +252,28 @@ def event_match_text(event: dict) -> str:
     return " ".join(parts)
 
 
-TRIBUTE_PHRASES = (
-    "celebrating the music of",
-    "tribute to",
-    "a tribute",
-    "songs of",
-    "music of",
-    "salute to",
+HONORED_AFTER_RE = re.compile(
+    r"\b(?:celebrating the music of|tribute to|salute to|songs of|music of)\b"
 )
+TRIBUTE_WORD_RE = re.compile(r"\btribute\b")
 
 
-def is_tribute_title(title: str) -> bool:
-    haystack = f" {normalize(title)} "
-    return any(f" {phrase} " in haystack for phrase in TRIBUTE_PHRASES)
+def honored_spans(title: str) -> list[tuple[int, int]]:
+    """Spans of a normalized title that name the honored artist, not the performer."""
+    haystack = normalize(title)
+    spans = []
+    for match in HONORED_AFTER_RE.finditer(haystack):
+        spans.append((match.end(), len(haystack)))
+    for match in TRIBUTE_WORD_RE.finditer(haystack):
+        rest = haystack[match.end():].lstrip()
+        if rest == "to" or rest.startswith("to "):
+            continue
+        spans.append((0, match.start()))
+    return spans
+
+
+def _position_is_honored(pos: int, spans: list[tuple[int, int]]) -> bool:
+    return any(start <= pos < end for start, end in spans)
 
 
 def match_title(title: str) -> list[dict]:
@@ -274,9 +283,10 @@ def match_title(title: str) -> list[dict]:
     if cached is not None:
         return list(cached)
     haystack = normalize(title)
-    if not haystack or is_tribute_title(title):
+    if not haystack:
         _match_memo[memo_key] = []
         return []
+    honored = honored_spans(title)
     hits = []
     for index, artist in enumerate(all_artists()):
         matched = False
@@ -305,6 +315,8 @@ def match_title(title: str) -> list[dict]:
             if found_name:
                 name_pos = found_name.start()
         order = name_pos if name_pos is not None else (alias_pos if alias_pos is not None else 0)
+        if _position_is_honored(order, honored):
+            continue
         hits.append((order, index, artist))
     hits.sort(key=lambda item: (item[0], item[1]))
     matched = []

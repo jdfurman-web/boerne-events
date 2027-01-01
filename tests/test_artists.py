@@ -73,9 +73,17 @@ def test_tribute_titles_do_not_attach_the_honored_artist():
         "Music of Walt Wilkins",
         "Salute to Walt Wilkins",
         "Celebrating the Music of Walt Wilkins",
+        "Walt Wilkins Tribute",
     ):
         assert artists.match_title(title) == [], title
         assert artists.match_event({"act": title}) == [], title
+    played = artists.match_title("Walt Wilkins plays songs of Townes Van Zandt")
+    assert [artist["name"] for artist in played] == ["Walt Wilkins"]
+    assert all(artist["name"] != "Townes Van Zandt" for artist in played)
+    performed = artists.match_event({"act": "Walt Wilkins performs songs of Townes Van Zandt"})
+    assert [artist["name"] for artist in performed] == ["Walt Wilkins"]
+    sung = artists.match_title("Walt Wilkins sings songs of Townes Van Zandt")
+    assert [artist["name"] for artist in sung] == ["Walt Wilkins"]
 
 
 def test_multi_artist_titles_keep_title_order_and_dedupe():

@@ -353,6 +353,8 @@ DOBBS_FILLER_RE = re.compile(
     | \bpizza\s+night\b
     | \b(?:boneless\s+)?wings?\s+(?:night|wednesday|specials?)\b
     | \bboneless\s+wings\b
+    | \$\s*\d+(?:\.\d{1,2})?\s+(?:boneless\s+)?(?:wings?|burgers?|tacos?|pizzas?|nachos?|sliders?)\b
+    | \b\d+\s+for\s+\$?\d+\b
     | \bcrawfish\b
     | \bbrunch\b
     | \bhappy\s+hour\b
@@ -4659,25 +4661,22 @@ def _barons_act(label):
     return unescape(text).strip(" ./")
 
 
+def _format_parsed_clock(parsed):
+    hour, minute = parsed
+    suffix = "am" if hour < 12 else "pm"
+    display = hour % 12 or 12
+    if minute:
+        return "%d:%02d%s" % (display, minute, suffix)
+    return "%d%s" % (display, suffix)
+
+
 def _barons_time(label):
     text = label or ""
     range_match = BARONS_RANGE_RE.search(text)
     if range_match:
-        hour = int(range_match.group(1))
-        minute = int(range_match.group(2) or 0)
-        start_suffix = (range_match.group(3) or "").lower()
-        end_hour = int(range_match.group(4))
-        end_suffix = (range_match.group(6) or "").lower()
-        suffix = start_suffix or end_suffix
-        # "11 - 2pm" starts in the morning and ends after noon.
-        if not start_suffix and end_suffix == "pm" and hour > end_hour:
-            suffix = "am"
-        # "9 - 1am" starts in the evening and ends after midnight.
-        elif not start_suffix and end_suffix == "am" and hour > end_hour:
-            suffix = "pm"
-        if suffix:
-            stamp = "%d:%02d%s" % (hour, minute, suffix) if minute else "%d%s" % (hour, suffix)
-            return _clock_label(stamp)
+        parsed = catalog.parse_event_time(range_match.group(0))
+        if parsed is not None:
+            return _format_parsed_clock(parsed)
     match = BARONS_TIME_RE.search(text)
     if match:
         return _clock_label(match.group(1))
