@@ -45,6 +45,11 @@ def expire_if_chicago_date_changed() -> None:
         _chicago_date = today
     if previous and previous != today:
         invalidate()
+        try:
+            import venues
+            venues.sync_page_state()
+        except Exception:
+            pass
 
 
 def cache_enabled() -> bool:

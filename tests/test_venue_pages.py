@@ -164,7 +164,8 @@ def test_acceptance_3_luckenbach_merged_and_towns_link_venues(client):
     assert redirected.headers["location"].split("?")[0] == "/venues/luckenbach-texas"
     paged = client.get("/luckenbach?page=2", follow_redirects=False)
     assert paged.status_code == 301
-    assert paged.headers["location"].split("?")[0] == "/venues/luckenbach-texas/page/2"
+    expected_page = venues.redirect_search_path("Luckenbach Texas", page=2)
+    assert paged.headers["location"].split("?")[0] == expected_page
     sitemap = client.get("/sitemap.xml").text
     assert "/luckenbach</loc>" not in sitemap
     gruene = client.get("/gruene")
@@ -856,12 +857,17 @@ def test_page_state_schema_runs_once_per_process(client, monkeypatch):
     assert len(calls) == 1
 
 
-def test_sitemap_lastmod_rolls_with_chicago_day(client, monkeypatch):
-    venues.sync_page_state()
-    db.execute("UPDATE venue_page_state SET lastmod = ?", ("2026-12-31",))
-    xml = client.get("/sitemap.xml").text
-    stamp = re.search(r"/venues/gruene-hall</loc><lastmod>([^<]+)</lastmod>", xml).group(1)
-    assert stamp == catalog.today_ct().isoformat()
+def test_sitemap_lastmod_rolls_when_weekend_block_shifts(client, monkeypatch):
+    friday = dt.date(2027, 1, 1)
+    monday = dt.date(2027, 1, 4)
+    monkeypatch.setattr(catalog, "today_ct", lambda: friday)
+    db.execute("DELETE FROM events WHERE venue = ?", ("Gruene Hall",))
+    _insert_event(slug="weekend-shift-show", act="Weekend Shift Show", date="2027-01-02")
+    venues.sync_page_state(today=friday)
+    db.execute("UPDATE venue_page_state SET lastmod = ? WHERE slug = ?", ("2027-01-01", "gruene-hall"))
+    monkeypatch.setattr(catalog, "today_ct", lambda: monday)
+    venues.sync_page_state(today=monday)
+    assert venues.page_lastmod("gruene-hall") == "2027-01-04"
 
 
 def test_sitemap_logs_venue_row_failures(client, monkeypatch, caplog):
@@ -873,6 +879,102 @@ def test_sitemap_logs_venue_row_failures(client, monkeypatch, caplog):
         response = client.get("/sitemap.xml")
     assert response.status_code == 200
     assert "venue sitemap rows failed" in caplog.text
+
+
+def test_cached_home_redirect_does_not_poison_plain_paths(client, monkeypatch):
+    monkeypatch.setenv("HCB_PAGE_CACHE", "1")
+    pagecache.invalidate()
+    home = client.get("/")
+    assert home.status_code == 200
+    redirected = client.get("/?q=Gruene%20Hall", follow_redirects=False)
+    assert redirected.status_code == 301
+    again = client.get("/")
+    assert again.status_code == 200
+    assert "Gruene Hall Schedule" not in again.text
+
+    pagecache.invalidate()
+    query_first = client.get("/?q=Gruene%20Hall", follow_redirects=False)
+    assert query_first.status_code == 301
+    plain = client.get("/")
+    assert plain.status_code == 200
+
+    pagecache.invalidate()
+    page2 = client.get("/upcoming/page/2")
+    if page2.status_code == 200:
+        queried = client.get("/upcoming/page/2?q=Gruene%20Hall", follow_redirects=False)
+        assert queried.status_code == 301
+        plain2 = client.get("/upcoming/page/2")
+        assert plain2.status_code == 200
+        pagecache.invalidate()
+        queried_first = client.get("/upcoming/page/2?q=Gruene%20Hall", follow_redirects=False)
+        assert queried_first.status_code == 301
+        plain_after = client.get("/upcoming/page/2")
+        assert plain_after.status_code == 200
+
+
+def test_event_redirect_carries_current_utm_on_first_and_repeat(client, monkeypatch):
+    monkeypatch.setenv("HCB_PAGE_CACHE", "1")
+    pagecache.invalidate()
+    store.record_slug(
+        "old-utm-event",
+        redirect_to="/venues/gruene-hall",
+        venue="Gruene Hall",
+        town="Gruene",
+        act="Old UTM Event",
+    )
+    first = client.get("/event/old-utm-event?utm_source=facebook", follow_redirects=False)
+    assert first.status_code == 301
+    assert first.headers["location"] == "/venues/gruene-hall?utm_source=facebook"
+    repeat = client.get("/event/old-utm-event?utm_source=facebook", follow_redirects=False)
+    assert repeat.status_code == 301
+    assert repeat.headers["location"] == "/venues/gruene-hall?utm_source=facebook"
+    plain = client.get("/event/old-utm-event", follow_redirects=False)
+    assert plain.headers["location"] == "/venues/gruene-hall"
+    other = client.get("/event/old-utm-event?utm_source=newsletter", follow_redirects=False)
+    assert other.headers["location"] == "/venues/gruene-hall?utm_source=newsletter"
+
+
+def test_luckenbach_page_99_clamps(client):
+    today = catalog.today_ct()
+    db.execute("DELETE FROM events WHERE venue = ?", ("Luckenbach Texas",))
+    for index in range(65):
+        _insert_event(
+            slug=f"clamp-luck-{index:02d}",
+            act=f"Luck Clamp {index:02d}",
+            venue="Luckenbach Texas",
+            area="Luckenbach",
+            group_name="Luckenbach",
+            date=(today + dt.timedelta(days=index // 3)).isoformat(),
+        )
+    town = client.get("/luckenbach?page=99", follow_redirects=False)
+    assert town.status_code == 301
+    assert town.headers["location"] == "/venues/luckenbach-texas/page/2"
+    alias = client.get("/venues/luckenbach?page=99", follow_redirects=False)
+    assert alias.status_code == 301
+    assert alias.headers["location"] == "/venues/luckenbach-texas/page/2"
+
+
+def test_lastmod_does_not_bump_when_weekend_block_is_unchanged(client, monkeypatch):
+    venues.sync_page_state()
+    before = venues.page_lastmod("gruene-hall")
+    db.execute("UPDATE venue_page_state SET lastmod = ? WHERE slug = ?", ("2026-12-30", "gruene-hall"))
+    venues.sync_page_state()
+    assert venues.page_lastmod("gruene-hall") == "2026-12-30"
+    assert before
+
+
+def test_sitemap_does_not_resync_venue_state(client, monkeypatch):
+    calls = []
+    original = venues.sync_page_state
+
+    def wrapped(*args, **kwargs):
+        calls.append(1)
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(venues, "sync_page_state", wrapped)
+    response = client.get("/sitemap.xml")
+    assert response.status_code == 200
+    assert calls == []
 
 
 def test_refresh_syncs_venue_pages_once(client, monkeypatch):

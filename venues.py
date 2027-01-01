@@ -780,7 +780,11 @@ def content_payload(venue: str, today=None) -> dict:
     upcoming = upcoming_for_venue(venue, today)
     past = past_for_venue(venue, today)
     return {
-        "today": today.isoformat(),
+        "weekend": [
+            event.get("slug") or ""
+            for event in weekend_events(upcoming, today)
+        ],
+        "weekend_range": weekend_range_label(today),
         "venue": venue,
         "slug": slug_for(venue),
         "address": place.get("address") or "",
@@ -859,12 +863,6 @@ def sync_page_state(today=None, *, launch: bool = False) -> bool:
             db.execute(
                 "UPDATE venue_page_state SET venue = ?, content_hash = ?, lastmod = ? WHERE slug = ?",
                 (venue, digest, stamp if not launch else today.isoformat(), slug),
-            )
-            changed = True
-        elif (row.get("lastmod") or "") < today.isoformat() and not launch:
-            db.execute(
-                "UPDATE venue_page_state SET lastmod = ? WHERE slug = ?",
-                (today.isoformat(), slug),
             )
             changed = True
     try:

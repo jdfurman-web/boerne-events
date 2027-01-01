@@ -576,9 +576,8 @@ async def _protect_and_cache(request: Request, call_next):
         and not path.startswith("/static/")
     )
     key = pagecache.cache_key(path, request.url.query)
-    redirect_key = pagecache.full_query_cache_key(path, request.url.query)
     if cacheable:
-        cached = pagecache.get(redirect_key) or pagecache.get(key)
+        cached = pagecache.get(key)
         if cached:
             headers = dict(cached["headers"])
             if int(cached.get("status") or 0) == 301:
@@ -619,13 +618,12 @@ async def _protect_and_cache(request: Request, call_next):
         if status == 200 and pagecache.not_modified(request.headers, etag=etag, last_modified=last_modified):
             return Response(status_code=304, headers=headers)
         if cacheable:
-            store_key = key if status == 200 else path
             stored_headers = dict(headers)
             redirect_path = ""
             if status == 301:
                 redirect_path = (stored_headers.get("location") or "").split("?")[0]
                 stored_headers["location"] = redirect_path
-            pagecache.put(store_key, {
+            pagecache.put(key, {
                 "body": body,
                 "status": status,
                 "headers": stored_headers,
@@ -731,10 +729,11 @@ def events_json(request: Request):
     return JSONResponse(payload)
 
 
-def _event_slug_or_redirect(slug: str):
+def _event_slug_or_redirect(slug: str, request: Request | None = None):
     kind, payload = store.resolve_event_request(slug)
     if kind == "redirect":
-        return RedirectResponse(payload, status_code=301)
+        query = request.url.query if request is not None else ""
+        return RedirectResponse(venues.with_tracking(payload, query), status_code=301)
     if kind != "page" or not payload:
         return None
     return payload
@@ -742,11 +741,12 @@ def _event_slug_or_redirect(slug: str):
 
 @app.get("/event/{slug}.ics")
 def event_ics(request: Request, slug: str):
-    resolved = _event_slug_or_redirect(slug)
+    resolved = _event_slug_or_redirect(slug, request)
     if isinstance(resolved, RedirectResponse):
         target = resolved.headers.get("location") or ""
-        if target.startswith("/event/"):
-            return RedirectResponse(target.rstrip("/") + ".ics", status_code=301)
+        path_only = target.split("?")[0]
+        if path_only.startswith("/event/"):
+            return RedirectResponse(venues.with_tracking(path_only.rstrip("/") + ".ics", request.url.query), status_code=301)
         return resolved
     event = resolved
     if not event:
@@ -762,7 +762,7 @@ def event_ics(request: Request, slug: str):
 
 @app.get("/event/{slug}", response_class=HTMLResponse)
 def event_page(request: Request, slug: str):
-    resolved = _event_slug_or_redirect(slug)
+    resolved = _event_slug_or_redirect(slug, request)
     if isinstance(resolved, RedirectResponse):
         return resolved
     event = resolved
@@ -823,7 +823,7 @@ def town_page(request: Request, when: str = "", q: str = "", page: int = 1):
     venue_name = venues.TOWN_VENUE_REDIRECTS.get(slug)
     filtered = bool(when or q)
     if venue_name and venues.is_published(venue_name) and not filtered:
-        target = venues.page_path(venue_name, page=page if page and page > 1 else 1)
+        target = venues.redirect_search_path(venue_name, page=page if page and page > 1 else 1)
         recorded = venues.lookup_recorded_redirect(venues._history_key("town", slug))
         if recorded and (not page or page <= 1):
             target = recorded
@@ -1104,7 +1104,17 @@ def venue_page_number(request: Request, slug: str, page: str):
 def venue_page(request: Request, slug: str):
     kind, payload = venues.resolve_slug(slug)
     if kind == "redirect":
-        return RedirectResponse(venues.with_tracking(payload, request.url.query), status_code=301)
+        page_raw = request.query_params.get("page") or "1"
+        target = payload
+        try:
+            page_num = int(page_raw)
+        except (TypeError, ValueError):
+            page_num = 1
+        if page_num > 1:
+            venue = venues.known_venue_for_slug(payload.rsplit("/", 1)[-1])
+            if venue:
+                target = venues.redirect_search_path(venue, page=page_num)
+        return RedirectResponse(venues.with_tracking(target, request.url.query), status_code=301)
     if kind != "page":
         return _venue_not_found(request)
     return _render_venue_page(request, payload, page=1)
@@ -1418,7 +1428,6 @@ def sitemap(request: Request):
     parts = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     directory_lastmod = lastmod
     try:
-        venues.sync_page_state()
         venue_rows = venues.published_sitemap_rows()
         if venue_rows:
             directory_lastmod = max(row["lastmod"] for row in venue_rows)
