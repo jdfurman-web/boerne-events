@@ -464,3 +464,14 @@ def test_spotlight_tie_breaks_by_soonest_date_not_act_length():
     slugs = [event["slug"] for event in picks]
     assert slugs[0] == "short-sooner"
     assert catalog._spotlight_score(upcoming[0]) == catalog._spotlight_score(upcoming[1])
+
+
+def test_time_ranges_use_the_start_clock_and_infer_ampm():
+    assert catalog.parse_event_time("6:30–10:30pm") == (18, 30)
+    assert catalog.parse_event_time("6:30-10:30pm") == (18, 30)
+    assert catalog.parse_event_time("6:30 to 10:30pm") == (18, 30)
+    assert catalog.parse_event_time("11–2pm") == (11, 0)
+    assert catalog.parse_event_time("9–1am") == (21, 0)
+    assert catalog.parse_event_time("6:30pm–10:30pm") == (18, 30)
+    assert catalog.parse_event_end_time("6:30–10:30pm") == (22, 30)
+    assert catalog.parse_event_time("Doors 7pm / 8pm") == (20, 0)

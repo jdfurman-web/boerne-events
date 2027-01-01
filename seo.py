@@ -330,7 +330,9 @@ def chicago_clock_iso(event: dict, parsed_time) -> str:
         day = dt.date.fromisoformat(date_s)
     except ValueError:
         return date_s
-    hour, minute = parsed_time if parsed_time else (0, 0)
+    if not parsed_time:
+        return date_s
+    hour, minute = parsed_time
     local = dt.datetime(day.year, day.month, day.day, hour, minute, tzinfo=CT)
     return local.isoformat(timespec="seconds")
 

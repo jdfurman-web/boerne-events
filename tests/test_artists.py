@@ -63,6 +63,21 @@ def test_two_ton_tuesday_matches_two_tons_of_steel():
     assert [artist["name"] for artist in matched] == ["Two Tons of Steel"]
 
 
+def test_tribute_titles_do_not_attach_the_honored_artist():
+    assert [artist["name"] for artist in artists.match_title("Walt Wilkins")] == ["Walt Wilkins"]
+    assert artists.match_event({"act": "Walt Wilkins"})[0]["name"] == "Walt Wilkins"
+    for title in (
+        "Tribute to Walt Wilkins",
+        "A Tribute to Walt Wilkins",
+        "Songs of Walt Wilkins",
+        "Music of Walt Wilkins",
+        "Salute to Walt Wilkins",
+        "Celebrating the Music of Walt Wilkins",
+    ):
+        assert artists.match_title(title) == [], title
+        assert artists.match_event({"act": title}) == [], title
+
+
 def test_multi_artist_titles_keep_title_order_and_dedupe():
     nye = artists.match_title("New Year’s Eve with Johnny Nicholas & the Cool Drivers and Joel Savoy")
     assert [artist["name"] for artist in nye] == [
@@ -118,6 +133,13 @@ def test_null_links_are_skipped():
     assert performer["sameAs"] == [pecos["facebook"], pecos["spotify"]]
     assert None not in performer["sameAs"]
     assert "" not in performer["sameAs"]
+
+    hidden = dict(pecos)
+    hidden["visible"] = False
+    hidden_performer = artists.performer_jsonld([hidden], base_url="https://hillcountrybeat.com")
+    assert hidden_performer["name"] == pecos["name"]
+    assert "url" not in hidden_performer
+    assert "sameAs" not in hidden_performer
 
 
 def test_missing_and_empty_artists_file(tmp_path, monkeypatch):

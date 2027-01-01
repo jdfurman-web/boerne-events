@@ -998,7 +998,7 @@ def _render_venue_page(request: Request, venue: str, page: int = 1):
     canonical = venues.canonical_url(base, venue, page=page)
     year = venues.schedule_year(upcoming, today)
     title = venues.page_title(venue, year=year, page=page, market=venue in venues.MARKET_TITLE_VENUES)
-    description = venues.meta_description(venue, empty=empty)
+    description = venues.meta_description(venue, empty=empty, page=page)
     breadcrumbs = venues.breadcrumb_items(venue, base)
     jsonld = venues.venue_page_jsonld(
         venue,

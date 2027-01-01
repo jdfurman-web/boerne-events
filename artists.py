@@ -252,6 +252,21 @@ def event_match_text(event: dict) -> str:
     return " ".join(parts)
 
 
+TRIBUTE_PHRASES = (
+    "celebrating the music of",
+    "tribute to",
+    "a tribute",
+    "songs of",
+    "music of",
+    "salute to",
+)
+
+
+def is_tribute_title(title: str) -> bool:
+    haystack = f" {normalize(title)} "
+    return any(f" {phrase} " in haystack for phrase in TRIBUTE_PHRASES)
+
+
 def match_title(title: str) -> list[dict]:
     """Return directory artists named in a title, in title order, deduped."""
     memo_key = str(title or "")
@@ -259,7 +274,7 @@ def match_title(title: str) -> list[dict]:
     if cached is not None:
         return list(cached)
     haystack = normalize(title)
-    if not haystack:
+    if not haystack or is_tribute_title(title):
         _match_memo[memo_key] = []
         return []
     hits = []
@@ -365,15 +380,15 @@ def performer_jsonld(matched, *, base_url: str = "") -> dict | list | None:
         if slug and visible:
             path = f"/artists/{slug}"
             item["url"] = f"{base}{path}" if base else path
-        same_as = []
-        website = (artist.get("website") or "").strip()
-        if website:
-            same_as.append(website)
-        for url in artist.get("same_as") or []:
-            if url and url not in same_as:
-                same_as.append(url)
-        if same_as:
-            item["sameAs"] = same_as
+            same_as = []
+            website = (artist.get("website") or "").strip()
+            if website:
+                same_as.append(website)
+            for url in artist.get("same_as") or []:
+                if url and url not in same_as:
+                    same_as.append(url)
+            if same_as:
+                item["sameAs"] = same_as
         items.append(item)
     if not items:
         return None

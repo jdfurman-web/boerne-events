@@ -379,6 +379,62 @@ def filter_events(events, *, when="", town="", q="", today=None):
     return out
 
 
+TIME_RANGE_RE = re.compile(
+    r"(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)\s*(?:–|—|-|to)\s*(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)",
+    re.I,
+)
+CLOCK_PARTS_RE = re.compile(
+    r"^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$",
+    re.I,
+)
+
+
+def _clock_parts(text: str):
+    match = CLOCK_PARTS_RE.fullmatch((text or "").strip().lower())
+    if not match:
+        return None
+    hour = int(match.group(1))
+    minute = int(match.group(2) or 0)
+    if hour > 23 or minute > 59:
+        return None
+    return hour, minute, (match.group(3) or "")
+
+
+def _clock_to_24(hour: int, minute: int, ampm: str):
+    if ampm == "pm" and hour != 12:
+        hour += 12
+    elif ampm == "am" and hour == 12:
+        hour = 0
+    elif not ampm and hour > 23:
+        return None
+    if hour > 23:
+        return None
+    return hour, minute
+
+
+def _parse_range_start(start_s: str, end_s: str):
+    start = _clock_parts(start_s)
+    if start is None:
+        return None
+    hour, minute, ampm = start
+    if ampm:
+        return _clock_to_24(hour, minute, ampm)
+    end = _clock_parts(end_s)
+    if end is None or not end[2]:
+        if start_s.strip() and ":" in start_s:
+            return hour, minute
+        return None
+    end_hour, end_minute, end_ampm = end
+    candidate = _clock_to_24(hour, minute, end_ampm)
+    end_clock = _clock_to_24(end_hour, end_minute, end_ampm)
+    if candidate is None or end_clock is None:
+        return None
+    if candidate > end_clock:
+        flipped = "am" if end_ampm == "pm" else "pm"
+        return _clock_to_24(hour, minute, flipped)
+    return candidate
+
+
 def parse_event_time(time_s: str):
     raw = (time_s or "").strip().lower()
     if not raw or raw == "all day":
@@ -387,6 +443,11 @@ def parse_event_time(time_s: str):
     if "/" in raw:
         raw = raw.split("/")[-1].strip()
     raw = raw.replace("doors", "").strip()
+    ranged = TIME_RANGE_RE.search(raw)
+    if ranged:
+        parsed = _parse_range_start(ranged.group(1), ranged.group(2))
+        if parsed is not None:
+            return parsed
     m = re.search(r"(\d{1,2})(?::(\d{2}))?\s*(am|pm)", raw)
     if not m:
         m = re.search(r"(\d{1,2}):(\d{2})", raw)
@@ -402,12 +463,6 @@ def parse_event_time(time_s: str):
     if ampm == "am" and hour == 12:
         hour = 0
     return hour, minute
-
-
-TIME_RANGE_RE = re.compile(
-    r"(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)\s*(?:–|—|-|to)\s*(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)",
-    re.I,
-)
 
 
 def parse_event_end_time(time_s: str):

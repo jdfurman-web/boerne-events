@@ -301,6 +301,12 @@ def test_acceptance_7_pagination_covers_every_event_once(client):
         assert " | Page 2" in title
         assert title.index("Schedule") < title.index("Page 2")
         assert title.index("Page 2") < title.index("Hill Country Beat")
+        page1_description = _meta(first.text, name="description")
+        page2_description = _meta(second.text, name="description")
+        assert page2_description != page1_description
+        assert "Page 2" in page2_description
+        assert _meta(second.text, prop="og:description") == page2_description
+        assert "Page 2" not in page1_description
         assert f"{venue} Schedule and Upcoming Shows" in second.text
         found = []
         for page in (first.text, second.text):
