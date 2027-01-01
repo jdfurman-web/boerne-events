@@ -84,6 +84,11 @@ def test_keyword_titles_and_meta_descriptions(client):
         "/submit": (seo.SUBMIT_TITLE, seo.SUBMIT_DESCRIPTION),
     }
     for slug in TOWN_SLUGS:
+        if slug == "luckenbach":
+            redirected = client.get("/luckenbach", follow_redirects=False)
+            assert redirected.status_code == 301
+            assert redirected.headers["location"].startswith("/venues/luckenbach-texas")
+            continue
         page = seo.town_page(slug)
         pages[f"/{slug}"] = (page["title"], page["description"])
 
@@ -99,6 +104,11 @@ def test_keyword_titles_and_meta_descriptions(client):
             assert description == (
                 "Live country music, honky-tonks, and weekend events in Bandera, TX — including "
                 "11th Street Cowboy Bar and Flying L Ranch."
+            )
+        elif path == "/gruene":
+            assert description == (
+                "Live music and events in Gruene and nearby New Braunfels, with dance-hall nights, "
+                "weekend listings and venues updated daily."
             )
         else:
             assert 130 <= len(description) <= 165, (path, len(description))
@@ -124,7 +134,15 @@ def test_town_landing_pages_filter_and_copy(client):
     descriptions = set()
     for slug in TOWN_SLUGS:
         page = seo.town_page(slug)
-        response = client.get(f"/{slug}")
+        response = client.get(f"/{slug}", follow_redirects=(slug == "luckenbach"))
+        if slug == "luckenbach":
+            assert response.status_code == 200
+            assert "Luckenbach Texas Schedule" in response.text
+            weekend = client.get("/luckenbach?when=weekend", follow_redirects=False)
+            assert weekend.status_code == 200
+            assert 'name="robots" content="noindex,follow"' in weekend.text
+            assert 'href="/venues/luckenbach-texas"' in weekend.text
+            continue
         assert response.status_code == 200
         html = response.text
         titles.add(page["title"])
@@ -149,9 +167,9 @@ def test_town_landing_pages_filter_and_copy(client):
         assert search.status_code == 200
         music = client.get(f"/{slug}?when=music")
         assert music.status_code == 200
-    assert len(titles) == 9
-    assert len(headings) == 9
-    assert len(descriptions) == 9
+    assert len(titles) == 8
+    assert len(headings) == 8
+    assert len(descriptions) == 8
 
     gruene_events = catalog.filter_events(store.upcoming_events(), town="gruene")
     nb_events = catalog.filter_events(store.upcoming_events(), town="new-braunfels")
@@ -167,7 +185,8 @@ def test_town_landing_pages_filter_and_copy(client):
         assert boerne[0]["act"] in compat.text
     home = client.get("/").text
     for slug in TOWN_SLUGS:
-        assert f'href="/{slug}' in home
+        href = "/venues/luckenbach-texas" if slug == "luckenbach" else f"/{slug}"
+        assert f'href="{href}' in home
 
 
 def test_homepage_intro_and_event_internal_links(client):
@@ -180,10 +199,11 @@ def test_homepage_intro_and_event_internal_links(client):
     words = text.split()
     assert 60 <= len(words) <= 90
     for href in (
-        "/boerne", "/comfort", "/luckenbach", "/fredericksburg", "/gruene",
+        "/boerne", "/comfort", "/venues/luckenbach-texas", "/fredericksburg", "/gruene",
         "/new-braunfels", "/helotes", "/bandera", "/north-sa",
     ):
         assert f'href="{href}"' in intro.group(1)
+    assert 'href="/venues/free-roam-brewing-company"' in intro.group(1)
     for stage in (
         "Gruene Hall",
         "John T. Floore's Country Store",
@@ -211,6 +231,10 @@ def test_sitemap_towns_and_lastmod(client):
     xml = sitemap.text
     for slug in TOWN_SLUGS:
         assert f"/{{slug}}".replace("{slug}", slug) in xml or f"/{slug}</loc>" in xml
+        if slug == "luckenbach":
+            assert "/luckenbach</loc>" not in xml
+            assert "/venues/luckenbach-texas</loc>" in xml
+            continue
         assert f"/{slug}</loc>" in xml
     assert "<lastmod>" in xml
     stamps = re.findall(r"<lastmod>([^<]+)</lastmod>", xml)
@@ -227,8 +251,9 @@ def test_llms_txt_and_robots(client):
     assert "text/plain" in llms.headers.get("content-type", "")
     assert "charset=utf-8" in llms.headers.get("content-type", "").lower()
     body = llms.text
-    for path in ("/events.json", "/venues", "/submit", "/subscribe", *("/" + slug for slug in TOWN_SLUGS)):
+    for path in ("/events.json", "/venues", "/submit", "/subscribe", *("/" + slug for slug in TOWN_SLUGS if slug != "luckenbach")):
         assert path in body
+    assert "/venues/luckenbach-texas" in body
     assert "Boerne" in body and "North San Antonio" in body
 
     robots = client.get("/robots.txt")
@@ -262,7 +287,12 @@ def test_jsonld_home_towns_venues_and_events(client):
     assert first["name"]
 
     for slug in TOWN_SLUGS:
-        blocks = _jsonld_blocks(client.get(f"/{slug}").text)
+        response = client.get(f"/{slug}", follow_redirects=True)
+        blocks = _jsonld_blocks(response.text)
+        if slug == "luckenbach":
+            graph = next(block for block in blocks if "@graph" in block)
+            assert graph["@graph"]
+            continue
         assert any(block.get("@type") == "WebSite" for block in blocks)
         town_list = next(block for block in blocks if block.get("@type") == "ItemList")
         assert "itemListElement" in town_list
@@ -371,7 +401,7 @@ def test_jsonld_home_towns_venues_and_events(client):
 def _event_ld(**fields):
     event = {
         "slug": fields.get("slug") or "jsonld-fixture",
-        "date": fields.get("date") or "2026-12-31",
+        "date": fields.get("date") or catalog.today_ct().isoformat(),
         "venue": fields.get("venue") or "Gruene Hall",
         "area": fields.get("area") or "Gruene",
         "group_name": fields.get("group_name") or "Gruene / New Braunfels",
@@ -429,17 +459,18 @@ def test_offer_price_rules_never_invent_amounts():
 
 
 def test_end_date_fallback_and_stored_end_time():
+    day = catalog.today_ct().isoformat()
     fallback = _event_ld(time="8pm")
     assert fallback["endDate"] == fallback["startDate"]
-    assert fallback["startDate"].startswith("2026-12-31T20:00:00")
+    assert fallback["startDate"].startswith(day + "T20:00:00")
 
     ranged = _event_ld(time="6pm–9pm")
-    assert ranged["startDate"].startswith("2026-12-31T18:00:00")
-    assert ranged["endDate"].startswith("2026-12-31T21:00:00")
+    assert ranged["startDate"].startswith(day + "T18:00:00")
+    assert ranged["endDate"].startswith(day + "T21:00:00")
     assert ranged["endDate"] != ranged["startDate"]
 
     stored = _event_ld(time="8pm", end_time="11pm")
-    assert stored["endDate"].startswith("2026-12-31T23:00:00")
+    assert stored["endDate"].startswith(day + "T23:00:00")
 
 
 def test_valid_from_uses_created_at_and_omits_when_missing():

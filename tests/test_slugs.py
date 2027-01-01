@@ -114,7 +114,7 @@ def test_ended_event_10_days_past_stays_indexable(client):
     assert "This event has ended" in page.text
     assert 'name="robots" content="noindex,follow"' not in page.text
     assert 'href="/gruene"' in page.text
-    assert 'href="/?q=Gruene%20Hall"' in page.text or 'href="/?q=Gruene Hall"' in page.text
+    assert 'href="/venues/gruene-hall"' in page.text
 
 
 def test_ended_event_40_days_past_is_noindex_with_town_link(client):
@@ -176,7 +176,9 @@ def test_removed_event_301s_to_town_page(client):
     )
     response = client.get("/event/removed-bandera-show", follow_redirects=False)
     assert response.status_code == 301
-    assert response.headers["location"] == "/bandera"
+    assert response.headers["location"] == "/venues/11th-street-cowboy-bar"
+    landed = client.get(response.headers["location"], follow_redirects=False)
+    assert landed.status_code == 200
     missing = client.get("/event/never-issued-slug-xyz", follow_redirects=False)
     assert missing.status_code == 404
 
@@ -251,10 +253,10 @@ def test_removed_future_event_is_not_deleted(client):
     store.upsert_scraped({"events": [keep], "venue_health": {}})
     response = client.get("/event/" + dropped["slug"], follow_redirects=False)
     assert response.status_code == 301
-    assert response.headers["location"] in {"/gruene", "/new-braunfels"}
+    assert response.headers["location"] in {"/gruene", "/new-braunfels", "/venues/krauses-cafe"}
     gone = client.get("/event/" + dropped["slug"], follow_redirects=True)
     assert gone.status_code == 200
-    assert "Bandera" in gone.text or "Gruene" in gone.text or "New Braunfels" in gone.text
+    assert "Bandera" in gone.text or "Gruene" in gone.text or "New Braunfels" in gone.text or "Krause" in gone.text
 
 
 def test_backfill_registers_historical_nye_redirects(client):
@@ -275,8 +277,9 @@ def test_backfill_registers_historical_nye_redirects(client):
             slug="2026-12-31-gruene-hall-new-years-eve-countdown-with-pat-green",
             date="2026-12-31",
             act="New Year’s Eve Countdown with Pat Green",
+            status="ended",
         )
-        current = store.event_by_slug(current["slug"])
+        current = store.event_by_slug(current["slug"]) or current
     store.backfill_issued_slugs()
     old = "2026-12-31-gruene-hall-new-year-s-eve-countdown-with-pat-green"
     response = client.get("/event/" + old, follow_redirects=False)

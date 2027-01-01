@@ -11,6 +11,7 @@ from email.utils import format_datetime, parsedate_to_datetime
 from urllib.parse import parse_qsl, urlencode
 
 HTML_CACHE_CONTROL = "public, max-age=120, stale-while-revalidate=600"
+REDIRECT_CACHE_CONTROL = "public, max-age=60, stale-while-revalidate=300"
 FEED_CACHE_CONTROL = "public, max-age=180, stale-while-revalidate=600"
 STATIC_CACHE_CONTROL = "public, max-age=86400, stale-while-revalidate=604800"
 PRIVATE_CACHE_CONTROL = "private, no-store"
@@ -24,6 +25,26 @@ _lock = threading.Lock()
 _entries: OrderedDict[str, dict] = OrderedDict()
 _bytes = 0
 _refreshing = False
+_chicago_date = ""
+
+
+def chicago_today() -> str:
+    try:
+        import catalog
+        return catalog.today_ct().isoformat()
+    except Exception:
+        return datetime.now(timezone.utc).date().isoformat()
+
+
+def expire_if_chicago_date_changed() -> None:
+    """Drop cached HTML when the America/Chicago calendar date rolls over."""
+    global _chicago_date
+    today = chicago_today()
+    with _lock:
+        previous = _chicago_date
+        _chicago_date = today
+    if previous and previous != today:
+        invalidate()
 
 
 def cache_enabled() -> bool:
@@ -85,6 +106,18 @@ def cache_key(path: str, query: str) -> str:
     return f"{path}?{normalized}" if normalized else path
 
 
+def full_query_cache_key(path: str, query: str) -> str:
+    """Cache key that keeps the full query string, used for redirects and 404s."""
+    path = path or "/"
+    kept = []
+    for key, value in parse_qsl((query or "").lstrip("?"), keep_blank_values=False):
+        if value:
+            kept.append((key, value))
+    kept.sort(key=lambda item: (item[0], item[1]))
+    normalized = urlencode(kept)
+    return f"{path}?{normalized}" if normalized else path
+
+
 def skip_path(path: str) -> bool:
     raw = path or "/"
     if raw in {"/health", "/healthz"}:
@@ -117,6 +150,12 @@ def cache_control_for(path: str) -> str:
     if is_feed_path(path):
         return FEED_CACHE_CONTROL
     return HTML_CACHE_CONTROL
+
+
+def cache_control_for_status(path: str, status: int) -> str:
+    if status in {301, 302, 307, 308, 404}:
+        return REDIRECT_CACHE_CONTROL
+    return cache_control_for(path)
 
 
 def make_etag(body: bytes) -> str:
@@ -186,6 +225,7 @@ def _evict_if_needed() -> None:
 
 
 def get(key: str) -> dict | None:
+    expire_if_chicago_date_changed()
     with _lock:
         entry = _entries.get(key)
         if entry is None:

@@ -27,6 +27,7 @@ import ratelimit
 import scraper
 import seo
 import store
+import venues
 
 BASE = pathlib.Path(__file__).parent
 SITE_NAME = "Hill Country Beat"
@@ -65,6 +66,10 @@ templates.env.globals["town_for"] = catalog.town_for
 templates.env.globals["is_free"] = catalog.is_free
 templates.env.globals["date_block"] = catalog.date_block
 templates.env.globals["artists_for"] = artists.match_event
+templates.env.globals["venue_page_href"] = venues.venue_page_href
+templates.env.globals["venue_price_label"] = venues.price_label
+templates.env.globals["venue_subvenue"] = venues.subvenue_label
+templates.env.globals["town_href"] = venues.town_href
 templates.env.globals["cf_beacon_token"] = cf_beacon_token()
 _refresh_lock = threading.Lock()
 _scheduler = None
@@ -178,6 +183,10 @@ def ctx(request: Request, **extra):
         "town_chip_active": seo.town_chip_active,
         "base_url": public_base(request),
         "og_image": public_base(request) + "/static/og-image.jpg",
+        "og_image_alt": "Hill Country Beat — live music, markets, and Hill Country events",
+        "og_image_type": "image/jpeg",
+        "og_image_width": 1200,
+        "og_image_height": 630,
         "year": today.year,
         "flash": request.query_params.get("flash") or extra.pop("flash", ""),
         "flash_kind": "err" if (request.query_params.get("kind") or extra.pop("flash_kind", "ok")) == "err" else "ok",
@@ -450,6 +459,10 @@ def after_data_change() -> None:
         artists.rebuild_visibility()
     except Exception:
         log.exception("artist show index rebuild failed")
+    try:
+        venues.sync_page_state()
+    except Exception:
+        log.exception("venue page state sync failed")
     pagecache.invalidate()
 
 
@@ -481,6 +494,8 @@ async def lifespan(app: FastAPI):
     db.init_db()
     store.seed_if_empty()
     store.mark_past_events_ended()
+    venues.record_public_redirects()
+    venues.sync_page_state(launch=True)
     after_data_change()
     start_scheduler()
     schedule_startup_refresh()
@@ -561,8 +576,9 @@ async def _protect_and_cache(request: Request, call_next):
         and not path.startswith("/static/")
     )
     key = pagecache.cache_key(path, request.url.query)
+    redirect_key = pagecache.full_query_cache_key(path, request.url.query)
     if cacheable:
-        cached = pagecache.get(key)
+        cached = pagecache.get(redirect_key) or pagecache.get(key)
         if cached:
             headers = dict(cached["headers"])
             if pagecache.not_modified(request.headers, etag=cached["etag"], last_modified=cached["last_modified"]):
@@ -590,16 +606,18 @@ async def _protect_and_cache(request: Request, call_next):
     headers = _copy_headers(response)
     media_type = response.media_type
     status = response.status_code
-    if status == 200 and not request.query_params.get("flash"):
-        etag = pagecache.make_etag(body)
+    cache_statuses = {200, 301, 404}
+    if status in cache_statuses and not request.query_params.get("flash"):
+        etag = pagecache.make_etag(body or str(status).encode("ascii"))
         last_modified = pagecache.http_date()
         headers["ETag"] = etag
         headers["Last-Modified"] = last_modified
-        headers["Cache-Control"] = pagecache.cache_control_for(path)
-        if pagecache.not_modified(request.headers, etag=etag, last_modified=last_modified):
+        headers["Cache-Control"] = pagecache.cache_control_for_status(path, status)
+        if status == 200 and pagecache.not_modified(request.headers, etag=etag, last_modified=last_modified):
             return Response(status_code=304, headers=headers)
         if cacheable:
-            pagecache.put(key, {
+            store_key = redirect_key if status in {301, 404} else key
+            pagecache.put(store_key, {
                 "body": body,
                 "status": status,
                 "headers": headers,
@@ -616,6 +634,15 @@ async def _protect_and_cache(request: Request, call_next):
     return Response(content=body, status_code=status, headers=headers, media_type=media_type)
 
 
+def _venue_search_redirect(request: Request, *, when: str, town: str, q: str, page: int):
+    if when or town or not (q or "").strip():
+        return None
+    target = venues.redirect_search_path(q, page=page if page and page > 1 else 1)
+    if not target:
+        return None
+    return RedirectResponse(venues.with_tracking(target, request.url.query), status_code=301)
+
+
 def _home_canonical(base: str, listing: dict) -> str:
     page = listing.get("page") or 1
     if listing.get("filters_active"):
@@ -628,9 +655,14 @@ def _home_canonical(base: str, listing: dict) -> str:
 
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request, when: str = "", town: str = "", q: str = "", page: int = 1):
+    redirected = _venue_search_redirect(request, when=when, town=town, q=q, page=page)
+    if redirected:
+        return redirected
     today = catalog.today_ct()
     upcoming = store.upcoming_events(today)
     listing = listing_payload(upcoming, when=when, town=town, q=q, today=today, page=page)
+    venue_search_name = venues.venue_for_search_query(q) if q and (when or town) else ""
+    venue_search_href = venues.page_path(venue_search_name) if venue_search_name else ""
     featured = [
         event for event in store.featured_events(today)
         if artists.event_allows_artist_promotion(event)
@@ -654,6 +686,9 @@ def home(request: Request, when: str = "", town: str = "", q: str = "", page: in
         **pagers,
         featured=featured,
         spotlight=spotlight,
+        venue_browse=venues.browse_sections(),
+        venue_search_href=venue_search_href,
+        venue_search_name=venue_search_name,
         filter_action="/",
         page_slug="",
         home_intro=seo.HOME_INTRO,
@@ -741,14 +776,16 @@ def event_page(request: Request, slug: str):
     town_slug = seo.landing_slug_for(event)
     town_page = seo.town_page(town_slug) or {}
     ended = catalog.event_is_ended(event)
-    venue_href = ""
-    if ended and (event.get("venue") or "") in store.VENUE_META:
+    venue_href = venues.venue_page_href(event.get("venue") or "")
+    if not venue_href and ended and (event.get("venue") or "") in store.VENUE_META:
         venue_href = "/?q=" + quote(event["venue"])
+    breadcrumbs = venues.event_breadcrumb_items(event, public_base(request))
     return render(
         request, "event.html",
         event=event,
         ended=ended,
         venue_href=venue_href,
+        breadcrumbs=breadcrumbs,
         pretty_date=catalog.format_pretty_date(event["date"]),
         town=catalog.town_for(event),
         town_slug=town_slug,
@@ -774,6 +811,14 @@ def town_page(request: Request, when: str = "", q: str = "", page: int = 1):
     town = seo.town_page(slug)
     if not town:
         return render(request, "not_found.html", status_code=404, og_title="Event not found")
+    venue_name = venues.TOWN_VENUE_REDIRECTS.get(slug)
+    filtered = bool(when or q)
+    if venue_name and venues.is_published(venue_name) and not filtered:
+        target = venues.page_path(venue_name, page=page if page and page > 1 else 1)
+        recorded = venues.lookup_recorded_redirect(venues._history_key("town", slug))
+        if recorded and (not page or page <= 1):
+            target = recorded
+        return RedirectResponse(venues.with_tracking(target, request.url.query), status_code=301)
     today = catalog.today_ct()
     upcoming = store.upcoming_events(today)
     listing = listing_payload(upcoming, when=when, town=slug, q=q, today=today, page=page)
@@ -781,11 +826,16 @@ def town_page(request: Request, when: str = "", q: str = "", page: int = 1):
     path = "/" + slug
     canonical = base + listing_href(path, when=when, q=q, page=listing["page"])
     pagers = pager_links(path, listing)
+    luckenbach_venue_href = venues.page_path(venue_name) if venue_name and filtered else ""
+    robots = "noindex,follow" if venue_name and filtered else ""
     return render(
         request, "town.html",
         **listing,
         **pagers,
         town_page=town,
+        town_venue_links=venues.town_venues(slug),
+        luckenbach_venue_href=luckenbach_venue_href,
+        robots=robots,
         page_slug=slug,
         filter_action=path,
         website_jsonld=json_for_script(seo.website_jsonld(base)),
@@ -899,7 +949,7 @@ def artist_shows(request: Request, slug: str):
 
 
 @app.get("/venues", response_class=HTMLResponse)
-def venues(request: Request):
+def venues_directory(request: Request):
     sections = store.public_venue_directory()
     rows = [venue for section in sections for venue in section["venues"]]
     base = public_base(request)
@@ -913,6 +963,142 @@ def venues(request: Request):
         og_url=base + "/venues",
         canonical=base + "/venues",
     )
+
+
+def _venue_not_found(request: Request):
+    return render(request, "not_found.html", status_code=404, og_title="Venue not found")
+
+
+def _render_venue_page(request: Request, venue: str, page: int = 1):
+    today = catalog.today_ct()
+    upcoming = venues.upcoming_for_venue(venue, today)
+    requested = page
+    page_events, page, pages, total = paginate_events(upcoming, page, size=venues.PAGE_SIZE)
+    if requested < 1 or (total and requested > pages) or (not total and requested > 1):
+        return _venue_not_found(request)
+    grouped, pretty_dates, day_rules, date_blocks = grouped_listing(page_events)
+    photos = venues.photos_for(venue)
+    weekend = venues.weekend_events(upcoming, today) if page == 1 and total else []
+    weekend_more = len(weekend) > venues.WEEKEND_LIMIT
+    weekend_shown = weekend[:venues.WEEKEND_LIMIT]
+    past = venues.past_for_venue(venue, today) if page == 1 else []
+    past_pretty = {event["date"]: catalog.format_pretty_date(event["date"]) for event in past}
+    empty = total == 0
+    nearby = venues.nearby_venues(venue, empty=empty, today=today) if page == 1 else []
+    base = public_base(request)
+    canonical = venues.canonical_url(base, venue, page=page)
+    year = venues.schedule_year(upcoming, today)
+    title = venues.page_title(venue, year=year, page=page, market=venue in venues.MARKET_TITLE_VENUES)
+    description = venues.meta_description(venue, empty=empty)
+    breadcrumbs = venues.breadcrumb_items(venue, base)
+    jsonld = venues.venue_page_jsonld(
+        venue,
+        base_url=base,
+        events=page_events,
+        breadcrumbs=breadcrumbs,
+        photos=photos,
+    )
+    pager_prev = venues.page_path(venue, page=page - 1) if page > 1 else ""
+    pager_next = venues.page_path(venue, page=page + 1) if page < pages else ""
+    hero = photos.get("hero")
+    extra = {}
+    if hero:
+        extra = {
+            "og_image": venues.absolute_static(base, hero["src"]),
+            "og_image_alt": hero.get("alt") or venue,
+            "og_image_type": hero.get("type") or "image/webp",
+            "og_image_width": hero.get("width") or 1600,
+            "og_image_height": hero.get("height") or 900,
+        }
+    town_slug = venues.landing_slug(venue)
+    return render(
+        request, "venue.html",
+        venue_name=venue,
+        h1=venues.h1_text(venue),
+        intro=venues.intro_sentence(venue),
+        place=store.venue_record(venue),
+        breadcrumbs=breadcrumbs,
+        hero=hero,
+        gallery=photos.get("gallery") or [],
+        upcoming_total=total,
+        grouped=grouped,
+        pretty_dates=pretty_dates,
+        day_rules=day_rules,
+        date_blocks=date_blocks,
+        weekend_events=weekend_shown,
+        weekend_more=weekend_more,
+        weekend_range=venues.weekend_range_label(today),
+        next_show=upcoming[0] if upcoming else None,
+        past_events=past,
+        past_pretty=past_pretty,
+        nearby=nearby,
+        page=page,
+        pages=pages,
+        pager_prev=pager_prev,
+        pager_next=pager_next,
+        rel_prev=pager_prev,
+        rel_next=pager_next,
+        town_href=venues.town_href(town_slug) if town_slug else "",
+        town_label=venues.landing_label(venue),
+        venue_jsonld=json_for_script(jsonld),
+        og_title=title,
+        og_description=description,
+        og_url=canonical,
+        canonical=canonical,
+        robots="index,follow",
+        **extra,
+    )
+
+
+@app.get("/venue/{slug}", response_class=HTMLResponse)
+@app.get("/venue/{slug}/", response_class=HTMLResponse)
+def venue_legacy_redirect(request: Request, slug: str):
+    kind, payload = venues.resolve_slug(slug)
+    if kind == "page":
+        return RedirectResponse(venues.with_tracking(f"/venues/{payload and venues.slug_for(payload)}", request.url.query), status_code=301)
+    if kind == "redirect":
+        return RedirectResponse(venues.with_tracking(payload, request.url.query), status_code=301)
+    return _venue_not_found(request)
+
+
+@app.get("/venues/{slug}/", response_class=HTMLResponse)
+def venue_trailing_slash(request: Request, slug: str):
+    kind, payload = venues.resolve_slug(slug)
+    if kind == "missing":
+        return _venue_not_found(request)
+    target = payload if kind == "redirect" else f"/venues/{venues.slug_for(payload)}"
+    return RedirectResponse(venues.with_tracking(target, request.url.query), status_code=301)
+
+
+@app.get("/venues/{slug}/page/{page}", response_class=HTMLResponse)
+def venue_page_number(request: Request, slug: str, page: str):
+    kind, payload = venues.resolve_slug(slug)
+    try:
+        page_num = int(page)
+    except (TypeError, ValueError):
+        return _venue_not_found(request)
+    if kind == "redirect":
+        suffix = "" if page_num <= 1 else f"/page/{page_num}"
+        return RedirectResponse(venues.with_tracking(payload + suffix, request.url.query), status_code=301)
+    if kind != "page":
+        return _venue_not_found(request)
+    if page_num <= 1:
+        return RedirectResponse(venues.with_tracking(venues.page_path(payload), request.url.query), status_code=301)
+    upcoming = venues.upcoming_for_venue(payload)
+    pages = max(1, (len(upcoming) + venues.PAGE_SIZE - 1) // venues.PAGE_SIZE) if upcoming else 1
+    if not upcoming or page_num > pages:
+        return _venue_not_found(request)
+    return _render_venue_page(request, payload, page=page_num)
+
+
+@app.get("/venues/{slug}", response_class=HTMLResponse)
+def venue_page(request: Request, slug: str):
+    kind, payload = venues.resolve_slug(slug)
+    if kind == "redirect":
+        return RedirectResponse(venues.with_tracking(payload, request.url.query), status_code=301)
+    if kind != "page":
+        return _venue_not_found(request)
+    return _render_venue_page(request, payload, page=1)
 
 
 @app.get("/submit", response_class=HTMLResponse)
@@ -1211,7 +1397,7 @@ def sitemap(request: Request):
     upcoming = store.upcoming_events()
     lastmod = seo.sitemap_lastmod(db.get_meta("last_refresh"), upcoming)
     urls = ["/", "/venues", "/artists", "/submit", "/sponsor"]
-    urls.extend("/" + slug for slug in seo.LANDING_SLUGS)
+    urls.extend("/" + slug for slug in seo.LANDING_SLUGS if slug != "luckenbach")
     urls.extend("/artists/" + artist["slug"] for artist in artists.visible_artists())
     _page_events, _page, pages, _total = paginate_events(upcoming, 1)
     for page_num in range(2, pages + 1):
@@ -1221,8 +1407,18 @@ def sitemap(request: Request):
             continue
         urls.append("/event/" + event["slug"])
     parts = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    directory_lastmod = lastmod
+    try:
+        venue_rows = venues.published_sitemap_rows()
+        if venue_rows:
+            directory_lastmod = max(row["lastmod"] for row in venue_rows)
+    except Exception:
+        venue_rows = []
     for path in urls:
-        parts.append(f"<url><loc>{base}{path}</loc><lastmod>{lastmod}</lastmod></url>")
+        stamp = directory_lastmod if path == "/venues" else lastmod
+        parts.append(f"<url><loc>{base}{path}</loc><lastmod>{stamp}</lastmod></url>")
+    for row in venue_rows:
+        parts.append(f"<url><loc>{base}{row['path']}</loc><lastmod>{row['lastmod']}</lastmod></url>")
     parts.append("</urlset>")
     return Response("\n".join(parts), media_type="application/xml")
 

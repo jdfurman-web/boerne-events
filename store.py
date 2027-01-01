@@ -8,6 +8,8 @@ import json
 import pathlib
 import re
 
+from urllib.parse import quote
+
 import catalog
 import db
 import scraper
@@ -282,6 +284,7 @@ def venue_record(venue: str) -> dict:
         "source_url": source_url,
         "website": website,
         "address": address,
+        "photos": meta.get("photos") or {},
         "google_maps": "",
         "apple_maps": "",
         "waze": "",
@@ -436,7 +439,7 @@ def resolve_event_request(slug: str):
                 return "redirect", "/event/" + current["slug"]
     redirect_to = (history.get("redirect_to") or "").strip()
     if redirect_to:
-        return "redirect", redirect_to
+        return "redirect", finalize_stored_redirect(history, redirect_to)
     if history.get("event_id"):
         current = event_by_id(history["event_id"])
         if current and current.get("status") in {"live", "ended"}:
@@ -444,8 +447,62 @@ def resolve_event_request(slug: str):
                 return "redirect", "/event/" + current["slug"]
             return "page", current
         if current and current.get("status") == "removed":
-            return "redirect", town_redirect_path(current)
-    return "redirect", town_redirect_path(history)
+            return "redirect", venue_or_town_redirect_path(current)
+    return "redirect", venue_or_town_redirect_path(history)
+
+
+def finalize_stored_redirect(history, redirect_to: str) -> str:
+    """Collapse town fallbacks onto a published venue page so the hop is final."""
+    target = (redirect_to or "").strip()
+    if not target or target.startswith("/event/") or target.startswith("/venues/"):
+        return target
+    venue = ""
+    if isinstance(history, dict):
+        venue = (history.get("venue") or "").strip()
+    href = venue_or_town_redirect_path({"venue": venue, "town": (history or {}).get("town") if isinstance(history, dict) else ""})
+    if href.startswith("/venues/"):
+        return href
+    if target.rstrip("/") == "/luckenbach":
+        try:
+            import venues
+            return venues.page_path("Luckenbach Texas") or target
+        except Exception:
+            return target
+    return target
+
+
+def rewrite_stored_venue_redirects() -> int:
+    """Point stored event fallbacks at the final venue URL in one hop."""
+    updated = 0
+    rows = db.query("SELECT * FROM slug_history WHERE redirect_to != ''")
+    for row in rows:
+        slug = (row.get("slug") or "").strip()
+        if slug.startswith("venue:"):
+            continue
+        current = (row.get("redirect_to") or "").strip()
+        final = finalize_stored_redirect(row, current)
+        if final and final != current:
+            db.execute(
+                "UPDATE slug_history SET redirect_to = ? WHERE slug = ?",
+                (final, slug),
+            )
+            updated += 1
+    return updated
+
+
+def venue_or_town_redirect_path(event_or_row) -> str:
+    """Send removed events to a published venue page when the history names one."""
+    venue = ""
+    if isinstance(event_or_row, dict):
+        venue = (event_or_row.get("venue") or "").strip()
+    try:
+        import venues
+        href = venues.venue_page_href(venue)
+        if href:
+            return href
+    except Exception:
+        pass
+    return town_redirect_path(event_or_row)
 
 
 def mark_past_events_ended(today=None):
@@ -531,7 +588,16 @@ def public_venue_rows():
             "apple_maps": place["apple_maps"],
             "waze": place["waze"],
             "next_show": _next_show_payload(next_by_venue.get(row["venue"])),
+            "page_href": "",
         })
+    try:
+        import venues
+        for row in rows:
+            row["page_href"] = venues.venue_page_href(row["venue"])
+            row["directory_href"] = venues.directory_href(row["venue"])
+    except Exception:
+        for row in rows:
+            row["directory_href"] = "/?q=" + quote(row["venue"])
     return rows
 
 
@@ -757,6 +823,11 @@ def upsert_scraped(payload: dict):
         if row:
             register_event_slug(_row_event(row))
     mark_past_events_ended()
+    try:
+        import venues
+        venues.sync_page_state()
+    except Exception:
+        pass
 
 
 def seed_if_empty():
@@ -769,6 +840,12 @@ def seed_if_empty():
         backfill_issued_slugs()
         db.set_meta("slug_backfill_done", "1")
     mark_past_events_ended()
+    try:
+        import venues
+        venues.record_public_redirects()
+        venues.sync_page_state(launch=True)
+    except Exception:
+        pass
     return seeded
 
 
@@ -854,6 +931,13 @@ def backfill_issued_slugs(path=None):
     inserted = 0
     redirected = 0
     stamp = now_iso()
+    # Warm the venue slug cache before the write transaction. A DB read from
+    # inside db.tx() would wait forever on the connection lock.
+    try:
+        import venues
+        venues.load_published_slugs()
+    except Exception:
+        pass
     with db.tx() as conn:
         for item in load_slug_backfill(path):
             slug = (item.get("slug") or "").strip()

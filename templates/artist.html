@@ -34,7 +34,7 @@
             <p class="kicker">{{ event.category or 'Event' }}{% if event.featured %} · Featured Pick{% endif %}</p>
             <h3><a href="/event/{{ event.slug }}">{{ display_title(event) }}</a></h3>
             <p class="venue-line">
-              <span class="venue-pill">{{ event.venue }}</span>
+              <span class="venue-pill">{% include "_venue_link.html" %}</span>
               <span class="city-pill">{{ city_for(event) }}</span>
             </p>
             <p class="meta-line">

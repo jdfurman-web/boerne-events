@@ -85,6 +85,12 @@ CREATE TABLE IF NOT EXISTS slug_history (
   act TEXT,
   created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS venue_page_state (
+  slug TEXT PRIMARY KEY,
+  venue TEXT NOT NULL,
+  content_hash TEXT NOT NULL,
+  lastmod TEXT NOT NULL
+);
 CREATE INDEX IF NOT EXISTS idx_events_date ON events(date);
 CREATE INDEX IF NOT EXISTS idx_events_status ON events(status);
 CREATE INDEX IF NOT EXISTS idx_submissions_status ON submissions(status);
@@ -163,6 +169,12 @@ CREATE TABLE IF NOT EXISTS slug_history (
   date TEXT,
   act TEXT,
   created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS venue_page_state (
+  slug TEXT PRIMARY KEY,
+  venue TEXT NOT NULL,
+  content_hash TEXT NOT NULL,
+  lastmod TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_events_date ON events(date);
 CREATE INDEX IF NOT EXISTS idx_events_status ON events(status);

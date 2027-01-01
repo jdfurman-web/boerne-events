@@ -5,12 +5,24 @@
 {% endblock %}
 {% block content %}
 <article class="wrap event-page">
-  <p class="eyebrow"><a href="/">Calendar</a> · <a href="/{{ town_slug }}">{{ town_label }}</a></p>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <ol>
+      {% for crumb in breadcrumbs %}
+        <li>
+          {% if crumb.href %}
+            <a href="{{ crumb.href }}">{{ crumb.name }}</a>
+          {% else %}
+            <span aria-current="page">{{ crumb.name }}</span>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  </nav>
   {% if event.featured %}<p class="kicker">Featured Pick</p>{% endif %}
   {% if ended %}
     <p class="kicker ended-kicker">This event has ended</p>
     <p class="lede ended-note">This listing is kept for reference. Tickets are no longer offered here.
-      See <a href="/{{ town_slug }}">upcoming events in {{ town_label }}</a>{% if venue_href %}
+      See <a href="{{ town_href(town_slug) }}">upcoming events in {{ town_label }}</a>{% if venue_href %}
       or more from <a href="{{ venue_href }}">{{ event.venue }}</a>{% endif %}.</p>
   {% endif %}
   <div class="event-hero">
@@ -28,6 +40,7 @@
   </div>
   <dl class="facts">
     <div><dt>Venue</dt><dd>{% if venue_href %}<a href="{{ venue_href }}">{{ event.venue }}</a>{% else %}{{ event.venue }}{% endif %}</dd></div>
+    {% if venue_href %}<div><dt>Schedule</dt><dd><a href="{{ venue_href }}">See the {{ event.venue }} schedule</a></dd></div>{% endif %}
     <div><dt>Town</dt><dd>{{ town }}{% if city and city != town %} · {{ city }}{% endif %}</dd></div>
     <div><dt>Category</dt><dd>{{ event.category }}</dd></div>
     {% if event.price %}<div><dt>Price</dt><dd>{{ event.price }}</dd></div>{% endif %}
@@ -54,7 +67,8 @@
     <p class="source">Source: <a href="{{ source }}" rel="noopener noreferrer">{{ event.venue }} calendar</a></p>
   {% endif %}
   <p class="event-backlinks">
-    <a href="/{{ town_slug }}">More in {{ town_label }} →</a>
+    <a href="{{ town_href(town_slug) }}">More in {{ town_label }} →</a>
+    {% if venue_href %}<a href="{{ venue_href }}">See the {{ event.venue }} schedule</a>{% endif %}
     <a href="/venues">All Hill Country venues</a>
   </p>
 </article>

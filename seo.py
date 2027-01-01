@@ -67,7 +67,7 @@ LANDING_TOWNS = [
         "title": "Comfort TX Live Music, Wine & Events | Hill Country Beat",
         "description": (
             "Comfort, Texas live music, wine, and events at Singing Water Vineyards, "
-            "Bending Branch Winery, 8th Street Market, and Front Street rooms nearby."
+            "Bending Branch Winery, 8th Street Market, and Front Street venues nearby."
         ),
         "h1": "Comfort live music, wine, and events",
         "intro": (
@@ -107,7 +107,7 @@ LANDING_TOWNS = [
         ),
         "h1": "Fredericksburg live music and events",
         "intro": (
-            "Fredericksburg keeps a Main Street calendar of songwriter rooms, dance halls, "
+            "Fredericksburg keeps a Main Street calendar of songwriter stages, dance halls, "
             "and brewery sets. Hondo's on Main, Crossroads Saloon, Rockbox Theater, "
             "Altstadt Brewery, Hill Top Cafe, and Albert Dance Hall near town fill the "
             "local listings. Check tonight, this weekend, or free shows before you drive "
@@ -119,15 +119,15 @@ LANDING_TOWNS = [
         "slug": "gruene",
         "label": "Gruene",
         "group": "Gruene / New Braunfels",
-        "title": "Gruene Hall Live Music & Events Calendar | Hill Country Beat",
+        "title": "Gruene TX Live Music & Events | Hill Country Beat",
         "description": (
-            "Gruene live music and events centered on Gruene Hall, with nearby New Braunfels "
-            "stages, dance-hall nights, and weekend listings updated daily."
+            "Live music and events in Gruene and nearby New Braunfels, with dance-hall nights, "
+            "weekend listings and venues updated daily."
         ),
         "h1": "Gruene live music and events",
         "intro": (
             "Gruene is the historic dance-hall district on the Guadalupe, with Gruene Hall as "
-            "the flagship room for Texas country, Americana, and touring acts. This page lists "
+            "the flagship stage for Texas country, Americana, and touring acts. This page lists "
             "Gruene and New Braunfels shows together, including Krause's Cafe, Brauntex Theatre, "
             "and Whitewater Amphitheater. Filter by weekend, free admission, or live music."
         ),
@@ -145,7 +145,7 @@ LANDING_TOWNS = [
         "intro": (
             "New Braunfels pairs river-town nights with a deep live-music bench, from Krause's "
             "Cafe and Brauntex Theatre downtown to Whitewater Amphitheater and Gruene Hall. "
-            "This calendar gathers those rooms in one New Braunfels view, with the same Gruene "
+            "This calendar gathers those stages in one New Braunfels view, with the same Gruene "
             "listings under a distinct local heading. Search artists or jump to this weekend."
         ),
     },
@@ -196,7 +196,7 @@ LANDING_TOWNS = [
         ),
         "h1": "North San Antonio live music and events",
         "intro": (
-            "North San Antonio coverage focuses on The Pearl and Sam's Burger Joint, two rooms "
+            "North San Antonio coverage focuses on The Pearl and Sam's Burger Joint, two venues "
             "that pull Hill Country crowds in for markets, touring acts, and weeknight music. "
             "This page keeps those listings separate from Boerne and Helotes while staying on "
             "the same daily calendar. Filter free shows, live music, or this weekend."
@@ -404,6 +404,16 @@ def event_jsonld(event: dict, *, page_url: str, description: str, image_url: str
     }
     if not music:
         location["@type"] = "Place"
+    try:
+        import venues
+        published = venues.canonical_venue_name(venue_name)
+        if published:
+            origin = origin_from_page_url(page_url) or "https://hillcountrybeat.com"
+            location["@id"] = venues.canonical_url(origin, published) + "#venue"
+            location["@type"] = venues.schema_type(published)
+            location["url"] = venues.canonical_url(origin, published)
+    except Exception:
+        pass
     start_iso = chicago_start_iso(event)
     payload = {
         "@context": "https://schema.org",
@@ -517,6 +527,12 @@ def artists_jsonld(artist_rows, base_url: str) -> dict:
 
 def venues_jsonld(venues, base_url: str) -> dict:
     graph = []
+    published = None
+    try:
+        import venues as venue_pages
+        published = venue_pages
+    except Exception:
+        published = None
     for venue in venues:
         name = venue.get("venue") or ""
         schema_type = venue_schema_type(name)
@@ -528,6 +544,13 @@ def venues_jsonld(venues, base_url: str) -> dict:
         }
         if schema_type == "MusicVenue":
             item["@type"] = ["MusicVenue", "LocalBusiness"]
+        if published and published.is_published(name):
+            item["@id"] = published.canonical_url(base_url, name) + "#venue"
+            item["url"] = published.canonical_url(base_url, name)
+            item["@type"] = published.schema_type(name)
+            website = venue.get("website") or ""
+            if website:
+                item["sameAs"] = [website]
         graph.append(item)
     return {
         "@context": "https://schema.org",
@@ -571,10 +594,22 @@ def robots_txt(base_url: str) -> str:
 
 def llms_txt(base_url: str) -> str:
     base = base_url.rstrip("/")
-    town_lines = "\n".join(
-        f"- [{town['label']}]({base}/{town['slug']}): {town['h1']}"
-        for town in LANDING_TOWNS
-    )
+    town_lines = []
+    for town in LANDING_TOWNS:
+        href = f"{base}/{town['slug']}"
+        if town["slug"] == "luckenbach":
+            href = f"{base}/venues/luckenbach-texas"
+        town_lines.append(f"- [{town['label']}]({href}): {town['h1']}")
+    town_lines = "\n".join(town_lines)
+    venue_lines = ""
+    try:
+        import venues
+        venue_lines = "\n".join(
+            f"- [{name}]({base}{venues.page_path(name)}): {name} schedule and upcoming shows"
+            for name in venues.published_names()
+        )
+    except Exception:
+        venue_lines = ""
     return f"""# Hill Country Beat
 
 > Daily-updated live music, concerts, festivals, markets, and theater across Boerne, Comfort, Luckenbach, Fredericksburg, Gruene, New Braunfels, Helotes, Bandera, and North San Antonio.
@@ -584,7 +619,7 @@ Hill Country Beat is a local Texas Hill Country events calendar. Listings come f
 ## Primary sources
 
 - [Upcoming events JSON]({base}/events.json): Machine-readable upcoming events feed
-- [Venue directory]({base}/venues): Tracked Hill Country rooms, markets, and stages
+- [Venue directory]({base}/venues): Tracked Hill Country venues, markets, and stages
 - [Artist directory]({base}/artists): Local artists and headliners with upcoming shows
 - [Submit a Hill Country event]({base}/submit): Community desk for editorial review
 - [Thursday Picks newsletter]({base}/subscribe): Weekly Hill Country picks signup
@@ -593,6 +628,10 @@ Hill Country Beat is a local Texas Hill Country events calendar. Listings come f
 ## Town calendars
 
 {town_lines}
+
+## Venue schedules
+
+{venue_lines}
 
 ## Bandera honky-tonks
 

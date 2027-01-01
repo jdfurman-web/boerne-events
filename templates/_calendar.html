@@ -27,7 +27,8 @@
     <a class="chip {% if not town and not page_slug %}on{% endif %}" href="/{% if when or q %}?{% if when %}when={{ when }}{% endif %}{% if when and q %}&{% endif %}{% if q %}q={{ q }}{% endif %}{% endif %}">All towns</a>
     {% for chip in landing_towns %}
       {% set active = town_chip_active(town, chip, page_slug or '') %}
-      <a class="chip {% if active %}on{% endif %}" href="/{{ chip.slug }}{% if when or q %}?{% if when %}when={{ when }}{% endif %}{% if when and q %}&{% endif %}{% if q %}q={{ q }}{% endif %}{% endif %}">{{ chip.label }}</a>
+      {% set chip_keep = true if (when or q) else false %}
+      <a class="chip {% if active %}on{% endif %}" href="{{ town_href(chip.slug, chip_keep) }}{% if when or q %}?{% if when %}when={{ when }}{% endif %}{% if when and q %}&{% endif %}{% if q %}q={{ q }}{% endif %}{% endif %}">{{ chip.label }}</a>
     {% endfor %}
   </div>
   <p class="result-count">{{ filtered_count }} {{ 'event' if filtered_count == 1 else 'events' }} in this view{% if pages and pages > 1 %} · page {{ page }} of {{ pages }}{% endif %}</p>
@@ -55,7 +56,7 @@
             <p class="kicker">{{ event.category or 'Event' }}{% if event.featured %} · Featured Pick{% endif %}</p>
             <h3><a href="/event/{{ event.slug }}">{{ display_title(event) }}</a></h3>
             <p class="venue-line">
-              <span class="venue-pill">{{ event.venue }}</span>
+              <span class="venue-pill">{% include "_venue_link.html" %}</span>
               <span class="city-pill">{{ city_for(event) }}</span>
             </p>
             <p class="meta-line">
